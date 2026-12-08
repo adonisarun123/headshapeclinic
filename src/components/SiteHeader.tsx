@@ -1,0 +1,216 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { isGroup, type NavItem } from "@/lib/nav";
+
+function isActive(pathname: string, item: NavItem) {
+  if (isGroup(item)) return item.children.some((c) => c.href === pathname);
+  return item.href === pathname || (item.href !== "/" && pathname.startsWith(item.href + "/"));
+}
+
+function Dropdown({ item, pathname }: { item: Extract<NavItem, { children: unknown }>; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const btn = useRef<HTMLButtonElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setOpen(false); btn.current?.focus(); }
+    };
+    const onClick = (e: MouseEvent) => {
+      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onClick); };
+  }, [open]);
+
+  return (
+    <div
+      ref={wrap}
+      className="relative"
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}
+    >
+      <button
+        ref={btn}
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className={`flex min-h-11 items-center gap-1 px-2 text-[0.95rem] font-semibold tracking-wide hover:text-mint ${isActive(pathname, item) ? "text-mint" : ""}`}
+      >
+        {item.label}
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" className={`transition-transform ${open ? "rotate-180" : ""}`}><path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.6" fill="none" /></svg>
+      </button>
+      <ul
+        id={id}
+        hidden={!open}
+        className="absolute left-1/2 top-full z-50 mt-1 w-80 -translate-x-1/2 rounded-md border border-white/10 bg-ink p-2 shadow-xl"
+      >
+        {item.children.map((c) => (
+          <li key={c.href}>
+            <Link
+              href={c.href}
+              aria-current={pathname === c.href ? "page" : undefined}
+              onClick={() => setOpen(false)}
+              className="block rounded px-3 py-2 hover:bg-white/10 aria-[current=page]:bg-white/10"
+            >
+              <span className="block font-semibold">{c.label}</span>
+              {c.description && <span className="block text-sm text-white/75">{c.description}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function DesktopLinks({ items, pathname }: { items: NavItem[]; pathname: string }) {
+  return (
+    <ul className="flex items-center gap-1 xl:gap-3">
+      {items.map((item) => (
+        <li key={item.label}>
+          {isGroup(item) ? (
+            <Dropdown item={item} pathname={pathname} />
+          ) : (
+            <Link
+              href={item.href}
+              aria-current={isActive(pathname, item) ? "page" : undefined}
+              className="flex min-h-11 items-center px-2 text-[0.95rem] font-semibold tracking-wide hover:text-mint aria-[current=page]:text-mint aria-[current=page]:underline"
+            >
+              {item.label}
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function SiteHeader({ left, right, phoneE164, phoneDisplay }: { left: NavItem[]; right: NavItem[]; phoneE164: string; phoneDisplay: string }) {
+  const pathname = usePathname() || "/";
+  const [compact, setCompact] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const isHome = pathname === "/";
+
+  useEffect(() => {
+    const onScroll = () => setCompact(window.scrollY > (isHome ? 120 : 8));
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHome]);
+
+  const closeDrawer = useCallback(() => {
+    setDrawer(false);
+    menuBtn.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeDrawer(); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    drawerRef.current?.querySelector<HTMLElement>("a,button")?.focus();
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [drawer, closeDrawer]);
+
+  // Close the drawer on navigation.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) { setLastPath(pathname); setDrawer(false); }
+
+  const all = [...left, ...right];
+  const big = isHome && !compact;
+
+  return (
+    <header className="on-dark sticky top-0 z-40 bg-charcoal text-white shadow-[0_1px_0_rgba(255,255,255,0.08)]">
+      <div className="mx-auto flex max-w-site items-center justify-between gap-4 px-4 md:px-5" style={{ minHeight: "var(--header-h)" }}>
+        <nav aria-label="Main" className="hidden flex-1 justify-end lg:flex">
+          <DesktopLinks items={left} pathname={pathname} />
+        </nav>
+
+        <Link href="/" className="shrink-0" aria-label="The Head Shape Clinic, home">
+          <Image
+            src="/brand/logo-512.jpg"
+            alt=""
+            width={512}
+            height={512}
+            priority
+            className={`transition-[width,height] duration-200 ${big ? "h-20 w-20 lg:h-24 lg:w-24" : "h-14 w-14"}`}
+          />
+        </Link>
+
+        <nav aria-label="Main, continued" className="hidden flex-1 lg:flex">
+          <DesktopLinks items={right} pathname={pathname} />
+        </nav>
+
+        <div className="flex items-center gap-2 lg:hidden">
+          <a href={`tel:${phoneE164}`} className="btn btn-outline !min-h-11 !px-3 text-sm" aria-label={`Call the clinic on ${phoneDisplay}`}>Call</a>
+          <button
+            ref={menuBtn}
+            type="button"
+            aria-expanded={drawer}
+            aria-controls="mobile-menu"
+            onClick={() => setDrawer((d) => !d)}
+            className="btn btn-outline !min-h-11 !px-3 text-sm"
+          >
+            {drawer ? "Close" : "Menu"}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-menu"
+        ref={drawerRef}
+        hidden={!drawer}
+        className="max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-t border-white/10 bg-charcoal px-4 pb-8 lg:hidden"
+      >
+        <nav aria-label="Mobile">
+          <ul className="divide-y divide-white/10">
+            <li><Link href="/" className="flex min-h-12 items-center font-semibold">Home</Link></li>
+            {all.map((item) =>
+              isGroup(item) ? (
+                <li key={item.label}>
+                  <button
+                    type="button"
+                    aria-expanded={openGroup === item.label}
+                    aria-controls={`m-${item.label}`}
+                    onClick={() => setOpenGroup((g) => (g === item.label ? null : item.label))}
+                    className="flex min-h-12 w-full items-center justify-between font-semibold"
+                  >
+                    {item.label}
+                    <span aria-hidden="true">{openGroup === item.label ? "−" : "+"}</span>
+                  </button>
+                  <ul id={`m-${item.label}`} hidden={openGroup !== item.label} className="pb-3 pl-3">
+                    {item.children.map((c) => (
+                      <li key={c.href}>
+                        <Link href={c.href} aria-current={pathname === c.href ? "page" : undefined} className="block py-2.5 aria-[current=page]:text-mint">
+                          {c.label}
+                          {c.description && <span className="block text-sm text-white/70">{c.description}</span>}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ) : (
+                <li key={item.href}>
+                  <Link href={item.href} aria-current={pathname === item.href ? "page" : undefined} className="flex min-h-12 items-center font-semibold aria-[current=page]:text-mint">
+                    {item.label}
+                  </Link>
+                </li>
+              ),
+            )}
+          </ul>
+          <Link href="/contact-us" className="btn btn-primary mt-6 w-full">Request a consultation</Link>
+        </nav>
+      </div>
+    </header>
+  );
+}

@@ -1,26 +1,104 @@
 @import "tailwindcss";
 
+/* PRD visual brief: continuity with the existing monochrome theme. */
+@theme {
+  --color-charcoal: #24211f;
+  --color-ink: #171717;
+  --color-paper: #fafaf8;
+  --color-mint: #baf7e4;
+  --color-forest: #285949;
+  --color-muted: #5c5752;
+  --color-line: #e4e1dc;
+  --font-display: var(--font-crimson), "Crimson Text", Georgia, serif;
+  --font-sans: var(--font-source), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --container-site: 75rem;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --header-h: 4.5rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  body { font-size: 1.125rem; } /* 18px */
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+}
+
+a { text-underline-offset: 0.18em; }
+
+:focus-visible {
+  outline: 3px solid var(--color-forest);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-mint); }
+
+.prose-hsc { max-width: 65ch; }
+.prose-hsc p { margin-block: 0 1.1em; }
+.prose-hsc h2 { font-size: 1.75rem; margin: 2.2rem 0 0.8rem; }
+.prose-hsc h3 { font-size: 1.35rem; margin: 1.8rem 0 0.6rem; }
+.prose-hsc ul, .prose-hsc ol { margin: 0 0 1.2em; padding-left: 1.3em; }
+.prose-hsc ul { list-style: disc; }
+.prose-hsc ol { list-style: decimal; }
+.prose-hsc li { margin-bottom: 0.4em; }
+.prose-hsc a { color: var(--color-forest); text-decoration: underline; }
+.prose-hsc a:hover { text-decoration-thickness: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; padding: 0.7rem 1.25rem; border-radius: 6px;
+  font-weight: 600; font-size: 1rem; line-height: 1.2; text-decoration: none;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.btn-primary { background: var(--color-mint); color: var(--color-ink); }
+.btn-primary:hover { background: #9ff0d6; }
+.btn-dark { background: var(--color-charcoal); color: #fff; }
+.btn-dark:hover { background: var(--color-ink); }
+.btn-outline { border: 1.5px solid currentColor; }
+.btn-outline:hover { background: rgb(0 0 0 / 0.05); }
+.on-dark .btn-outline:hover { background: rgb(255 255 255 / 0.1); }
+.btn[aria-disabled="true"], .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.field-label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+.field-input {
+  width: 100%; min-height: 48px; padding: 0.6rem 0.8rem; border: 1.5px solid #8a847d; border-radius: 6px;
+  background: #fff; color: var(--color-ink); font-size: 1rem;
+}
+.field-input:focus-visible { border-color: var(--color-forest); }
+.field-input[aria-invalid="true"] { border-color: #b3261e; }
+.field-error { color: #b3261e; font-size: 0.95rem; margin-top: 0.3rem; }
+
+.skip-link {
+  position: absolute; left: 1rem; top: -100px; z-index: 100;
+  background: var(--color-mint); color: var(--color-ink); padding: 0.75rem 1rem; border-radius: 6px; font-weight: 600;
+}
+.skip-link:focus { top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { background: #fff; font-size: 12pt; }
+  a { color: inherit; }
 }

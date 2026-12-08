@@ -1,0 +1,14 @@
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://theheadshapeclinic.com").replace(/\/$/, "");
+export const CANONICAL_ORIGIN = "https://theheadshapeclinic.com";
+export const CLINIC_NAME = "The Head Shape Clinic";
+export const CLINIC_ID = `${CANONICAL_ORIGIN}/#clinic`;
+export const WEBSITE_ID = `${CANONICAL_ORIGIN}/#website`;
+export const LOCALE = "en-IN";
+export const TIMEZONE = "Asia/Kolkata";
+
+export function absoluteUrl(path: string) {
+  return path === "/" ? `${CANONICAL_ORIGIN}/` : `${CANONICAL_ORIGIN}${path}`;
+}
+
+export const HERO_IMAGE = "https://img1.wsimg.com/isteam/stock/QzNG8WQ/:/rs=w:1600,m";
+export const FOUNDER_PORTRAIT = "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-91effb5.png/:/cr=t:26.14%25,l:43.43%25,w:44.25%25,h:35.4%25/rs=w:600,h:600,cg:true,m";

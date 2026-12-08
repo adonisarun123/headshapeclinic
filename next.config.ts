@@ -1,17 +1,84 @@
 import type { NextConfig } from "next";
+import { legacyRedirects } from "./src/lib/legacy-routes";
+
+/**
+ * Cache Components is intentionally left off. Public pages use classic ISR
+ * (`revalidate` + on-demand `revalidatePath`) so an unknown or unpublished path
+ * returns a real 404 status instead of a streamed fallback (PRD: GET /{path}).
+ */
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "default-src 'self'",
+      "img-src 'self' data: https://img1.wsimg.com https://i.ytimg.com",
+      "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self'",
+      "frame-src https://www.youtube-nocookie.com https://www.google.com",
+      "connect-src 'self'",
+      "form-action 'self'",
+      "base-uri 'self'",
+      "frame-ancestors 'none'",
+      "object-src 'none'",
+    ].join("; "),
+  },
+];
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   reactCompiler: true,
+  poweredByHeader: false,
+  trailingSlash: false,
   turbopack: {
+    root: import.meta.dirname,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
     },
+  },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "img1.wsimg.com" },
+      { protocol: "https", hostname: "i.ytimg.com" },
+    ],
+  },
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
+      { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
+    ];
+  },
+  async redirects() {
+    return [
+      // SEO-03: one permanent hop from www to the apex host.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.theheadshapeclinic.com" }],
+        destination: "https://theheadshapeclinic.com/:path*",
+        permanent: true,
+      },
+      // Legacy blog category filters on the root.
+      {
+        source: "/",
+        has: [{ type: "query", key: "blogcategory", value: "Flat Head" }],
+        destination: "/blog?topic=flat-head",
+        permanent: true,
+      },
+      {
+        source: "/",
+        has: [{ type: "query", key: "blogcategory", value: "Helmet Therapy" }],
+        destination: "/blog?topic=helmet-therapy",
+        permanent: true,
+      },
+      ...legacyRedirects.map((r) => ({ source: r.source, destination: r.target, permanent: true })),
+    ];
   },
 };
 
