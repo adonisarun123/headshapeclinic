@@ -1,4 +1,7 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://theheadshapeclinic.com").replace(/\/$/, "");
+/** Search engines may index only a production deployment that has explicitly been opened at cutover. */
+export const SITE_INDEXABLE =
+  process.env.SITE_INDEXABLE === "true" && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production");
 export const CANONICAL_ORIGIN = "https://theheadshapeclinic.com";
 export const CLINIC_NAME = "The Head Shape Clinic";
 export const CLINIC_ID = `${CANONICAL_ORIGIN}/#clinic`;
