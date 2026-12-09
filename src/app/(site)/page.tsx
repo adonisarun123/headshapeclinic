@@ -2,10 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
+import { CommonTopics } from "@/components/CommonTopics";
 import { ConsultationOptions } from "@/components/ConsultationOptions";
+import { IntroVideo } from "@/components/IntroVideo";
+import { Reviews } from "@/components/Reviews";
 import { HeadShapeIcon, type HeadShape } from "@/components/icons/HeadShapeIcon";
 import { UiIcon, type UiIconName } from "@/components/icons/UiIcon";
-import { getClinicVenue, getCoverage, getSettings, listArticles } from "@/lib/content";
+import { getClinicVenue, getCoverage, getSettings, listArticles, listPublishedPages } from "@/lib/content";
 import { clinicNode, graph, webPageNode, websiteNode } from "@/lib/jsonld";
 import { CLINIC_NAME, FOUNDER_PORTRAIT, HERO_IMAGE } from "@/lib/site";
 
@@ -76,12 +79,14 @@ const STEPS: { icon: UiIconName; title: string; body: string }[] = [
 ];
 
 export default async function HomePage() {
-  const [settings, venue, articles, helmetCoverage] = await Promise.all([
+  const [settings, venue, articles, helmetCoverage, publishedPages] = await Promise.all([
     getSettings(),
     getClinicVenue(),
     listArticles({ perPage: 3 }),
     getCoverage("helmet-therapy"),
+    listPublishedPages(),
   ]);
+  const published = new Set(publishedPages.map((p) => p.path));
   const helmetCities = helmetCoverage.filter((c) => c.mode === "in_person").map((c) => c.city);
   const wa = `https://wa.me/${settings.contact.whatsapp}?text=${encodeURIComponent(settings.contact.whatsappGreeting)}`;
 
@@ -152,6 +157,34 @@ export default async function HomePage() {
             <span><strong className="font-semibold">Video consultations</strong> for families anywhere in India</span>
           </li>
         </ul>
+      </section>
+
+      {/* Most common topics: the photo cards from the previous homepage */}
+      <section aria-labelledby="common" className="bg-white">
+        <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
+          <div className="max-w-2xl">
+            <h2 id="common" className="text-balance text-4xl md:text-5xl">Most common topics</h2>
+            <p className="mt-4 text-pretty text-muted">The questions parents ask us most, with photos from the clinic.</p>
+          </div>
+          <div className="mt-10">
+            <CommonTopics published={published} />
+          </div>
+        </div>
+      </section>
+
+      {/* Intro video */}
+      <section aria-labelledby="intro-video" className="on-dark bg-charcoal text-white">
+        <div className="mx-auto grid max-w-site items-center gap-10 px-4 py-16 md:px-5 md:py-24 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-16">
+          <div>
+            <h2 id="intro-video" className="text-balance text-4xl md:text-5xl">The clinic in 41 seconds</h2>
+            <p className="mt-4 text-pretty text-white/85">A short look at flat head shape, how a custom helmet helps, and how to reach us.</p>
+            <Link href="/helmet-therapy" className="mt-6 inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">
+              Read about helmet therapy
+              <UiIcon name="arrow" className="size-4" />
+            </Link>
+          </div>
+          <IntroVideo />
+        </div>
       </section>
 
       {/* 02 What have you noticed: head shape guide */}
@@ -229,8 +262,15 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Reviews */}
+      <section aria-labelledby="reviews" className="bg-white">
+        <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
+          <Reviews headingId="reviews" />
+        </div>
+      </section>
+
       {/* 04 Consultations: how it works, then the two ways to be seen */}
-      <section aria-labelledby="consult" className="bg-white">
+      <section aria-labelledby="consult" className="border-t border-line bg-white">
         <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
@@ -308,6 +348,7 @@ export default async function HomePage() {
               </>
             )}
             <p className="mt-4 text-pretty text-muted">Not sure if we see families near you? Call and we will check for you.</p>
+
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link href="/contact-us#request" className="btn btn-dark">Request a consultation</Link>
               <Link href="/contact-us#visit" className="btn btn-outline"><UiIcon name="pin" className="size-5" />Directions and contact</Link>

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ClinicMap } from "@/components/ClinicMap";
 import { ConsultationForm } from "@/components/ConsultationForm";
 import { ConsultationOptions } from "@/components/ConsultationOptions";
 import { JsonLd } from "@/components/JsonLd";
+import { Reviews } from "@/components/Reviews";
 import { getApprovedCities, getClinicVenue, getSettings, getVenues } from "@/lib/content";
 import { breadcrumbNode, clinicNode, graph, webPageNode } from "@/lib/jsonld";
 import { CLINIC_ID, CLINIC_NAME } from "@/lib/site";
@@ -73,7 +75,7 @@ export default async function ContactPage() {
               <>
                 <address className="mt-3 not-italic">{venue.name}<br />{venue.streetAddress}<br />{venue.locality}, {venue.region} {venue.postalCode}</address>
                 {mapQuery && (
-                  <a className="mt-3 inline-block text-forest underline" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} rel="noopener noreferrer">Get directions (opens Google Maps)</a>
+                  <a className="mt-3 inline-block text-forest underline" href="#map">See the map and directions</a>
                 )}
               </>
             ) : (
@@ -98,6 +100,16 @@ export default async function ContactPage() {
         </aside>
       </div>
 
+      {venue?.streetAddress && (
+        <section id="map" aria-labelledby="map-h" className="mt-16 scroll-mt-28">
+          <h2 id="map-h" className="text-3xl">Find the clinic</h2>
+          <p className="mt-2 text-muted">{venue.streetAddress}, {venue.locality} {venue.postalCode}</p>
+          <div className="mt-6">
+            <ClinicMap name={venue.name} lat={venue.lat} lng={venue.lng} query={`${venue.streetAddress}, ${venue.locality} ${venue.postalCode ?? ""}`} />
+          </div>
+        </section>
+      )}
+
       <section aria-labelledby="options-h" className="mt-16">
         <h2 id="options-h" className="text-3xl">In person or by video</h2>
         <ConsultationOptions settings={settings} />
@@ -107,6 +119,9 @@ export default async function ContactPage() {
             <a href={settings.generalPayment.url} className="text-forest underline" rel="noopener noreferrer" data-event="payment_outbound">{settings.generalPayment.label}</a>
           </p>
         )}
+      </section>
+      <section aria-labelledby="reviews-h" className="mt-20 border-t border-line pt-16">
+        <Reviews headingId="reviews-h" heading="What families say" />
       </section>
     </div>
   );

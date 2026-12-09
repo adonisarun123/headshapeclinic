@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { MESSAGES, requestSchema, VISIT_PREFERENCES, fieldErrors } from "@/lib/intake-schema";
 
@@ -16,6 +17,7 @@ const FIELD_ORDER = ["guardianName", "phone", "city", "cityOther", "email", "vis
 
 export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164, phoneDisplay }: Props) {
   const uid = useId();
+  const router = useRouter();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [city, setCity] = useState("");
@@ -74,6 +76,8 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
           setStatus({ kind: "success", reference: data.reference });
           keyRef.current = "";
           formRef.current?.reset();
+          // Every successful request lands on the thank-you page with its reference.
+          router.push(`/thank-you?${new URLSearchParams({ ref: data.reference, mode: payload.visitPreference })}`);
           return;
         }
         if (res.status === 422) {
