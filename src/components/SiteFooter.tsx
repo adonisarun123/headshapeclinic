@@ -41,9 +41,17 @@ export function SiteFooter({ settings, venue }: { settings: SiteSettings; venue:
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-site px-4 py-5 text-sm text-white/70 md:px-5">
-          © {new Date().getFullYear()} The Head Shape Clinic{settings.owner.verified ? `, operated by ${settings.owner.legalName}` : ""}. All rights reserved.
-        </p>
+        <div className="mx-auto flex max-w-site flex-col gap-1 px-4 py-5 md:flex-row md:items-center md:justify-between md:px-5">
+          <p className="text-sm text-white/70">
+            © {new Date().getFullYear()} The Head Shape Clinic{settings.owner.verified ? `, operated by ${settings.owner.legalName}` : ""}. All rights reserved.
+          </p>
+          <p className="text-xs text-white/60">
+            Website developed &amp; maintained by{" "}
+            <a href="https://www.monkmantra.com" className="underline underline-offset-2 hover:text-white" rel="noopener" target="_blank">
+              Monk Mantra<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );
