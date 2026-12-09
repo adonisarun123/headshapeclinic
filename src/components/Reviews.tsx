@@ -1,4 +1,5 @@
-import { REVIEWS } from "@/lib/reviews";
+import { ReviewText } from "@/components/ReviewText";
+import { GOOGLE_PROFILE_URL, REVIEWS, type Review } from "@/lib/reviews";
 
 function Stars({ rating }: { rating: number }) {
   return (
@@ -12,7 +13,6 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-const fmt = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
 /** Real Google reviews, quoted in full with a link to each original. */
 export function Reviews({ headingId, heading = "Real stories from real families", tone = "light" }: { headingId: string; heading?: string; tone?: "light" | "paper" }) {
@@ -24,30 +24,46 @@ export function Reviews({ headingId, heading = "Real stories from real families"
           <p className="mt-4 text-pretty text-muted">What parents wrote about the clinic on Google, in their own words.</p>
         </div>
       </div>
-      <ul className="mt-10 grid gap-5 md:grid-cols-3">
-        {REVIEWS.map((r) => (
-          <li key={r.url}>
-            <figure className={`review-card ${tone === "paper" ? "bg-white" : "bg-paper"}`}>
-              <div className="flex items-center justify-between gap-3">
-                <Stars rating={r.rating} />
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted">{r.topic}</span>
-              </div>
-              <blockquote className="mt-4 flex-1 text-pretty text-lg leading-relaxed text-ink">
-                <p>&ldquo;{r.body}&rdquo;</p>
-              </blockquote>
-              <figcaption className="mt-6 flex items-end justify-between gap-3 border-t border-line pt-4 text-sm">
-                <span>
-                  <span className="block font-semibold text-ink">{r.name}</span>
-                  <span className="text-muted">{fmt(r.date)}</span>
-                </span>
-                <a href={r.url} className="font-semibold text-forest underline underline-offset-4" rel="noopener noreferrer" target="_blank">
-                  Read on Google<span className="sr-only"> (review by {r.name}, opens in a new tab)</span>
-                </a>
-              </figcaption>
-            </figure>
-          </li>
-        ))}
+      <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {REVIEWS.slice(0, 3).map((r) => <Card key={r.url} r={r} tone={tone} />)}
       </ul>
+      {REVIEWS.length > 3 && (
+        <details className="reviews-more mt-5">
+          <summary className="btn btn-outline cursor-pointer list-none">Read {REVIEWS.length - 3} more reviews</summary>
+          <ul className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {REVIEWS.slice(3).map((r) => <Card key={r.url} r={r} tone={tone} />)}
+          </ul>
+        </details>
+      )}
+      <p className="mt-8 text-sm text-muted">
+        Reviews are copied word for word from Google.{" "}
+        <a href={GOOGLE_PROFILE_URL} className="font-semibold text-forest underline underline-offset-4" rel="noopener noreferrer" target="_blank">
+          See all reviews on Google<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </p>
     </div>
+  );
+}
+
+function Card({ r, tone }: { r: Review; tone: "light" | "paper" }) {
+  return (
+    <li>
+      <figure className={`review-card ${tone === "paper" ? "bg-white" : "bg-paper"}`}>
+        <div className="flex items-center justify-between gap-3">
+          <Stars rating={r.rating} />
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted">{r.topic}</span>
+        </div>
+        <div className="mb-6 flex flex-col"><ReviewText body={r.body} /></div>
+        <figcaption className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4 text-sm">
+          <span>
+            <span className="block font-semibold text-ink">{r.name}</span>
+            <span className="text-muted">Google review, {r.year}</span>
+          </span>
+          <a href={r.url} className="font-semibold text-forest underline underline-offset-4" rel="noopener noreferrer" target="_blank">
+            Read on Google<span className="sr-only"> (review by {r.name}, opens in a new tab)</span>
+          </a>
+        </figcaption>
+      </figure>
+    </li>
   );
 }
