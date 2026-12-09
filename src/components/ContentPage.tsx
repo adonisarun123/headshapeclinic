@@ -1,0 +1,130 @@
+import Link from "next/link";
+import { Blocks, TableOfContents } from "./Blocks";
+import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
+import { JsonLd } from "./JsonLd";
+import { PrintButton } from "./PrintButton";
+import { getPerson, type PublishedPage } from "@/lib/content";
+import { breadcrumbNode, faqNode, graph, personId, webPageNode } from "@/lib/jsonld";
+import { absoluteUrl, CLINIC_ID } from "@/lib/site";
+import { RELATED } from "../../content/pages.config";
+import type { FaqItem } from "@/lib/blocks";
+
+const fmt = (d: Date) => d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+
+export function crumbsFor(page: PublishedPage, parentLabel?: string): Crumb[] {
+  const c: Crumb[] = [{ href: "/", label: "Home" }];
+  if (page.template === "article") c.push({ href: "/blog", label: "Parent resources" });
+  if (page.parentPath) c.push({ href: page.parentPath, label: parentLabel ?? "Craniosynostosis" });
+  c.push({ href: page.path, label: page.navLabel ?? page.revision.title });
+  return c;
+}
+
+function schemaFor(page: PublishedPage) {
+  const r = page.revision;
+  const desc = r.seoDescription ?? r.summary;
+  switch (page.template) {
+    case "condition":
+    case "overview":
+      return webPageNode(page.path, r.title, desc, "MedicalWebPage", {
+        mainEntity: { "@type": "MedicalCondition", name: page.navLabel ?? r.title, description: r.summary },
+        ...(r.reviewedAt && r.reviewerPersonSlug ? { lastReviewed: r.reviewedAt.toISOString().slice(0, 10), reviewedBy: { "@id": personId(r.reviewerPersonSlug) } } : {}),
+      });
+    case "therapy":
+      return webPageNode(page.path, r.title, desc, "MedicalWebPage", {
+        mainEntity: { "@type": "MedicalTherapy", name: page.navLabel ?? r.title, description: r.summary },
+        ...(r.reviewedAt && r.reviewerPersonSlug ? { lastReviewed: r.reviewedAt.toISOString().slice(0, 10), reviewedBy: { "@id": personId(r.reviewerPersonSlug) } } : {}),
+      });
+    case "procedures":
+      return webPageNode(page.path, r.title, desc, "MedicalWebPage", {
+        about: [
+          { "@type": "SurgicalProcedure", name: "Fronto-orbital advancement and remodelling" },
+          { "@type": "SurgicalProcedure", name: "Cranial vault remodelling" },
+          { "@type": "SurgicalProcedure", name: "Endoscopic strip craniectomy" },
+          { "@type": "SurgicalProcedure", name: "Spring-assisted cranial expansion" },
+        ],
+      });
+    case "service":
+      return webPageNode(page.path, r.title, desc, "MedicalWebPage", {
+        mainEntity: { "@type": "Service", name: page.navLabel ?? r.title, provider: { "@id": CLINIC_ID }, serviceType: "Infant ear moulding" },
+      });
+    case "article":
+      return {
+        "@type": "BlogPosting",
+        "@id": `${absoluteUrl(page.path)}#article`,
+        headline: r.title,
+        description: desc,
+        mainEntityOfPage: absoluteUrl(page.path),
+        datePublished: (page.originalPublishedAt ?? page.publishedAt ?? r.createdAt).toISOString(),
+        dateModified: page.updatedAt.toISOString(),
+        image: `${absoluteUrl("/brand/logo.jpg")}`,
+        author: r.authorPersonSlug ? { "@id": personId(r.authorPersonSlug) } : { "@id": CLINIC_ID },
+        publisher: { "@id": CLINIC_ID },
+        inLanguage: "en-IN",
+      };
+    default:
+      return webPageNode(page.path, r.title, desc);
+  }
+}
+
+export async function ContentPage({ page, parentLabel }: { page: PublishedPage; parentLabel?: string }) {
+  const r = page.revision;
+  const crumbs = crumbsFor(page, parentLabel);
+  const reviewer = r.reviewerPersonSlug && r.reviewedAt ? await getPerson(r.reviewerPersonSlug) : null;
+  const author = r.authorPersonSlug ? await getPerson(r.authorPersonSlug) : null;
+  const faqs: FaqItem[] = r.blocks.flatMap((b) => (b.type === "faq" ? b.items : []));
+  const related = RELATED[page.path] ?? [];
+  const isArticle = page.template === "article";
+  const showToc = page.template !== "policies";
+
+  return (
+    <article className="mx-auto max-w-site px-4 py-10 md:px-5 md:py-14">
+      <JsonLd data={graph(schemaFor(page), breadcrumbNode(page.path, crumbs), faqNode(page.path, faqs))} />
+      <Breadcrumbs items={crumbs} />
+      <header className="max-w-[65ch]">
+        <h1 className="text-[2.25rem] md:text-[3.25rem]">{r.title}</h1>
+        {r.summary && <p className="mt-4 text-xl leading-relaxed text-ink/90">{r.summary}</p>}
+        <div className="mt-4 space-y-1 text-sm text-muted">
+          {isArticle && (
+            <p>
+              {author ? <>By <Link href={`/${author.slug}`} className="text-forest underline">{author.name}</Link>. </> : <>By The Head Shape Clinic. </>}
+              {page.originalPublishedAt && <>Published {fmt(page.originalPublishedAt)}. </>}
+              Updated {fmt(page.updatedAt)}.
+            </p>
+          )}
+          {reviewer && r.reviewedAt ? (
+            <p>Clinically reviewed by <Link href={`/${reviewer.slug}`} className="text-forest underline">{reviewer.name}</Link>, {reviewer.designation}, on {fmt(r.reviewedAt)}.</p>
+          ) : null}
+        </div>
+      </header>
+
+      <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div>
+          {showToc && <TableOfContents blocks={r.blocks} />}
+          <Blocks blocks={r.blocks} />
+        </div>
+        <aside className="no-print space-y-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start" aria-label="Next steps">
+          {page.template !== "policies" && (
+            <div className="on-dark rounded-md bg-charcoal p-6 text-white">
+              <h2 className="text-2xl">Talk to the clinic</h2>
+              <p className="mt-2 text-white/85">Not sure what your baby needs? A clinician can assess your baby and explain the options.</p>
+              <Link href="/contact-us#request" className="btn btn-primary mt-4 w-full">Request a consultation</Link>
+            </div>
+          )}
+          {related.length > 0 && (
+            <nav aria-labelledby="related-h" className="rounded-md border border-line bg-white p-6">
+              <h2 id="related-h" className="font-sans text-base font-bold">Related topics</h2>
+              <ul className="mt-2 space-y-2">
+                {related.map((l) => <li key={l.href}><Link href={l.href} className="text-forest underline">{l.label}</Link></li>)}
+              </ul>
+            </nav>
+          )}
+        </aside>
+      </div>
+
+      <p className="mt-12 max-w-[65ch] border-t border-line pt-6 text-sm text-muted">
+        This page gives general information and does not replace a consultation. If your child is unwell, contact your doctor or the nearest hospital.
+        {page.template === "policies" && <> <PrintButton /></>}
+      </p>
+    </article>
+  );
+}

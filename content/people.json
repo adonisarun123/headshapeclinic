@@ -1,0 +1,637 @@
+[
+ {
+  "slug": "dr-vybhav-deraje",
+  "name": "Dr Vybhav Deraje",
+  "roleType": "surgeon",
+  "designation": "Chief Craniofacial and Plastic Surgeon",
+  "organisation": "Founder and Managing Director, The Head Shape Clinic",
+  "isPhysician": true,
+  "qualifications": [
+   "MBBS, MS (General Surgery), DNB (Plastic Surgery)",
+   "Fellowship in Craniofacial Surgery (Australian Craniofacial Unit, Adelaide)"
+  ],
+  "areasOfPractice": [
+   "Craniosynostosis",
+   "Craniofacial surgery",
+   "Plastic surgery"
+  ],
+  "languages": [],
+  "locations": [
+   "Bengaluru"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "MBBS, MS (General Surgery), DNB (Plastic Surgery)"
+   },
+   {
+    "type": "paragraph",
+    "text": "Fellowship in Craniofacial Surgery (Australian Craniofacial Unit, Adelaide)"
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr Vybhav Deraje is a National Board certified Plastic surgeon with a special interest in Craniofacial Surgery. He is currently in practice as a Consultant Craniofacial & Plastic surgeon in Bangalore since his return from Adelaide, Australia in 2019."
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr Vybhav is the driving force behind the Craniosynostosis multi-disciplinary team at Aster Hospital, Whitefield, Bangalore."
+   },
+   {
+    "type": "paragraph",
+    "text": "He is also the Founder of ‘Aesthetica Veda’ and provides consultations at all its branches situated in Bangalore."
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr Vybhav Deraje firmly believes in upholding privacy, confidentiality and safety of all his patients. He also believes in collaboration and close co-ordination with other specialists and professionals to help him to provide comprehensive and holistic healthcare to his patients."
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr Vybhav Deraje has special interest and expertise in managing Craniosynostosis and other head shape deformities."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-c89040e.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Dr Vybhav Deraje",
+  "legacyTitle": "The Head Shape Clinic - Craniofacial Surgeon, Craniosynostosis Surgeon, Craniosynostosis",
+  "status": "published",
+  "sortOrder": 1
+ },
+ {
+  "slug": "pradeep-kumar",
+  "name": "Pradeep Kumar",
+  "roleType": "orthotist",
+  "designation": "Chief Orthotist and Prosthetist",
+  "organisation": "COO and Clinical Director, The Head Shape Clinic",
+  "isPhysician": false,
+  "qualifications": [
+   "C.P.O",
+   "Certified in Cranial Remolding (Orthomerica, USA)"
+  ],
+  "areasOfPractice": [
+   "Cranial remolding orthosis",
+   "Helmet therapy",
+   "Paediatric orthotics"
+  ],
+  "languages": [],
+  "locations": [],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Pradeep is renowned Clinical Prosthetist and orthotist with over 20 years of experience in advanced Assistive Technologies and Rehabilitation, including a decade-long specialization in Cranial Remolding therapy for infants with head shape deformities such as plagiocephaly, brachycephaly, scaphocephaly, and trigonocephaly."
+   },
+   {
+    "type": "paragraph",
+    "text": "As one of the first certified cranial remolding orthotists in India (Orthomerica, USA), he has treated and corrected hundreds of cranial deformation cases across India and neighbouring countries through evidence-based, non-invasive cranial remolding therapy."
+   },
+   {
+    "type": "paragraph",
+    "text": "Why Parents Trust Him: 10+ years of hands-on experience in treating cranial deformities in infants Certified cranial remolding specialist by Orthomerica (USA) for cranial remolding orthosis Successfully fitted several custom cranial helmets for infants aged 3 to 18 months Known for accurate assessment, compassionate counseling, and precise follow-ups One of the few experts in India offering internationally accepted cranial orthoses"
+   },
+   {
+    "type": "paragraph",
+    "text": "Professional Expertise: Custom Cranial Remolding Therapy (Cranial Band, Cranial Remolding Orthosis, STARband, Orthomerica) Pediatric head shape assessments using anthropometric protocols and digital scanning Parental guidance on repositioning techniques and home exercises Collaboration with pediatricians, neurologists, and physiotherapists for holistic care Transparent prognosis discussions, follow-ups and progress tracking throughout therapy."
+   },
+   {
+    "type": "paragraph",
+    "text": "Clinical Journey: Pradeep has held senior roles at leading rehabilitation organizations, where he managed large-scale clinical operations and trained several clinicians. He has successfully established multiple rehabilitation centers and brought cutting-edge prosthetic and orthotic solutions—including cranial remolding- to urban and underserved areas alike."
+   },
+   {
+    "type": "paragraph",
+    "text": "Certifications: Certified in Cranial Remolding – Orthomerica, USA Certified for Paediatric Orthotics – Surestep, USA Certified for Neuro Orthotics – Becker Orthpedic, USA Certified in Advanced Prosthetics management from Ottobock, Ossur, Blatchford(UK), Steeper(UK), Proteor(USA), and College Park(USA)."
+   },
+   {
+    "type": "paragraph",
+    "text": "“Each baby is unique — and so is their journey. My goal is to make that journey smoother, safer, and more confident for parents.” — Pradeep Kumar"
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-444f3c1.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Pradeep Kumar",
+  "legacyTitle": "Pradeep Kumar",
+  "status": "published",
+  "sortOrder": 2
+ },
+ {
+  "slug": "dr-swaroop-gopal",
+  "name": "Dr Swaroop Gopal",
+  "roleType": "surgeon",
+  "designation": "Chief Neurosurgeon",
+  "organisation": "Group Director, Aster International Institute of Neurosciences and Spine Care",
+  "isPhysician": true,
+  "qualifications": [
+   "MCh Neurosurgery, NIMHANS Bangalore",
+   "MBBS, Bangalore Medical College"
+  ],
+  "areasOfPractice": [
+   "Neurosurgery",
+   "Craniosynostosis"
+  ],
+  "languages": [],
+  "locations": [
+   "Bengaluru"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "MCh Neurosurgery, NIMHANS BANGALORE | 1988 - 1993"
+   },
+   {
+    "type": "paragraph",
+    "text": "MBBS, Bangalore Medical College & University BANGALORE | 1982 - 1988"
+   },
+   {
+    "type": "paragraph",
+    "text": "A Neurosurgeon with 30 years of professional experience. Performed more than 15000 neurosurgical procedures including neuro vascular interventions. Vascular & Endovascular neurosurgery is his main interest. Associated with the DNB neurosurgery program since 1994 and has several publications in national and international journals."
+   },
+   {
+    "type": "paragraph",
+    "text": "Presently working as Lead Consultant Neurosurgeon at Aster Hospital Whitefield, Bangalore, INDIA, he has special interest and passion towards treating babies with Craniosynostosis."
+   },
+   {
+    "type": "paragraph",
+    "text": "AWARDS"
+   },
+   {
+    "type": "paragraph",
+    "text": "Cordis Neuroendovascular Fellowship, Savannah, Georgia | 2005"
+   },
+   {
+    "type": "paragraph",
+    "text": "Scottish Neurosciences Travelling Fellowship, Edinburgh, Scotland | 1998"
+   },
+   {
+    "type": "paragraph",
+    "text": "International Cancer Research Foundation Fellowship, Edinburgh, Scotland | 1996 - 1998"
+   },
+   {
+    "type": "paragraph",
+    "text": "Hargobind Foundation Fellow, Edinburgh, Scotland | 1995 - 1996"
+   },
+   {
+    "type": "paragraph",
+    "text": "Rotary Club (Bangalore South) Gold medal, BANGALORE | 1994"
+   },
+   {
+    "type": "paragraph",
+    "text": "Silver Jubilee Gold medal, NIMHANS BANGALORE | 1993"
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-13ebd3e.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Dr Swaroop Gopal",
+  "legacyTitle": "Dr Swaroop Gopal | Craniosynostosis Specialist | The Head Shape Clinic",
+  "status": "published",
+  "sortOrder": 3
+ },
+ {
+  "slug": "dr-sonal-jain-atluri",
+  "name": "Dr Sonal Jain Atluri",
+  "roleType": "surgeon",
+  "designation": "Consultant Paediatric Neurosurgeon",
+  "organisation": "Surya Hospitals, Mumbai",
+  "isPhysician": true,
+  "qualifications": [
+   "MCh Neurosurgery (KEM, Gold medallist)",
+   "Pediatric Neurosurgery fellowship (USA)"
+  ],
+  "areasOfPractice": [
+   "Paediatric neurosurgery",
+   "Endoscopic craniosynostosis repair"
+  ],
+  "languages": [],
+  "locations": [
+   "Mumbai"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Dr Sonal Jain is a passionate exclusive pediatric neurosurgeon with one of her kind unique extensive hands on training in Pediatric Neurosurgery from India and USA."
+   },
+   {
+    "type": "paragraph",
+    "text": "She has been trained in craniofacial surgeries in Nicklaus Children's Hospital,Miami, USA under the able mentorship of Dr John Ragheb and Dr Anthony Wolf. Her specialty includes endoscopic assisted craniosynostosis repair, autologous cranioplasty and complex cranial vault remodelling in syndromic patients."
+   },
+   {
+    "type": "paragraph",
+    "text": "Her internationally acclaimed paper on \"Switch cranioplasty\": a new technique of cranioplasty has received laurels in the international pediatric neurosurgery societies like the best poster reward in the Joint section of AANS/CNS on Pediatric Neurosurgery."
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr Sonal Jain Atluri is the Lead Clinician in charge of Craniosynostosis services at Surya Hospitals, Mumbai."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-46c7a34.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Dr Sonal Jain Atluri",
+  "legacyTitle": "Dr. Sonal Jain Atluri - Pediatric Neurosurgeon Expertise",
+  "status": "published",
+  "sortOrder": 4
+ },
+ {
+  "slug": "dr-dipesh-rao",
+  "name": "Dr Dipesh Rao",
+  "roleType": "surgeon",
+  "designation": "Consultant Craniofacial Surgeon",
+  "organisation": "Bhagwan Mahaveer Jain Hospital, Bengaluru",
+  "isPhysician": false,
+  "qualifications": [
+   "BDS, MDS, FIBCSOMS",
+   "Fellowship in Paediatric Maxillofacial Surgery, Melbourne, Australia",
+   "Fellowship in Craniofacial Surgery, Oxford Craniofacial Unit, UK"
+  ],
+  "areasOfPractice": [
+   "Craniofacial surgery",
+   "Cleft lip and palate",
+   "Craniosynostosis"
+  ],
+  "languages": [],
+  "locations": [
+   "Bengaluru"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Dipesh Rao is a dually qualified Maxillofacial surgeon and graduated from the Maharashtra University of Health Sciences for Dentistry and the Rajiv Gandhi University of Health Sciences for Medicine. Only a few surgeons have the privilege of training in Paediatric Maxillofacial Surgery and Craniofacial Surgery, and Dr. Rao is one of them. He completed his Paediatric Maxillofacial fellowship at the Royal Children’s Hospital, Melbourne, considered one of the world’s best Children’s Hospital. He also gained knowledge of modern technology for planning Orthognathic surgery."
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr. Rao furthered his training by pursuing a Royal College of Surgery-supported fellowship at the Oxford Craniofacial Unit. The Oxford unit is globally recognized for pioneering work in Craniofacial surgery and its well-integrated multidisciplinary practice."
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr. Rao’s spectrum of work includes cleft lip and palate deformity, syndromic and non-syndromic craniosynostosis (fusion of skull growing lines), complex facial deformity requiring orthognathic correction and distraction osteogenesis, and facial cosmetic procedures."
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr. Rao prefers to keep the child at the apex and the doctor and parents at the base to form an interlinked ‘relationship triangle’ providing care from antenatal diagnosis to adulthood. He dreams of a world where every child born with a facial deformity can explore their full potential and lead a life without social stigmas."
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr Dipesh Rao is the Lead Clinician incharge of Craniosynostosis services at Bhagwan Mahaveer Jain Hospital, Bengaluru."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/download%20(1)-9ab9e6b.jpeg/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Dr Dipesh Rao",
+  "legacyTitle": "Craniofacial Surgery by Dr Dipesh Rao | The Head Shape Clinic",
+  "status": "published",
+  "sortOrder": 5
+ },
+ {
+  "slug": "dr-dheeraj-masapu",
+  "name": "Dr Dheeraj Masapu",
+  "roleType": "doctor",
+  "designation": "Chief Neuroanaesthetist",
+  "organisation": "Aster Whitefield Hospital, Bengaluru",
+  "isPhysician": true,
+  "qualifications": [
+   "MD (Anaesthesia)",
+   "DM (Neuroanaesthesia and Neurocritical Care), NIMHANS"
+  ],
+  "areasOfPractice": [
+   "Paediatric neuroanaesthesia"
+  ],
+  "languages": [],
+  "locations": [
+   "Bengaluru"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Dr. Dheeraj Masapu, MD, DM, is a distinguished Neuroanesthesiologist and Senior Consultant at Aster Whitefield Hospital, Bangalore. With over a decade of expertise, he has been instrumental in advancing neuroanaesthesia and neurocritical care in India."
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr. Masapu completed his DM in Neuroanaesthesia and Neurocritical Care at NIMHANS, Bangalore, and his MD in Anaesthesia as a Gold Medalist from NRI Medical College, Vijayawada. His career reflects a profound commitment to excellence in patient care, medical education, and research."
+   },
+   {
+    "type": "paragraph",
+    "text": "At Aster Whitefield, Dr. Masapu leads neuroanesthesia services, specializing in advanced intraoperative neuromonitoring (IONM), pediatric neuroanaesthesia, and complex procedures for epilepsy and spine surgeries."
+   },
+   {
+    "type": "paragraph",
+    "text": "As a thought leader, Dr. Masapu has co-authored over 30 peer-reviewed articles and is a reviewer for esteemed journals like World Neurosurgery and Elsevier. He has conducted numerous workshops, including Target-Controlled Infusion (TCI) monitoring and evoked potential monitoring, shaping the next generation of anesthesiologists."
+   },
+   {
+    "type": "paragraph",
+    "text": "Dr. Masapu’s leadership roles include serving as the Treasurer and Founding Member of the Association of Target Control Infusion and Total Intravenous Anesthesiologists in India (AOTTA) and as Course Director for the ISNACC-accredited Fellowship in Neuroanaesthesia."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-27b6845.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Dr Dheeraj Masapu",
+  "legacyTitle": "Dr Dheeraj Masapu - Expert Neuroanesthesiologist at Aster Whitefield Hospital",
+  "status": "published",
+  "sortOrder": 6
+ },
+ {
+  "slug": "vinita-lokhande",
+  "name": "Vinita Lokhande",
+  "roleType": "orthotist",
+  "designation": "Orthotist and Prosthetist",
+  "organisation": "The Head Shape Clinic",
+  "isPhysician": false,
+  "qualifications": [
+   "BPO, RCI certified"
+  ],
+  "areasOfPractice": [
+   "Prosthetics and orthotics"
+  ],
+  "languages": [
+   "English",
+   "Hindi",
+   "Marathi"
+  ],
+  "locations": [],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Vinita Lokhande is an RCI-certified Prosthetist and Orthotist with over seven years of experience helping people with limb loss and mobility challenges live more independently. She designs prosthetic and orthotic care around each patient’s needs, lifestyle and rehabilitation goals."
+   },
+   {
+    "type": "paragraph",
+    "text": "She earned her Bachelor in Prosthetics & Orthotics from the All India Institute of Physical Medicine & Rehabilitation, Mumbai. She has since worked across clinical practice, advanced prosthetics and community rehabilitation. Her expertise covers patient assessment, biomechanical evaluation, casting and measurements, device fitting, and custom orthotics, including foot scanning and pressure mapping."
+   },
+   {
+    "type": "paragraph",
+    "text": "Most recently, Vinita was Center Manager at Ratna Nidhi Charitable Trust in Mumbai. There she assessed and fitted devices for around 200 beneficiaries every month. She also led a team of five and helped run medical camps that reached 400–500 persons with disabilities each month. Before that, as Patient Care Manager at Cyber Motorica, she guided patients through advanced upper-limb prosthetic options. In that role she built a network of about 50 partner clinics across seven states."
+   },
+   {
+    "type": "paragraph",
+    "text": "Vinita works closely with physicians, physiotherapists and caregivers so that each device is part of a complete rehabilitation plan. She believes patient education matters as much as the device itself. She takes time to help patients and their families understand how to use their device, care for it, and get the most from it."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/Photo.jpeg/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Vinita Lokhande",
+  "legacyTitle": "Vinita Lokhande",
+  "status": "published",
+  "sortOrder": 10
+ },
+ {
+  "slug": "mini-krishnan",
+  "name": "Mini Krishnan",
+  "roleType": "orthotist",
+  "designation": "Orthotist and Prosthetist, Kochi in-charge",
+  "organisation": "The Head Shape Clinic",
+  "isPhysician": false,
+  "qualifications": [
+   "Certified Orthotist and Prosthetist",
+   "MSc Prosthetics and Orthotics, University of Strathclyde"
+  ],
+  "areasOfPractice": [
+   "Paediatric rehabilitation",
+   "Cranial orthoses"
+  ],
+  "languages": [],
+  "locations": [
+   "Kochi"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Certified Orthotist and Prosthetist with over 20 years of experience delivering rehabilitation care. Holds a Master’s degree in Prosthetics and Orthotics from the University of Strathclyde, Glasgow, and a Bachelor’s degree from the All India Institute of Physical Medicine and Rehabilitation, Mumbai."
+   },
+   {
+    "type": "paragraph",
+    "text": "Gained extensive expertise in trauma care rehabilitation, paediatric rehabilitation, advanced prosthetic management, and pedorthotics. Committed to continuous improvement, actively integrates evidence-based, patient-centred approaches and advanced technologies into clinical practice. Proven ability to successfully manage complex clinical cases and contribute as a key member of multidisciplinary teams."
+   },
+   {
+    "type": "paragraph",
+    "text": "Have a wide range of experience working both in India and the US. Has presented scientific / research-based studies in national and international conferences."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-13c633a.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Mini Krishnan",
+  "legacyTitle": "Mini Krishnan",
+  "status": "published",
+  "sortOrder": 11
+ },
+ {
+  "slug": "sanjeev-kashyap",
+  "name": "Sanjeev Kashyap",
+  "roleType": "orthotist",
+  "designation": "Orthotist and Prosthetist, Pune in-charge",
+  "organisation": "The Head Shape Clinic",
+  "isPhysician": false,
+  "qualifications": [
+   "Registered Orthotist and Prosthetist (RCI)"
+  ],
+  "areasOfPractice": [
+   "Orthotics and prosthetics"
+  ],
+  "languages": [],
+  "locations": [
+   "Pune"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Mr. Sanjeev Kashyap is a registered Orthotist and Prosthetist under Rehabilitation council of India (RCI) and is a graduate of All India Institute of Physical Medicine & Rehabilitation, Mumbai, The premier institute for physical rehabilitation in India under Ministry of health & Family Welfare. He passed his Graduation with first class distinction and is a double gold medallist under Maharashtra University of Health sciences in the field of Orthotics & Prosthetics for the Year 2006-07 and Year 2008-09. He was also awarded for Best research project in orthotic rehab by the institute and also awarded as the best student in Orthotics & Prosthetics by Orthotics & Prosthetics association of India (OPAI) at Delhi."
+   },
+   {
+    "type": "paragraph",
+    "text": "He started his professional journey as a Clinical Orthotist & Prosthetist in one of the UK based company for 4 years and then served in Ministry of defence (AFMC) for tenure of two years as a clinical Orthotist & Prosthetist. He is a member of Orthotics & Prosthetics Association of India (OPAI) and has been an active member of academic activities at National and Regional level. He presented paper on orthotics at annual conference of Orthotics & Prosthetics association of India in 2008 at Hyderabad. He was faculty for Prosthetics at Maharashtra’s Regional Orthopedic conference at Kolhapur in year 2013. He was also a National Faculty for Orthotics & Prosthetics at Annual conference of Indian Foot and Ankle Society in 2014 at Pune."
+   },
+   {
+    "type": "paragraph",
+    "text": "He is a clinical consultant at department of Orthotics & Prosthetics at Noble hospital, Hadapsar, Pune. He is also visiting lecturer at Kashibai Nawle college of Physiotherapy, Narhe, Pune and visiting consultant at Solapur Diabetes Centre, Solapur for Pedorthics."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-84d3c5d.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Sanjeev Kashyap",
+  "legacyTitle": "Sanjeev Kashyap",
+  "status": "published",
+  "sortOrder": 12
+ },
+ {
+  "slug": "kuldeep-singh",
+  "name": "Kuldeep Singh",
+  "roleType": "orthotist",
+  "designation": "Orthotist and Prosthetist, Lucknow in-charge",
+  "organisation": "The Head Shape Clinic",
+  "isPhysician": false,
+  "qualifications": [
+   "RCI licensed Orthotist and Prosthetist"
+  ],
+  "areasOfPractice": [
+   "Paediatric orthotics",
+   "Cranial helmets"
+  ],
+  "languages": [],
+  "locations": [
+   "Lucknow"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Kuldeep Singh is a RCI licensed Orthotist & Prosthetist who knew from the very beginning of his training that he 'was meant to do this'. He is passionately working for more than 15 years in the field of Rehabilitation & Healthcare management. He has extensively worked as a mentor to upgrade the field of Prosthetics & Orthotics in India."
+   },
+   {
+    "type": "paragraph",
+    "text": "Kuldeep has worked with leading clinics and manufacturers to provide comprehensive solutions to patients. Kuldeep specialises in comprehensive pediatric care that includes fitting patients with Dennis Browne/ Dobbs bar, Sure Step for hypotonia, Dynamic orthoses, SWASH brace, Boston design TLSO for scoliosis, RGO ambulatory systems & Starband cranial helmets for cranial remolding."
+   },
+   {
+    "type": "paragraph",
+    "text": "Kuldeep is very passionate about giving the best quality product and customised solutions to patients. He has special interest in applying. new technologies and materials to bring a unique perspective to patient care."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-470e506.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Kuldeep Singh",
+  "legacyTitle": "Kuldeep Singh",
+  "status": "published",
+  "sortOrder": 13
+ },
+ {
+  "slug": "hardik-sharma",
+  "name": "Hardik Sharma",
+  "roleType": "orthotist",
+  "designation": "Orthotist and Prosthetist, Ahmedabad in-charge",
+  "organisation": "The Head Shape Clinic",
+  "isPhysician": false,
+  "qualifications": [
+   "BPO, RCI certified"
+  ],
+  "areasOfPractice": [
+   "Cranial orthosis",
+   "Spinal bracing",
+   "Limb prosthetics"
+  ],
+  "languages": [],
+  "locations": [
+   "Ahmedabad"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Hardik Sharma is a RCI certified Orthotist & Prosthetist with vast experience in rehabilitating patients in the field of Limb prosthetics, Spinal bracing and Cranial Orthosis."
+   },
+   {
+    "type": "paragraph",
+    "text": "He has been running a flourishing practice at Ahmedabad, Gujarat since a long time and prides himself to provide world class, cutting edge medical devices in rehabilitation."
+   },
+   {
+    "type": "paragraph",
+    "text": "He is the in-charge of The Head Shape Clinic at Ahmedabad."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/PHOTO-2026-08-24-20-48-08.jpg/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Hardik Sharma",
+  "legacyTitle": "Hardik Sharma Orthotist at The Head Shape Clinic",
+  "status": "published",
+  "sortOrder": 14
+ },
+ {
+  "slug": "wilson-s",
+  "name": "Wilson S",
+  "roleType": "technical",
+  "designation": "Orthotics and Prosthetics Technician",
+  "organisation": "The Head Shape Clinic",
+  "isPhysician": false,
+  "qualifications": [],
+  "areasOfPractice": [],
+  "languages": [
+   "English",
+   "Hindi",
+   "Tamil",
+   "Malayalam",
+   "Kannada"
+  ],
+  "locations": [
+   "Bengaluru",
+   "Kochi",
+   "Chennai",
+   "Puducherry"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Wilson S is a seasoned O&P technician with a rich experience in different organisations including RAWWD, Ottobock & KARE."
+   },
+   {
+    "type": "paragraph",
+    "text": "He brings extensive experience in dealing with different types of complex technical Orthotic & Prosthetic devices."
+   },
+   {
+    "type": "paragraph",
+    "text": "He is empathetic & an able communicator. All the Cranio baby families who attend the clinic and seen by him are very appreciative of his compassion and work ethics."
+   },
+   {
+    "type": "paragraph",
+    "text": "Wilson S covers all our clinics in the South of India including Bangalore, Kochi, Chennai & Pondicherry. He is well versed in English, Hindi, Tamil, Malayalam & Kannada."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-4b0d597.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Wilson S",
+  "legacyTitle": "Wilson S O&P Technician | The Head Shape Clinic",
+  "status": "published",
+  "sortOrder": 20
+ },
+ {
+  "slug": "chanchal-arun",
+  "name": "Chanchal Arun",
+  "roleType": "operations",
+  "designation": "Team Manager",
+  "organisation": "The Head Shape Clinic",
+  "isPhysician": false,
+  "qualifications": [],
+  "areasOfPractice": [
+   "Appointments and family support"
+  ],
+  "languages": [
+   "English",
+   "Hindi",
+   "Kannada",
+   "Telugu",
+   "Marwari"
+  ],
+  "locations": [
+   "Bengaluru"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "Chanchal Arun is our Team Manager and one point contact for all your queries and guidance. Her friendly and warm demeanour and excellent communication skills makes her an integral part of our team. She manages all the appointments, treatments and surgeries for our patients. If you need information and guidance regarding accommodation in Bengaluru, she is more than happy to help with that too. She is available 24*7 to all our patients over the phone call and she tries her best to solve any problems that you may encounter in your journey with The Head Shape Clinic."
+   },
+   {
+    "type": "paragraph",
+    "text": "She is multilingual and she is able to assist you in the following languages: English, Hindi, Kannada, Telugu, Marwari/Rajasthani."
+   },
+   {
+    "type": "paragraph",
+    "text": "You can reach her on +91-9535581616 by Voice call, Text message or Whatsapp."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-af79290.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Chanchal Arun",
+  "legacyTitle": "Chanchal Arun at The Head Shape Clinic - Bengaluru",
+  "status": "published",
+  "sortOrder": 30
+ },
+ {
+  "slug": "chanchal-bharti",
+  "name": "Chanchal Bharti",
+  "roleType": "orthotist",
+  "designation": "Orthotist and Prosthetist, Hyderabad in-charge",
+  "organisation": "The Head Shape Clinic",
+  "isPhysician": false,
+  "qualifications": [
+   "BPO (NIOH, Kolkata)"
+  ],
+  "areasOfPractice": [
+   "Cranial orthoses"
+  ],
+  "languages": [],
+  "locations": [
+   "Hyderabad"
+  ],
+  "bio": [
+   {
+    "type": "paragraph",
+    "text": "A senior Prosthetist & Orthotist having more than 16 years of experience in P&O industry. He was previously associated with reputed organisations like Endolite India, Ottobock india, College Park etc."
+   },
+   {
+    "type": "paragraph",
+    "text": "He has extensive experience in Lower limb & Upper limb prosthetics, Diabetic foot care and Cranial Orthoses. He holds a Bachelor's degree in prosthetics & Orthoticas from NIOH, Kolkata and is passionate about building strong patient relationships. He is an integral part of The Head Shape Clinic in Hyderabad, Telangana, India."
+   }
+  ],
+  "portraitUrl": "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-6393621.png/:/rs=w:800,cg:true,m",
+  "portraitAlt": "Portrait of Chanchal Bharti",
+  "legacyTitle": "Chanchal Bharti",
+  "status": "held",
+  "sortOrder": 15
+ }
+]

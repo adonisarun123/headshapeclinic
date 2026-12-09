@@ -1,0 +1,378 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { CommonTopics } from "@/components/CommonTopics";
+import { ConsultationOptions } from "@/components/ConsultationOptions";
+import { IntroVideo } from "@/components/IntroVideo";
+import { Reviews } from "@/components/Reviews";
+import { HeadShapeIcon, type HeadShape } from "@/components/icons/HeadShapeIcon";
+import { UiIcon, type UiIconName } from "@/components/icons/UiIcon";
+import { getClinicVenue, getCoverage, getSettings, listArticles, listPublishedPages } from "@/lib/content";
+import { clinicNode, graph, webPageNode, websiteNode } from "@/lib/jsonld";
+import { CLINIC_NAME, FOUNDER_PORTRAIT, HERO_IMAGE } from "@/lib/site";
+
+export const revalidate = 300;
+
+const TITLE = `Infant Head Shape Care in India | ${CLINIC_NAME}`;
+const DESCRIPTION = "Assessment and care for babies with head shape concerns. Learn about flat head syndrome, craniosynostosis, helmet therapy and surgery, meet the team and request a consultation.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/" },
+};
+
+type Topic = { shape: HeadShape; noticed: string; term: string; href: string };
+
+/** Plain description first, medical name second (PRD: never ask parents to diagnose). */
+const GROUPS: { id: string; title: string; intro: string; guide?: { href: string; label: string }; topics: Topic[] }[] = [
+  {
+    id: "flat-head",
+    title: "A flat area that develops after birth",
+    intro: "Common in young babies, and often linked to the position they lie in. This is called flat head syndrome.",
+    topics: [
+      { shape: "plagiocephaly", noticed: "Flat on one side at the back", term: "Positional plagiocephaly", href: "/positional-plagiocephaly" },
+      { shape: "brachycephaly", noticed: "Flat across the back, head looks wide", term: "Positional brachycephaly", href: "/positional-brachycephaly-1" },
+    ],
+  },
+  {
+    id: "from-birth",
+    title: "An unusual shape, ridge or narrowing from birth",
+    intro: "Less common. A growth plate (suture) in the skull may have closed too early. This is called craniosynostosis.",
+    guide: { href: "/overview", label: "Read the craniosynostosis guide" },
+    topics: [
+      { shape: "sagittal", noticed: "Long, narrow head", term: "Sagittal synostosis", href: "/sagittal-synostosis" },
+      { shape: "metopic", noticed: "Pointed or triangular forehead", term: "Metopic synostosis", href: "/metopic-synostosis" },
+      { shape: "unicoronal", noticed: "One side of the forehead flatter", term: "Unicoronal synostosis", href: "/unicoronal-synostosis" },
+      { shape: "bicoronal", noticed: "Broad, flat forehead and tall head", term: "Bicoronal synostosis", href: "/bicoronal-synostosis" },
+      { shape: "lambdoid", noticed: "Flat at the back, ear set further back", term: "Lambdoid synostosis", href: "/lambdoid-synostosis" },
+      { shape: "syndromic", noticed: "Several sutures, with other features", term: "Syndromic craniosynostosis", href: "/syndromes" },
+    ],
+  },
+  {
+    id: "ears",
+    title: "Ear shape",
+    intro: "Some newborn ear shape differences can be moulded without surgery if care starts early.",
+    topics: [{ shape: "ear", noticed: "Folded, pointed or prominent ear", term: "Ear shape differences", href: "/ear-well-system" }],
+  },
+];
+
+const QUICK: { shape: HeadShape; label: string; href: string }[] = [
+  { shape: "plagiocephaly", label: "A flat spot", href: "#flat-head" },
+  { shape: "metopic", label: "An unusual shape from birth", href: "#from-birth" },
+  { shape: "ear", label: "Ear shape", href: "#ears" },
+];
+
+const TREATMENTS: { shape: HeadShape; title: string; body: string; href: string; link: string }[] = [
+  { shape: "helmet", title: "Helmet therapy", body: "A custom cranial helmet gently guides head growth over a few months, after an assessment by our orthotists.", href: "/helmet-therapy", link: "How helmet therapy works" },
+  { shape: "surgery", title: "Surgery", body: "Open, endoscopic and spring-assisted operations for craniosynostosis, planned by the craniofacial team with partner hospitals.", href: "/surgeries", link: "Surgical options explained" },
+  { shape: "ear-moulding", title: "Ear moulding", body: "A non-surgical moulding device for newborn ear shape differences, started in the first weeks of life.", href: "/ear-well-system", link: "About ear moulding" },
+];
+
+const STEPS: { icon: UiIconName; title: string; body: string }[] = [
+  { icon: "form", title: "Send a short request", body: "Your name, phone number and city. No medical history is needed at this stage." },
+  { icon: "phone", title: "The clinic calls you", body: "To understand what you have noticed and agree a time that suits you." },
+  { icon: "calendar", title: "Your baby is assessed", body: "In person at a clinic, or by video if you live further away." },
+  { icon: "clipboard", title: "You get a clear plan", body: "The team explains whether any treatment is needed and which options suit your child." },
+];
+
+export default async function HomePage() {
+  const [settings, venue, articles, helmetCoverage, publishedPages] = await Promise.all([
+    getSettings(),
+    getClinicVenue(),
+    listArticles({ perPage: 3 }),
+    getCoverage("helmet-therapy"),
+    listPublishedPages(),
+  ]);
+  const published = new Set(publishedPages.map((p) => p.path));
+  const helmetCities = helmetCoverage.filter((c) => c.mode === "in_person").map((c) => c.city);
+  const wa = `https://wa.me/${settings.contact.whatsapp}?text=${encodeURIComponent(settings.contact.whatsappGreeting)}`;
+
+  return (
+    <>
+      <JsonLd data={graph(websiteNode(), webPageNode("/", TITLE, DESCRIPTION, "WebPage", { about: { "@id": "https://theheadshapeclinic.com/#clinic" } }), clinicNode(settings, venue))} />
+
+      {/* Hero */}
+      <section className="on-dark relative isolate overflow-hidden bg-ink text-white">
+        {/* Phone: the photo sits above the text so the baby's face stays clear of type (PRD media rule). */}
+        <div className="absolute inset-x-0 top-0 -z-10 h-[46svh] md:inset-0 md:h-auto">
+          <Image
+            src={HERO_IMAGE}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="hero-photo object-cover object-[38%_42%] opacity-75 grayscale"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/25 to-ink md:bg-gradient-to-r md:from-ink/90 md:via-ink/50 md:to-transparent" />
+        </div>
+        <div className="mx-auto flex max-w-site flex-col px-4 pb-10 pt-[40svh] md:min-h-[min(84svh,700px)] md:justify-center md:px-5 md:py-24">
+          <h1 className="rise-text max-w-xl text-balance text-[2.5rem] leading-[1.04] md:text-[4rem]" style={{ "--d": "60ms" } as React.CSSProperties}>
+            Caring for little heads!
+          </h1>
+          <p className="rise-text mt-4 max-w-md text-lg text-white/90 md:text-xl" style={{ "--d": "160ms" } as React.CSSProperties}>
+            Assessment and care for babies with head shape concerns.
+          </p>
+          <div className="rise mt-8 flex flex-col gap-3 sm:flex-row" style={{ "--d": "260ms" } as React.CSSProperties}>
+            <Link href="/contact-us#request" className="btn btn-primary">Request a consultation</Link>
+            <a href={`tel:${settings.contact.phoneE164}`} className="btn btn-outline">
+              <UiIcon name="phone" className="size-5" />
+              Call {settings.contact.phoneDisplay}
+            </a>
+          </div>
+
+          <nav aria-label="Start with what you have noticed" className="rise mt-10 md:mt-14" style={{ "--d": "380ms" } as React.CSSProperties}>
+            <p className="text-sm font-semibold text-white/80">Not sure where to start? I have noticed…</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {QUICK.map((q) => (
+                <li key={q.href}>
+                  <a href={q.href} className="quick-chip">
+                    <HeadShapeIcon shape={q.shape} className="size-7" />
+                    {q.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </section>
+
+      {/* Reassurance strip: facts read from verified records */}
+      <section aria-label="About the clinic" className="border-b border-line bg-white">
+        <ul className="mx-auto grid max-w-site gap-x-8 gap-y-4 px-4 py-6 text-[0.95rem] sm:grid-cols-3 md:px-5">
+          <li className="flex items-start gap-3">
+            <UiIcon name="team" className="mt-0.5 size-6 shrink-0 text-forest" />
+            <span><strong className="font-semibold">One specialist team:</strong> craniofacial surgeons, doctors and orthotists</span>
+          </li>
+          {helmetCities.length > 0 && (
+            <li className="flex items-start gap-3">
+              <UiIcon name="pin" className="mt-0.5 size-6 shrink-0 text-forest" />
+              <span><strong className="font-semibold">Helmet therapy in {helmetCities.length} cities</strong>, from {helmetCities.slice(0, 2).join(" to ")} and more</span>
+            </li>
+          )}
+          <li className="flex items-start gap-3">
+            <UiIcon name="video" className="mt-0.5 size-6 shrink-0 text-forest" />
+            <span><strong className="font-semibold">Video consultations</strong> for families anywhere in India</span>
+          </li>
+        </ul>
+      </section>
+
+      {/* Most common topics: the photo cards from the previous homepage */}
+      <section aria-labelledby="common" className="bg-white">
+        <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
+          <div className="max-w-2xl">
+            <h2 id="common" className="text-balance text-4xl md:text-5xl">Most common topics</h2>
+            <p className="mt-4 text-pretty text-muted">The questions parents ask us most, with photos from the clinic.</p>
+          </div>
+          <div className="mt-10">
+            <CommonTopics published={published} />
+          </div>
+        </div>
+      </section>
+
+      {/* Intro video */}
+      <section aria-labelledby="intro-video" className="on-dark bg-charcoal text-white">
+        <div className="mx-auto grid max-w-site items-center gap-10 px-4 py-16 md:px-5 md:py-24 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-16">
+          <div>
+            <h2 id="intro-video" className="text-balance text-4xl md:text-5xl">The clinic in 41 seconds</h2>
+            <p className="mt-4 text-pretty text-white/85">A short look at flat head shape, how a custom helmet helps, and how to reach us.</p>
+            <Link href="/helmet-therapy" className="mt-6 inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">
+              Read about helmet therapy
+              <UiIcon name="arrow" className="size-4" />
+            </Link>
+          </div>
+          <IntroVideo />
+        </div>
+      </section>
+
+      {/* 02 What have you noticed: head shape guide */}
+      <section aria-labelledby="noticed" className="bg-paper">
+        <div className="mx-auto grid max-w-site gap-10 px-4 py-16 md:px-5 md:py-24 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-16">
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start">
+            <h2 id="noticed" className="text-balance text-4xl md:text-5xl">What have you noticed?</h2>
+            <p className="mt-4 text-pretty">You do not need to know the medical name. Pick the drawing closest to what you see to read about it in plain language.</p>
+            <figure className="mt-6 flex items-center gap-4 rounded-lg border border-line bg-white p-4 text-sm">
+              <svg viewBox="0 0 64 64" className="size-16 shrink-0 text-ink" aria-hidden="true" fill="none">
+                <path d="M32 13 C41 13 47 22 47 33 C47 44 41 53 32 53 C23 53 17 44 17 33 C17 22 23 13 32 13 Z" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="2.5 3" />
+                <path d="M32 13 L32 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path d="M26 6 L32 2 L38 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <figcaption>
+                <strong className="font-semibold">How to read the drawings.</strong> Each head is seen from above, face at the top. The dashed line is a typical head shape. The green line marks what to look for.
+              </figcaption>
+            </figure>
+            <p className="mt-4 text-sm text-muted">The drawings are a guide and cannot diagnose your baby. If you are worried, ask the clinic.</p>
+          </div>
+
+          <div className="space-y-14">
+            {GROUPS.map((g) => (
+              <div key={g.id} id={g.id} className="scroll-mt-28">
+                <h3 className="text-balance text-2xl md:text-[1.75rem]">{g.title}</h3>
+                <p className="mt-2 max-w-[60ch] text-pretty text-muted">{g.intro}</p>
+                <ul className="topic-grid mt-5">
+                  {g.topics.map((t) => (
+                    <li key={t.href}>
+                      <Link href={t.href} className="topic-tile group">
+                        <span className="topic-art">
+                          <HeadShapeIcon shape={t.shape} className="size-16" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold leading-snug text-ink">{t.noticed}</span>
+                          <span className="mt-1 block text-[0.95rem] text-forest underline decoration-forest/30 underline-offset-4 group-hover:decoration-forest">{t.term}</span>
+                        </span>
+                        <UiIcon name="arrow" className="topic-arrow size-5 shrink-0" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {g.guide && (
+                  <Link href={g.guide.href} className="mt-5 inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4">
+                    {g.guide.label}
+                    <UiIcon name="arrow" className="size-4" />
+                  </Link>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 03 Treatment options */}
+      <section aria-labelledby="treatments" className="on-dark bg-ink text-white">
+        <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
+          <div className="max-w-2xl">
+            <h2 id="treatments" className="text-balance text-4xl md:text-5xl">Treatment options</h2>
+            <p className="mt-4 text-pretty text-white/85">Every child is assessed first. Many babies need no treatment at all. When they do, the team explains which option suits your child and why.</p>
+          </div>
+          <ul className="mt-12 grid gap-y-12 md:grid-cols-3 md:divide-x md:divide-white/15">
+            {TREATMENTS.map((t) => (
+              <li key={t.href} className="grid grid-cols-[4.5rem_1fr] gap-x-4 md:flex md:flex-col md:px-8 md:first:pl-0 md:last:pr-0">
+                <HeadShapeIcon shape={t.shape} className="treatment-art row-span-3 size-[4.5rem] text-white md:size-24" />
+                <h3 className="text-3xl md:mt-6">{t.title}</h3>
+                <p className="mt-3 flex-1 text-pretty text-white/85">{t.body}</p>
+                <Link href={t.href} className="mt-5 inline-flex justify-self-start items-center gap-2 font-semibold text-mint underline underline-offset-4">
+                  {t.link}
+                  <UiIcon name="arrow" className="size-4" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Reviews */}
+      <section aria-labelledby="reviews" className="bg-white">
+        <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
+          <Reviews headingId="reviews" />
+        </div>
+      </section>
+
+      {/* 04 Consultations: how it works, then the two ways to be seen */}
+      <section aria-labelledby="consult" className="border-t border-line bg-white">
+        <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <h2 id="consult" className="text-balance text-4xl md:text-5xl">From request to appointment</h2>
+              <p className="mt-4 text-pretty">A request is not a booking. The clinic contacts you first, and your appointment is confirmed only when you agree a time together.</p>
+            </div>
+          </div>
+          <ol className="steps mt-12">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="step">
+                <span className="step-mark" aria-hidden="true">
+                  <UiIcon name={s.icon} className="size-6" />
+                </span>
+                <p className="step-num text-sm font-semibold text-forest">Step {i + 1}</p>
+                <h3 className="step-title text-2xl">{s.title}</h3>
+                <p className="step-body mt-2 text-pretty text-muted">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Link href="/contact-us#request" className="btn btn-dark">Request a consultation</Link>
+            <a href={`tel:${settings.contact.phoneE164}`} className="btn btn-outline"><UiIcon name="phone" className="size-5" />Call the clinic</a>
+            <a href={wa} className="btn btn-outline" rel="noopener noreferrer" target="_blank"><UiIcon name="whatsapp" className="size-5" />WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>
+          </div>
+          <div className="mt-16 border-t border-line pt-12">
+            <h3 className="text-3xl">Two ways to be seen</h3>
+            <ConsultationOptions settings={settings} />
+          </div>
+        </div>
+      </section>
+
+      {/* 01 Mission (founder) */}
+      <section aria-labelledby="mission" className="on-dark bg-charcoal text-white">
+        <div className="mx-auto grid max-w-site items-center gap-10 px-4 py-16 md:grid-cols-[minmax(0,340px)_1fr] md:gap-16 md:px-5 md:py-24">
+          <Image src={FOUNDER_PORTRAIT} alt="Dr Vybhav Deraje, founder of The Head Shape Clinic" width={600} height={600} sizes="(min-width: 768px) 340px, 70vw" className="mx-auto aspect-square w-60 rounded-full object-cover grayscale md:w-full" />
+          <div className="max-w-[60ch]">
+            <h2 id="mission" className="text-4xl md:text-5xl">Our mission</h2>
+            <p className="mt-5 text-pretty text-lg text-white/90">
+              Our founder, Dr Vybhav Deraje, has treated babies with head shape differences for over a decade. He saw how often new parents, and even health professionals, were unsure where to turn when a baby&apos;s head looked flat or unusual.
+            </p>
+            <p className="mt-4 text-pretty text-white/90">
+              The Head Shape Clinic exists to inform and support families, and to treat specific head shape conditions with a dedicated team.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+              <Link href="/dr-vybhav-deraje" className="inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">Meet Dr Vybhav Deraje<UiIcon name="arrow" className="size-4" /></Link>
+              <Link href="/the-team" className="inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">Meet the whole team<UiIcon name="arrow" className="size-4" /></Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 06 Visit or learn */}
+      <section aria-labelledby="visit" className="bg-paper">
+        <div className="mx-auto grid max-w-site gap-12 px-4 py-16 md:grid-cols-2 md:gap-16 md:px-5 md:py-24">
+          <div>
+            <h2 id="visit" className="text-4xl md:text-5xl">Visit the clinic</h2>
+            {venue?.streetAddress && (
+              <div className="mt-6 flex gap-4">
+                <UiIcon name="clinic" className="mt-1 size-7 shrink-0 text-forest" />
+                <address className="not-italic">
+                  <strong className="font-semibold">{venue.name}</strong><br />{venue.streetAddress}<br />{venue.locality} {venue.postalCode}
+                </address>
+              </div>
+            )}
+            {helmetCities.length > 0 && (
+              <>
+                <h3 className="mt-8 font-sans text-base font-bold">Helmet therapy is available in</h3>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {helmetCities.map((c) => (
+                    <li key={c} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[0.95rem]">
+                      <UiIcon name="pin" className="size-4 text-forest" />{c}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <p className="mt-4 text-pretty text-muted">Not sure if we see families near you? Call and we will check for you.</p>
+
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link href="/contact-us#request" className="btn btn-dark">Request a consultation</Link>
+              <Link href="/contact-us#visit" className="btn btn-outline"><UiIcon name="pin" className="size-5" />Directions and contact</Link>
+            </div>
+          </div>
+          <div>
+            <h2 className="text-4xl md:text-5xl">For parents</h2>
+            <ul className="mt-6 divide-y divide-line border-y border-line">
+              {articles.items.map((a) => (
+                <li key={a.path}>
+                  <Link href={a.path} className="group flex items-start justify-between gap-4 py-5">
+                    <span>
+                      <span className="block text-xl font-semibold leading-snug text-ink group-hover:underline group-hover:underline-offset-4">{a.title}</span>
+                      {a.publishedAt && <span className="mt-1 block text-sm text-muted">{a.publishedAt.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}</span>}
+                    </span>
+                    <UiIcon name="arrow" className="mt-1.5 size-5 shrink-0 text-forest transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/blog" className="mt-6 inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4">All parent resources<UiIcon name="arrow" className="size-4" /></Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
