@@ -93,7 +93,7 @@ async function main() {
 
   // Venues
   const venueRows: (typeof schema.venues.$inferInsert)[] = [
-    { slug: "docube-koramangala", kind: "clinic", name: "The Head Shape Clinic at Docube Clinic", streetAddress: "Docube Clinic, 1st Cross Road, 3rd Block, Koramangala", locality: "Bengaluru", region: "Karnataka", postalCode: "560034", phone: "+919535581616", lat: 12.9250684, lng: 77.6278988, hours: null },
+    { slug: "docube-koramangala", kind: "clinic", name: "The Head Shape Clinic at Docube Clinic", streetAddress: "Docube Clinic, 1st Cross Road, 3rd Block, Koramangala", locality: "Bengaluru", region: "Karnataka", postalCode: "560034", phone: "+919535581616", lat: 12.9250684, lng: 77.6278988, hours: [{ days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "09:00", closes: "17:00" }] },
     { slug: "aster-whitefield", kind: "hospital_partner", name: "Aster Whitefield Hospital", locality: "Bengaluru", region: "Karnataka" },
     { slug: "surya-mumbai", kind: "hospital_partner", name: "Surya Hospitals", locality: "Mumbai", region: "Maharashtra" },
   ];

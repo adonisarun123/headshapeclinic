@@ -12,6 +12,12 @@ import { CLINIC_ID, CLINIC_NAME } from "@/lib/site";
 
 export const revalidate = 300;
 
+const time = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
+};
+const dayRange = (days: string[]) => (days.length > 2 ? `${days[0]} to ${days[days.length - 1]}` : days.join(" and "));
+
 const TITLE = `Request a Consultation | ${CLINIC_NAME}`;
 const DESCRIPTION = "Request an in-person or video consultation for your baby's head shape. Call, message us on WhatsApp or send a request and the clinic will contact you to agree a time.";
 
@@ -83,7 +89,7 @@ export default async function ContactPage() {
             )}
             <h3 className="mt-5 font-sans text-base font-bold">Hours</h3>
             {venue?.hours?.length ? (
-              <ul className="mt-1">{venue.hours.map((h) => <li key={h.days.join()}>{h.days.join(", ")}: {h.opens}–{h.closes} IST</li>)}</ul>
+              <ul className="mt-1">{venue.hours.map((h) => <li key={h.days.join()}>{dayRange(h.days)}: {time(h.opens)} to {time(h.closes)}</li>)}<li>Other days: closed</li></ul>
             ) : (
               <p className="mt-1">By appointment. Please call before visiting so we can confirm a time.</p>
             )}
