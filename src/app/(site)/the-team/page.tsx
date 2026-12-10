@@ -3,7 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
-import { listPeople, ROLE_GROUPS } from "@/lib/content";
+import { PageCta } from "@/components/PageCta";
+import { DEFAULT_CTA } from "@/lib/cta";
+import { getSettings, listPeople, ROLE_GROUPS } from "@/lib/content";
 import { breadcrumbNode, graph, personId, webPageNode } from "@/lib/jsonld";
 import { absoluteUrl, CLINIC_NAME } from "@/lib/site";
 
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TeamPage() {
-  const people = await listPeople();
+  const [people, { contact }] = await Promise.all([listPeople(), getSettings()]);
   const crumbs = [{ href: "/", label: "Home" }, { href: "/the-team", label: "The team" }];
   return (
     <div className="mx-auto max-w-site px-4 py-10 md:px-5 md:py-14">
@@ -40,6 +42,12 @@ export default async function TeamPage() {
       <p className="mt-4 max-w-[60ch] text-xl">
         Families usually meet a surgeon for assessment and an orthotist for helmet therapy. Our team manager helps arrange appointments.
       </p>
+      <PageCta
+        variant="buttons"
+        className="mt-6"
+        contact={contact}
+        copy={DEFAULT_CTA}
+      />
 
       {ROLE_GROUPS.map((g) => {
         const members = people.filter((p) => p.roleType === g.role);
@@ -66,11 +74,17 @@ export default async function TeamPage() {
         );
       })}
 
-      <div className="on-dark mt-16 rounded-md bg-charcoal p-8 text-white">
-        <h2 className="text-3xl">Not sure who you need to see?</h2>
-        <p className="mt-2 text-white/85">Send a request and the clinic will guide you to the right person.</p>
-        <Link href="/contact-us#request" className="btn btn-primary mt-5">Request a call back</Link>
-      </div>
+      <PageCta
+        variant="band"
+        className="mt-16"
+        contact={contact}
+        copy={{
+          heading: "Not sure who you need to see?",
+          body: "Send a request and the clinic will guide you to the right person.",
+          request: "Request a call back",
+          whatsapp: "Hello, I would like help choosing who to see at the clinic.",
+        }}
+      />
     </div>
   );
 }

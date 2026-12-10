@@ -51,13 +51,29 @@ export function headingsOf(blocks: Block[]) {
   return out;
 }
 
-export function Blocks({ blocks }: { blocks: Block[] }) {
+/** Index of the main heading where a mid-page call to action fits, or -1 for short pages. */
+export function midpointHeadingIndex(blocks: Block[]) {
+  const h2 = blocks.flatMap((b, i) => (b.type === "heading" && b.level === 2) || b.type === "faq" ? [i] : []);
+  return h2.length >= 3 ? h2[Math.floor(h2.length / 2)] : -1;
+}
+
+/** `insertBefore` renders extra content (such as a call to action) just before the block at that index. */
+export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore?: { index: number; node: React.ReactNode } }) {
   const ids = headingsOf(blocks);
   let h = 0;
   const nextId = () => ids[h++]?.id;
   return (
     <div className="prose-hsc">
-      {blocks.map((b, i) => {
+      {blocks.map((b, i) => (
+        <Fragment key={i}>
+          {insertBefore && insertBefore.index === i && insertBefore.node}
+          {renderBlock(b, i)}
+        </Fragment>
+      ))}
+    </div>
+  );
+
+  function renderBlock(b: Block, i: number) {
         switch (b.type) {
           case "heading":
             return b.level === 3 ? <h3 key={i}>{b.text}</h3> : <h2 key={i} id={nextId()}>{b.text}</h2>;
@@ -126,9 +142,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
               </section>
             );
         }
-      })}
-    </div>
-  );
+  }
 }
 
 export function TableOfContents({ blocks }: { blocks: Block[] }) {

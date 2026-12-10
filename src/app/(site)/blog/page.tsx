@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
-import { ARTICLE_TOPICS, listArticles } from "@/lib/content";
+import { PageCta } from "@/components/PageCta";
+import { ARTICLE_TOPICS, getSettings, listArticles } from "@/lib/content";
 import { breadcrumbNode, graph, webPageNode } from "@/lib/jsonld";
 import { CLINIC_NAME } from "@/lib/site";
 
@@ -28,7 +29,7 @@ export default async function BlogIndex({ searchParams }: PageProps<"/blog">) {
   const sp = await searchParams;
   const topic = typeof sp.topic === "string" && ARTICLE_TOPICS[sp.topic] ? sp.topic : undefined;
   const pageNum = Math.max(1, Number.parseInt(String(sp.page ?? "1"), 10) || 1);
-  const { items, hasNext, page } = await listArticles({ topic, page: pageNum });
+  const [{ items, hasNext, page }, { contact }] = await Promise.all([listArticles({ topic, page: pageNum }), getSettings()]);
   const crumbs = [{ href: "/", label: "Home" }, { href: "/blog", label: "Parent resources" }];
   const qs = (p: number) => `/blog?${new URLSearchParams({ ...(topic ? { topic } : {}), ...(p > 1 ? { page: String(p) } : {}) })}`.replace(/\?$/, "");
 
@@ -72,6 +73,18 @@ export default async function BlogIndex({ searchParams }: PageProps<"/blog">) {
           {hasNext ? <Link href={qs(page + 1)} className="btn btn-outline">Older articles</Link> : <span />}
         </nav>
       )}
+
+      <PageCta
+        variant="band"
+        className="mt-16"
+        contact={contact}
+        copy={{
+          heading: "Have a question these articles do not answer?",
+          body: "Articles cannot assess your baby. A clinician can look at your baby's head shape and explain the options.",
+          request: "Request a consultation",
+          whatsapp: "Hello, I have a question about my baby's head shape.",
+        }}
+      />
     </div>
   );
 }
