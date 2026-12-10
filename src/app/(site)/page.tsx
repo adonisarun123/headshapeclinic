@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { CommonTopics } from "@/components/CommonTopics";
 import { ConsultationOptions } from "@/components/ConsultationOptions";
 import { IntroVideo } from "@/components/IntroVideo";
+import { PageCta } from "@/components/PageCta";
 import { Reviews } from "@/components/Reviews";
 import { HeadShapeIcon, type HeadShape } from "@/components/icons/HeadShapeIcon";
 import { UiIcon, type UiIconName } from "@/components/icons/UiIcon";
@@ -235,6 +236,16 @@ export default async function HomePage() {
                 )}
               </div>
             ))}
+            <PageCta
+              variant="band"
+              contact={settings.contact}
+              copy={{
+                heading: "Not sure which drawing matches your baby?",
+                body: "The drawings cannot diagnose your baby. Send a request or message the clinic, and a clinician will help you work out the next step.",
+                request: "Request a head shape assessment",
+                whatsapp: "Hello, I would like to ask about my baby's head shape.",
+              }}
+            />
           </div>
         </div>
       </section>
@@ -259,6 +270,13 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
+          <div className="mt-14 flex flex-col gap-4 border-t border-white/15 pt-10 md:flex-row md:items-center md:justify-between">
+            <p className="max-w-xl text-pretty text-lg text-white/90">Not sure which option suits your child? The team assesses every baby first.</p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/contact-us#request" className="btn btn-primary" data-event="cta_click" data-cta="home_treatments">Request an assessment</Link>
+              <a href={`tel:${settings.contact.phoneE164}`} className="btn btn-outline" data-event="contact_click" data-channel="phone"><UiIcon name="phone" className="size-5" />Call the clinic</a>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -62,6 +62,11 @@ a { text-underline-offset: 0.18em; }
 .prose-hsc li { margin-bottom: 0.4em; }
 .prose-hsc a { color: var(--color-forest); text-decoration: underline; }
 .prose-hsc a:hover { text-decoration-thickness: 2px; }
+/* Buttons inside page content keep their own colours (CTA blocks and bands). */
+.prose-hsc a.btn { text-decoration: none; }
+.prose-hsc a.btn-primary { color: var(--color-ink); }
+.prose-hsc a.btn-dark, .prose-hsc .on-dark a.btn-outline { color: #fff; }
+.prose-hsc .cta-band { margin-block: 2.5rem; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
