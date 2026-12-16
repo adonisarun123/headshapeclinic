@@ -336,3 +336,15 @@ export const SOCIAL_LINKS = [
   { label: "Instagram", url: "https://www.instagram.com/theheadshapeclinic" },
   { label: "YouTube", url: "https://www.youtube.com/@drvybhavderaje" },
 ];
+
+const PAYMENT_LINK = "https://pages.razorpay.com/pl_QZCucjAc7Z6iQN/view";
+
+/**
+ * Settings changes. `set` is merged into the stored value (fields not named are kept).
+ * Payment link and go-ahead to show it: Arun, 2026-12-16.
+ */
+export const SETTING_EDITS: { key: string; reason: string; set: Record<string, unknown> | unknown[] }[] = [
+  { key: "social", reason: "Facebook and Instagram links from the previous site's footer.", set: SOCIAL_LINKS },
+  { key: "videoConsultation", reason: "Payment link confirmed by Arun (2026-12-16); fee INR 1,200 as on the previous site.", set: { paymentUrl: PAYMENT_LINK, verified: true } },
+  { key: "generalPayment", reason: "Payment link confirmed by Arun (2026-12-16).", set: { url: PAYMENT_LINK, verified: true } },
+];

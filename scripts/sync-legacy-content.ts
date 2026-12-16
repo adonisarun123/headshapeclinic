@@ -19,7 +19,8 @@ import { and, desc, eq } from "drizzle-orm";
 import { db, schema } from "../src/db";
 import { validateBlocks, type Block } from "../src/lib/blocks";
 import { PAGE_CONFIG } from "../content/pages.config";
-import { ARTICLE_COVERS, PAGE_EDITS, PERSON_EDITS, SOCIAL_LINKS } from "../content/legacy-port";
+import { ARTICLE_COVERS, PAGE_EDITS, PERSON_EDITS, SETTING_EDITS } from "../content/legacy-port";
+import { DEFAULT_SETTINGS } from "../src/lib/content";
 
 const DRY = process.argv.includes("--dry-run");
 const NOTE = "Legacy content port 2026-12-16";
@@ -159,18 +160,19 @@ async function main() {
   }
 
   console.log("Settings");
-  const [social] = await db.select().from(schema.settings).where(eq(schema.settings.key, "social"));
-  if (social && same(social.value, SOCIAL_LINKS)) {
-    console.log("  = social: already up to date");
-  } else {
-    const reason = `${NOTE}: Facebook and Instagram links from the previous site's footer.`;
-    console.log(`  ${DRY ? "~" : "+"} social: ${SOCIAL_LINKS.map((s) => s.label).join(", ")}`);
-    if (!DRY) {
-      const version = (social?.version ?? 0) + 1;
-      await db.insert(schema.settings).values({ key: "social", value: SOCIAL_LINKS, version, reason })
-        .onConflictDoUpdate({ target: schema.settings.key, set: { value: SOCIAL_LINKS, version, reason, updatedAt: new Date() } });
-      await db.insert(schema.settingsHistory).values({ key: "social", value: SOCIAL_LINKS, version, reason });
-    }
+  for (const edit of SETTING_EDITS) {
+    const [row] = await db.select().from(schema.settings).where(eq(schema.settings.key, edit.key));
+    const current = row?.value ?? (DEFAULT_SETTINGS as Record<string, unknown>)[edit.key] ?? null;
+    const value = Array.isArray(edit.set) ? edit.set : { ...(current as Record<string, unknown>), ...edit.set };
+    if (same(current, value) && row) { console.log(`  = ${edit.key}: already up to date`); continue; }
+    console.log(`  ${DRY ? "~" : "+"} ${edit.key}: ${edit.reason}`);
+    if (DRY) continue;
+    const version = (row?.version ?? 0) + 1;
+    const reason = `${NOTE}: ${edit.reason}`;
+    await db.insert(schema.settings).values({ key: edit.key, value, version, reason })
+      .onConflictDoUpdate({ target: schema.settings.key, set: { value, version, reason, updatedAt: new Date() } });
+    await db.insert(schema.settingsHistory).values({ key: edit.key, value, version, reason });
+    await db.insert(schema.auditLog).values({ actorId: null, action: "setting_changed", entity: "setting", entityId: edit.key, detail: { version, reason } });
   }
 
   console.log(DRY ? "Dry run complete." : "Done. Pages refresh on the live site within 5 minutes.");

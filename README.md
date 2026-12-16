@@ -71,7 +71,7 @@ Publishing checks a hash of the approved revision, so content changed after appr
 - [ ] Get privacy sign-off for storing requests in Neon `ap-southeast-1` (Singapore), or point `INTAKE_DATABASE_URL` at an approved environment.
 - [ ] Clinical review of every migrated page. All migrated content is marked as not yet reviewed, so no reviewer line is shown.
 - [ ] Clinical review of `/positional-brachycephaly-1`, restored from the old site by `npm run db:sync-legacy`.
-- [ ] Confirm the video consultation fee and Razorpay links in **Settings**, then tick "checked by operations" to show the pay button.
+- [x] Payment link set to the Razorpay page Arun confirmed (2026-12-16); pay buttons are shown.
 - [ ] Approve or remove Pune, Ahmedabad and Lucknow in **Settings → Service coverage**.
 - [ ] Confirm clinic opening hours (shown as "By appointment" until set). The old site's widget showed 09:00 am to 05:00 pm; the seeded venue says 11:00 to 19:00.
 - [ ] Replace images still served from the old GoDaddy CDN. The hero and article images are stock or Getty images whose licences may not transfer.
