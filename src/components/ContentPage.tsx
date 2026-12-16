@@ -1,12 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Blocks, midpointHeadingIndex, TableOfContents } from "./Blocks";
+import { Blocks, headingsOf, midpointHeadingIndex } from "./Blocks";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 import { JsonLd } from "./JsonLd";
 import { PageCta } from "./PageCta";
+import { PageToc } from "./PageToc";
+import { HeadShapeIcon, type HeadShape } from "./icons/HeadShapeIcon";
 import { PrintButton } from "./PrintButton";
+import { UiIcon } from "./icons/UiIcon";
 import { getPerson, getSettings, type PublishedPage } from "@/lib/content";
 import { ctaFor } from "@/lib/cta";
+import { artFor, type PageArt } from "@/lib/page-art";
 import { breadcrumbNode, faqNode, graph, personId, webPageNode } from "@/lib/jsonld";
 import { absoluteUrl, CLINIC_ID } from "@/lib/site";
 import { RELATED } from "../../content/pages.config";
@@ -24,6 +28,9 @@ export function splitLeadImage(blocks: Block[]): { lead: Extract<Block, { type: 
   }
   return { lead: null, rest: blocks };
 }
+
+/** Diagrams drawn over a dashed typical head for comparison (see HeadShapeIcon). */
+const REFERENCE_SHAPES = new Set<HeadShape>(["plagiocephaly", "brachycephaly", "sagittal", "metopic", "unicoronal", "bicoronal", "lambdoid"]);
 
 const fmt = (d: Date) => d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
@@ -82,6 +89,33 @@ function schemaFor(page: PublishedPage) {
   }
 }
 
+/** The head or ear drawing for a topic, with a legend that says how to read it. */
+function ShapePlate({ art }: { art: PageArt }) {
+  const legend = art.noticed || art.legend;
+  const compares = REFERENCE_SHAPES.has(art.shape);
+  return (
+    <figure className="shape-plate">
+      <div className="shape-plate-art">
+        <HeadShapeIcon
+          shape={art.shape}
+          className="shape-svg"
+          title={legend ? `Drawing of a baby's head seen from above${art.noticed ? `: ${art.noticed.toLowerCase()}` : ""}` : undefined}
+        />
+      </div>
+      {legend && (
+        <figcaption className="shape-caption">
+          {art.noticed && <span className="shape-noticed">{art.noticed}</span>}
+          <span className="shape-legend">
+            Seen from above, face at the top.
+            {compares && " The dashed line is a typical head shape; the green line marks the difference."}
+            {art.legend && ` ${art.legend}`}
+          </span>
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 export async function ContentPage({ page, parentLabel }: { page: PublishedPage; parentLabel?: string }) {
   const r = page.revision;
   const crumbs = crumbsFor(page, parentLabel);
@@ -90,74 +124,121 @@ export async function ContentPage({ page, parentLabel }: { page: PublishedPage; 
   const faqs: FaqItem[] = r.blocks.flatMap((b) => (b.type === "faq" ? b.items : []));
   const related = RELATED[page.path] ?? [];
   const isArticle = page.template === "article";
-  const showToc = page.template !== "policies";
   // Policies pages stay free of sales prompts; every other page gets a topic-matched next step.
   const showCta = page.template !== "policies";
   const cta = ctaFor(page.path);
+  const requestHref = cta.requestHref ?? "/contact-us#request";
   const { contact } = await getSettings();
-  const { lead, rest: body } = splitLeadImage(r.blocks);
+
+  // Topic pages open with their head diagram. The lead photo then starts the text, shown whole.
+  // Pages without a diagram (articles, policies) keep the lead photo beside the title.
+  const art = isArticle ? null : artFor(page.path);
+  const split = splitLeadImage(r.blocks);
+  const body = art && split.lead ? r.blocks : split.rest;
+  const heroImage = art ? null : split.lead;
+  const toc = page.template !== "policies" ? headingsOf(body) : [];
+  const hasToc = toc.length >= 3;
+  // The rail holds the section list (long pages) and a quiet way to reach the clinic (all pages but policies).
+  const hasRail = hasToc || showCta;
   const mid = showCta ? midpointHeadingIndex(body) : -1;
 
   return (
-    <article className="mx-auto max-w-site px-4 py-10 md:px-5 md:py-14">
+    <article>
       <JsonLd data={graph(schemaFor(page), breadcrumbNode(page.path, crumbs), faqNode(page.path, faqs))} />
-      <Breadcrumbs items={crumbs} />
-      <header className={lead ? "grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-12" : "max-w-[65ch]"}>
-        <div className={lead ? "max-w-[65ch]" : undefined}>
-        <h1 className="text-[2.25rem] md:text-[3.25rem]">{r.title}</h1>
-        {r.summary && <p className="mt-4 text-xl leading-relaxed text-ink/90">{r.summary}</p>}
-        <div className="mt-4 space-y-1 text-sm text-muted">
-          {isArticle && (
-            <p>
-              {author ? <>By <Link href={`/${author.slug}`} className="text-forest underline">{author.name}</Link>. </> : <>By The Head Shape Clinic. </>}
-              {page.originalPublishedAt && <>Published {fmt(page.originalPublishedAt)}. </>}
-              Updated {fmt(page.updatedAt)}.
-            </p>
-          )}
-          {reviewer && r.reviewedAt ? (
-            <p>Clinically reviewed by <Link href={`/${reviewer.slug}`} className="text-forest underline">{reviewer.name}</Link>, {reviewer.designation}, on {fmt(r.reviewedAt)}.</p>
-          ) : null}
+
+      <header className="topic-hero">
+        <div className="mx-auto max-w-site px-4 md:px-5">
+          <Breadcrumbs items={crumbs} />
+          <div className={art || heroImage ? "topic-hero-grid has-art" : "topic-hero-grid"}>
+            <div className="topic-intro">
+              <h1 className="topic-title">{r.title}</h1>
+              {r.summary && <p className="topic-summary">{r.summary}</p>}
+              {(isArticle || reviewer) && (
+                <div className="topic-meta">
+                  {isArticle && (
+                    <p>
+                      {author ? <>By <Link href={`/${author.slug}`}>{author.name}</Link>. </> : <>By The Head Shape Clinic. </>}
+                      {page.originalPublishedAt && <>Published {fmt(page.originalPublishedAt)}. </>}
+                      Updated {fmt(page.updatedAt)}.
+                    </p>
+                  )}
+                  {reviewer && r.reviewedAt && (
+                    <p>Clinically reviewed by <Link href={`/${reviewer.slug}`}>{reviewer.name}</Link>, {reviewer.designation}, on {fmt(r.reviewedAt)}.</p>
+                  )}
+                </div>
+              )}
+              {showCta && <PageCta variant="buttons" copy={cta} contact={contact} className="mt-7" />}
+            </div>
+            {art && <ShapePlate art={art} />}
+            {heroImage && (
+              <figure className="topic-photo">
+                <Image
+                  src={heroImage.src}
+                  alt={heroImage.alt}
+                  width={960}
+                  height={960}
+                  priority
+                  sizes="(min-width: 768px) 400px, 100vw"
+                  className="h-auto max-h-[28rem] w-full object-contain"
+                />
+                {heroImage.caption && <figcaption>{heroImage.caption}</figcaption>}
+              </figure>
+            )}
+          </div>
         </div>
-        {showCta && <PageCta variant="buttons" copy={cta} contact={contact} className="mt-6" />}
-        </div>
-        {lead && (
-          <figure className="m-0 md:order-none">
-            <Image
-              src={lead.src}
-              alt={lead.alt}
-              width={960}
-              height={960}
-              priority
-              sizes="(min-width: 768px) 384px, 100vw"
-              className="h-auto max-h-[26rem] w-full rounded-xl bg-line object-cover shadow-[0_24px_50px_-30px_rgb(0_0_0/0.6)]"
-            />
-            {lead.caption && <figcaption className="mt-2 text-sm text-muted">{lead.caption}</figcaption>}
-          </figure>
-        )}
       </header>
 
-      <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div>
-          {showToc && <TableOfContents blocks={body} />}
-          <Blocks blocks={body} insertBefore={mid > 0 ? { index: mid, node: <PageCta variant="band" copy={cta} contact={contact} /> } : undefined} />
-        </div>
-        <aside className="no-print space-y-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start" aria-label="Next steps">
-          {showCta && <PageCta variant="panel" copy={cta} contact={contact} />}
-          {related.length > 0 && (
-            <nav aria-labelledby="related-h" className="rounded-md border border-line bg-white p-6">
-              <h2 id="related-h" className="font-sans text-base font-bold">Related topics</h2>
-              <ul className="mt-2 space-y-2">
-                {related.map((l) => <li key={l.href}><Link href={l.href} className="text-forest underline">{l.label}</Link></li>)}
-              </ul>
-            </nav>
+      <div className="mx-auto max-w-site px-4 md:px-5">
+        <div className={hasRail ? "topic-body has-rail" : "topic-body"}>
+          {hasRail && (
+            <div className="topic-rail">
+              {hasToc && <PageToc items={toc} variant="rail" />}
+              {showCta && (
+                <div className="rail-help no-print">
+                  <p className="rail-help-title">{cta.heading}</p>
+                  <Link href={requestHref} className="tap" data-event="cta_click" data-cta="rail">{cta.request}</Link>
+                  <a href={`tel:${contact.phoneE164}`} className="tap" data-event="contact_click" data-channel="phone">Call {contact.phoneDisplay}</a>
+                </div>
+              )}
+            </div>
           )}
-        </aside>
+          <div className="min-w-0">
+            {hasToc && <div className="lg:hidden"><PageToc items={toc} variant="inline" /></div>}
+            <Blocks blocks={body} insertBefore={mid > 0 ? { index: mid, node: <PageCta variant="band" copy={cta} contact={contact} /> } : undefined} />
+          </div>
+        </div>
       </div>
 
-      <p className="mt-12 max-w-[65ch] border-t border-line pt-6 text-sm text-muted">
-        This page gives general information and does not replace a consultation. If your child is unwell, contact your doctor or the nearest hospital.
-        {page.template === "policies" && <> <PrintButton /></>}
-      </p>
+      {related.length > 0 && (
+        <nav aria-labelledby="related-h" className="keep-reading no-print">
+          <div className="mx-auto max-w-site px-4 md:px-5">
+            <h2 id="related-h">Related topics</h2>
+            <ul>
+              {related.map((l) => {
+                const a = artFor(l.href);
+                return (
+                  <li key={l.href}>
+                    <Link href={l.href} className="related-link">
+                      {a ? <HeadShapeIcon shape={a.shape} className="related-art" />
+                        : l.href === "/the-team" ? <UiIcon name="team" className="related-art p-1.5" />
+                        : <span aria-hidden="true" className="related-art" />}
+                      <span>{l.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </nav>
+      )}
+
+      <div className="mx-auto max-w-site px-4 pb-12 md:px-5 md:pb-16">
+        {showCta && <PageCta variant="band" copy={cta} contact={contact} className="topic-close" />}
+        <p className="topic-disclaimer">
+          This page gives general information and does not replace a consultation. If your child is unwell, contact your doctor or the nearest hospital.
+          {page.template === "policies" && <> <PrintButton /></>}
+        </p>
+      </div>
     </article>
   );
 }
