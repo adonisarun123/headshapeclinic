@@ -94,16 +94,16 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
             );
           case "callout":
             return (
-              <div key={i} className="my-6 border-l-4 border-forest bg-white px-5 py-4">
-                <p className="!m-0"><Inline text={b.text} /></p>
+              <div key={i} className="callout">
+                <p><Inline text={b.text} /></p>
               </div>
             );
           case "image":
             return (
-              <figure key={i} className="not-prose my-8">
-                <Image src={b.src} alt={b.alt} width={1200} height={900} sizes="(min-width: 768px) 720px, 100vw" className="h-auto max-h-[34rem] w-auto max-w-full rounded-lg bg-line object-contain shadow-[0_18px_40px_-28px_rgb(0_0_0/0.55)]" />
+              <figure key={i} className="not-prose content-figure">
+                <Image src={b.src} alt={b.alt} width={1200} height={900} sizes="(min-width: 1024px) 760px, 100vw" className="h-auto max-h-[34rem] w-auto max-w-full object-contain" />
                 {(b.caption || b.credit) && (
-                  <figcaption className="mt-2 text-sm text-muted">
+                  <figcaption>
                     {b.caption}{b.credit && <span> Credit: {b.credit}</span>}
                   </figcaption>
                 )}
@@ -118,7 +118,7 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
           case "gallery":
             return (
               <section key={i} className="not-prose my-10">
-                {b.title && <h2 id={nextId()} className="mb-4 text-[1.75rem]">{b.title}</h2>}
+                {b.title && <h2 id={nextId()}>{b.title}</h2>}
                 <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {b.images.map((im) => (
                     <li key={im.src}>
@@ -131,7 +131,7 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
           case "logos":
             return (
               <section key={i} className="not-prose my-10">
-                <h2 id={nextId()} className="mb-4 text-[1.75rem]">{b.title}</h2>
+                <h2 id={nextId()}>{b.title}</h2>
                 <ul className="logo-strip">
                   {b.items.map((l) => {
                     const img = <Image src={l.src} alt={l.alt} width={240} height={120} sizes="12rem" className="h-14 w-auto max-w-full object-contain md:h-16" />;
@@ -148,7 +148,7 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
           case "download":
             return (
               <section key={i} className="not-prose my-10">
-                <h2 id={nextId()} className="mb-4 text-[1.75rem]">{b.title}</h2>
+                <h2 id={nextId()}>{b.title}</h2>
                 <a href={b.href} className="download-card" download>
                   <span className="grid size-12 shrink-0 place-items-center rounded-md bg-mint text-ink"><UiIcon name="clipboard" className="size-6" /></span>
                   <span>
@@ -172,7 +172,7 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
           case "videos":
             return (
               <section key={i} aria-labelledby={`v-${i}`} className="not-prose my-10">
-                <h2 id={nextId()} className="mb-4 text-[1.75rem]"><span id={`v-${i}`}>{b.title ?? "Videos"}</span></h2>
+                <h2 id={nextId()}><span id={`v-${i}`}>{b.title ?? "Videos"}</span></h2>
                 <div className="grid gap-6 sm:grid-cols-2">
                   {b.items.map((v) => (
                     <LiteYouTube key={v.youtubeId} id={v.youtubeId} start={v.start} title={v.title || "Video from The Head Shape Clinic"} />
@@ -182,16 +182,16 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
             );
           case "faq":
             return (
-              <section key={i} className="my-10">
+              <section key={i} className="faq">
                 <h2 id={nextId()}>{b.title ?? "Frequently asked questions"}</h2>
-                <div className="divide-y divide-line border-y border-line">
+                <div className="faq-list">
                   {b.items.map((it, j) => (
-                    <details key={j} className="group py-1">
-                      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold marker:hidden">
+                    <details key={j} className="faq-item">
+                      <summary>
                         <span>{it.q}</span>
-                        <span aria-hidden="true" className="text-xl text-forest group-open:rotate-45 transition-transform">+</span>
+                        <span aria-hidden="true" className="faq-sign" />
                       </summary>
-                      <div className="pb-4"><Answer blocks={it.a} /></div>
+                      <div className="faq-answer"><Answer blocks={it.a} /></div>
                     </details>
                   ))}
                 </div>
@@ -210,19 +210,4 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
             );
         }
   }
-}
-
-export function TableOfContents({ blocks }: { blocks: Block[] }) {
-  const items = headingsOf(blocks);
-  if (items.length < 3) return null;
-  return (
-    <nav aria-labelledby="toc-h" className="mb-8 rounded-md border border-line bg-white p-5">
-      <h2 id="toc-h" className="mb-2 font-sans text-base font-bold">On this page</h2>
-      <ul className="space-y-1">
-        {items.map((it) => (
-          <li key={it.id}><a href={`#${it.id}`} className="text-forest underline">{it.text}</a></li>
-        ))}
-      </ul>
-    </nav>
-  );
 }
