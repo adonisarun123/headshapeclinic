@@ -7,7 +7,7 @@ export type PageConfig = {
   path: string;
   legacyKey: string;
   template:
-    | "condition" | "overview" | "therapy" | "procedures" | "service" | "safety_hold"
+    | "condition" | "overview" | "therapy" | "procedures" | "service" | "generic" | "safety_hold"
     | "foundation" | "policies";
   navLabel: string;
   parentPath?: string;
@@ -120,20 +120,19 @@ export const PAGE_CONFIG: PageConfig[] = [
     sortOrder: 31,
   },
   {
-    path: "/ear-well-system", legacyKey: "ear-well-system", template: "service", navLabel: "Ear moulding (EarWell)",
-    h1: "Ear moulding for newborns (EarWell)",
+    path: "/ear-well-system", legacyKey: "ear-well-system", template: "service", navLabel: "Ear Well System",
+    h1: "Ear Well System",
     summary: "A non-surgical moulding device can reshape a newborn's ear when treatment starts in the first weeks of life.",
     seoTitle: "EarWell Ear Moulding for Newborns | The Head Shape Clinic",
     seoDescription: "Non-surgical ear moulding for newborn ear shape differences: who it suits, timing and what treatment involves.",
     sortOrder: 32,
   },
   {
-    path: "/head-shaping-pillow", legacyKey: "head-shaping-pillow", template: "safety_hold", navLabel: "Head-shaping pillow",
-    h1: "Head-shaping pillows: under clinical review",
-    summary: "The head-shaping pillow is not available through this website while the clinic reviews safety evidence.",
-    seoTitle: "Head-Shaping Pillow | The Head Shape Clinic",
-    seoDescription: "The head-shaping pillow is not offered through this website while the clinic completes a safety review.",
-    status: "held",
+    path: "/head-shaping-pillow", legacyKey: "head-shaping-pillow", template: "generic", navLabel: "Head Shaping Pillow",
+    h1: "BUMI Head Shaping Pillow",
+    summary: "An ergonomic baby pillow designed to support the baby's head and help prevent and correct flat head shapes in the first months of life.",
+    seoTitle: "BUMI Head Shaping Pillow | The Head Shape Clinic",
+    seoDescription: "The BUMI head shaping pillow: features, benefits, technical specifications and instructions for use and cleaning. Ask the clinic about availability.",
     sortOrder: 90,
   },
   {

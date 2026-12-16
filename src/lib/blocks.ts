@@ -16,11 +16,26 @@ export type Block =
   | { type: "callout"; text: Inline }
   | { type: "cta"; text: string; href: string }
   | { type: "coverage"; service: string }
-  | { type: "citations"; items: { label: string; url: string }[] };
+  | { type: "citations"; items: { label: string; url: string }[] }
+  /** A clinic-hosted video file (not YouTube), played with native controls. */
+  | { type: "video"; src: string; poster?: string; title: string; caption?: string }
+  /** A grid of photos, such as campaign posters or treatment photos. */
+  | { type: "gallery"; title: string | null; images: { src: string; alt: string }[] }
+  /** Partner or supplier logos, optionally linked. */
+  | { type: "logos"; title: string; items: { src: string; alt: string; href?: string }[]; note?: string }
+  /** A downloadable document hosted on the site (PDF brochure, leaflet). */
+  | { type: "download"; title: string; label: string; href: string; meta?: string }
+  /** Short highlight cards (a title and one line each), e.g. "Non surgical", "4-6 weeks". */
+  | { type: "features"; items: { title: string; text: string }[] };
 
 export const BLOCK_TYPES = [
   "heading", "paragraph", "list", "image", "videos", "faq", "callout", "cta", "coverage", "citations",
+  "video", "gallery", "logos", "download", "features",
 ] as const;
+
+/** Media must come from the site itself or the legacy clinic CDN (approved media storage). */
+const MEDIA_SRC = /^(https:\/\/img1\.wsimg\.com\/|\/(?!\/))/;
+const LOCAL_SRC = /^\/(?!\/)[A-Za-z0-9._\-/]+$/;
 
 const LINK_RE = /\[([^\]]{1,200})\]\(((?:\/(?!\/)|https:\/\/)[^)\s]{0,500})\)/g;
 
@@ -71,7 +86,7 @@ export function validateBlocks(input: unknown): { blocks: Block[]; errors: strin
         break;
       }
       case "image":
-        if (!str(blk.src, 1000) || !/^(https:\/\/img1\.wsimg\.com\/|\/(?!\/))/.test(String(blk.src))) errors.push(`Block ${n}: image must come from approved media storage.`);
+        if (!str(blk.src, 1000) || !MEDIA_SRC.test(String(blk.src))) errors.push(`Block ${n}: image must come from approved media storage.`);
         else if (!str(blk.alt, 300)) errors.push(`Block ${n}: image needs alternative text.`);
         else blocks.push({ type: "image", src: String(blk.src), alt: String(blk.alt), caption: blk.caption ? String(blk.caption) : undefined, credit: blk.credit ? String(blk.credit) : undefined });
         break;
@@ -101,6 +116,40 @@ export function validateBlocks(input: unknown): { blocks: Block[]; errors: strin
         const ok = items.every((c) => c && str((c as { label: string }).label, 300) && /^https:\/\//.test(String((c as { url: string }).url)));
         if (!ok) errors.push(`Block ${n}: citations need a label and an https link.`);
         else blocks.push({ type: "citations", items: items as never });
+        break;
+      }
+      case "video":
+        if (!str(blk.src, 300) || !LOCAL_SRC.test(String(blk.src)) || !/\.(mp4|webm)$/i.test(String(blk.src))) errors.push(`Block ${n}: video must be an .mp4 or .webm file hosted on this site.`);
+        else if (blk.poster && !LOCAL_SRC.test(String(blk.poster))) errors.push(`Block ${n}: video poster must be hosted on this site.`);
+        else if (!str(blk.title, 200)) errors.push(`Block ${n}: video needs a title.`);
+        else blocks.push({ type: "video", src: String(blk.src), poster: blk.poster ? String(blk.poster) : undefined, title: String(blk.title), caption: blk.caption ? String(blk.caption) : undefined });
+        break;
+      case "gallery": {
+        const images = Array.isArray(blk.images) ? blk.images : [];
+        const ok = images.length > 0 && images.every((im) => im && str((im as { src: string }).src, 1000) && MEDIA_SRC.test(String((im as { src: string }).src)) && str((im as { alt: string }).alt, 300));
+        if (!ok) errors.push(`Block ${n}: every gallery image needs approved storage and alternative text.`);
+        else blocks.push({ type: "gallery", title: blk.title ? String(blk.title) : null, images: images as never });
+        break;
+      }
+      case "logos": {
+        const items = Array.isArray(blk.items) ? blk.items : [];
+        const ok = str(blk.title, 200) && items.length > 0 && items.every((it) => {
+          const l = it as { src?: string; alt?: string; href?: string };
+          return l && str(l.src, 1000) && MEDIA_SRC.test(String(l.src)) && str(l.alt, 200) && (!l.href || /^https:\/\//.test(l.href));
+        });
+        if (!ok) errors.push(`Block ${n}: logos need a title, and each logo an image, a name and an optional https link.`);
+        else blocks.push({ type: "logos", title: String(blk.title), items: items as never, note: blk.note ? String(blk.note) : undefined });
+        break;
+      }
+      case "download":
+        if (!str(blk.title, 200) || !str(blk.label, 120) || !LOCAL_SRC.test(String(blk.href))) errors.push(`Block ${n}: download needs a title, a label and a file hosted on this site.`);
+        else blocks.push({ type: "download", title: String(blk.title), label: String(blk.label), href: String(blk.href), meta: blk.meta ? String(blk.meta) : undefined });
+        break;
+      case "features": {
+        const items = Array.isArray(blk.items) ? blk.items : [];
+        const ok = items.length > 0 && items.every((it) => it && str((it as { title: string }).title, 120) && str((it as { text: string }).text, 600));
+        if (!ok) errors.push(`Block ${n}: each highlight needs a title and a line of text.`);
+        else blocks.push({ type: "features", items: items as never });
         break;
       }
       default:

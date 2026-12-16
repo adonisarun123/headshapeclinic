@@ -29,19 +29,23 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   videoConsultation: {
     feeMinor: 120000,
     currency: "INR",
-    paymentUrl: "https://rzp.io/rzp/QAtDBY1N",
-    verified: false,
+    paymentUrl: "https://pages.razorpay.com/pl_QZCucjAc7Z6iQN/view",
+    verified: true,
     description: "A video consultation with the clinical team. The clinic contacts you to agree a time.",
   },
   generalPayment: {
-    url: "https://rzp.io/rzp/LICeKMrf",
+    url: "https://pages.razorpay.com/pl_QZCucjAc7Z6iQN/view",
     label: "Make a payment",
     purpose: "",
-    verified: false,
+    verified: true,
   },
   notice: { version: "2026-12-08", path: "/policies#privacy-policy" },
   responseWindow: null,
-  social: [{ label: "YouTube", url: "https://www.youtube.com/@drvybhavderaje" }],
+  social: [
+    { label: "Facebook", url: "https://www.facebook.com/theheadshapeclinic" },
+    { label: "Instagram", url: "https://www.instagram.com/theheadshapeclinic" },
+    { label: "YouTube", url: "https://www.youtube.com/@drvybhavderaje" },
+  ],
   owner: { legalName: "Cranioalign LLP", verified: false },
 };
 

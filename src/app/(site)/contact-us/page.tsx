@@ -77,6 +77,7 @@ export default async function ContactPage() {
 
           <div id="visit" className="rounded-md border border-line bg-white p-6">
             <h2 className="text-2xl">Visit the clinic</h2>
+            <p className="mt-2">We love our babies and families. We are known for expert helmet therapy and advanced craniosynostosis treatment in India.</p>
             {venue?.streetAddress ? (
               <>
                 <address className="mt-3 not-italic">{venue.name}<br />{venue.streetAddress}<br />{venue.locality}, {venue.region} {venue.postalCode}</address>

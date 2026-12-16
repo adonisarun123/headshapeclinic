@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Blocks, midpointHeadingIndex, TableOfContents } from "./Blocks";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
@@ -9,7 +10,20 @@ import { ctaFor } from "@/lib/cta";
 import { breadcrumbNode, faqNode, graph, personId, webPageNode } from "@/lib/jsonld";
 import { absoluteUrl, CLINIC_ID } from "@/lib/site";
 import { RELATED } from "../../content/pages.config";
-import type { FaqItem } from "@/lib/blocks";
+import type { Block, FaqItem } from "@/lib/blocks";
+
+/**
+ * The page's lead photo: the first image that appears before the first section heading.
+ * It is shown beside the title, as on the previous site, instead of further down the text.
+ */
+export function splitLeadImage(blocks: Block[]): { lead: Extract<Block, { type: "image" }> | null; rest: Block[] } {
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
+    if (b.type === "image") return { lead: b, rest: [...blocks.slice(0, i), ...blocks.slice(i + 1)] };
+    if ((b.type === "heading" && b.level === 2) || b.type === "faq" || b.type === "videos") break;
+  }
+  return { lead: null, rest: blocks };
+}
 
 const fmt = (d: Date) => d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
@@ -81,13 +95,15 @@ export async function ContentPage({ page, parentLabel }: { page: PublishedPage; 
   const showCta = page.template !== "policies";
   const cta = ctaFor(page.path);
   const { contact } = await getSettings();
-  const mid = showCta ? midpointHeadingIndex(r.blocks) : -1;
+  const { lead, rest: body } = splitLeadImage(r.blocks);
+  const mid = showCta ? midpointHeadingIndex(body) : -1;
 
   return (
     <article className="mx-auto max-w-site px-4 py-10 md:px-5 md:py-14">
       <JsonLd data={graph(schemaFor(page), breadcrumbNode(page.path, crumbs), faqNode(page.path, faqs))} />
       <Breadcrumbs items={crumbs} />
-      <header className="max-w-[65ch]">
+      <header className={lead ? "grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-12" : "max-w-[65ch]"}>
+        <div className={lead ? "max-w-[65ch]" : undefined}>
         <h1 className="text-[2.25rem] md:text-[3.25rem]">{r.title}</h1>
         {r.summary && <p className="mt-4 text-xl leading-relaxed text-ink/90">{r.summary}</p>}
         <div className="mt-4 space-y-1 text-sm text-muted">
@@ -103,12 +119,27 @@ export async function ContentPage({ page, parentLabel }: { page: PublishedPage; 
           ) : null}
         </div>
         {showCta && <PageCta variant="buttons" copy={cta} contact={contact} className="mt-6" />}
+        </div>
+        {lead && (
+          <figure className="m-0 md:order-none">
+            <Image
+              src={lead.src}
+              alt={lead.alt}
+              width={960}
+              height={960}
+              priority
+              sizes="(min-width: 768px) 384px, 100vw"
+              className="h-auto max-h-[26rem] w-full rounded-xl bg-line object-cover shadow-[0_24px_50px_-30px_rgb(0_0_0/0.6)]"
+            />
+            {lead.caption && <figcaption className="mt-2 text-sm text-muted">{lead.caption}</figcaption>}
+          </figure>
+        )}
       </header>
 
       <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div>
-          {showToc && <TableOfContents blocks={r.blocks} />}
-          <Blocks blocks={r.blocks} insertBefore={mid > 0 ? { index: mid, node: <PageCta variant="band" copy={cta} contact={contact} /> } : undefined} />
+          {showToc && <TableOfContents blocks={body} />}
+          <Blocks blocks={body} insertBefore={mid > 0 ? { index: mid, node: <PageCta variant="band" copy={cta} contact={contact} /> } : undefined} />
         </div>
         <aside className="no-print space-y-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start" aria-label="Next steps">
           {showCta && <PageCta variant="panel" copy={cta} contact={contact} />}

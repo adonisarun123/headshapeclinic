@@ -35,7 +35,8 @@ export const NAV_RIGHT: NavItem[] = [
     children: [
       { href: "/helmet-therapy", label: "Helmet therapy", description: "A custom helmet that guides head growth" },
       { href: "/surgeries", label: "Surgery", description: "Open, endoscopic and spring-assisted options" },
-      { href: "/ear-well-system", label: "Ear moulding", description: "Non-surgical reshaping for newborn ears" },
+      { href: "/ear-well-system", label: "Ear Well System", description: "Non-surgical ear correction for newborns" },
+      { href: "/head-shaping-pillow", label: "Head shaping pillow", description: "The BUMI pillow and how it is used" },
     ],
   },
   { href: "/blog", label: "Parent resources" },
@@ -46,7 +47,7 @@ export const FOOTER_LINKS: NavLink[] = [
   { href: "/the-team", label: "Meet the team" },
   { href: "/helmet-therapy", label: "Helmet therapy" },
   { href: "/surgeries", label: "Craniosynostosis surgery" },
-  { href: "/ear-well-system", label: "Ear moulding" },
+  { href: "/ear-well-system", label: "Ear Well System" },
   { href: "/blog", label: "Parent resources" },
   { href: "/contact-us", label: "Request a consultation" },
   { href: "/contribute", label: "Contribute" },

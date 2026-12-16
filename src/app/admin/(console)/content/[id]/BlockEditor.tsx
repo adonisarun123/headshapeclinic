@@ -27,6 +27,11 @@ const TEMPLATES: Record<string, Block> = {
   faq: { type: "faq", title: "Frequently asked questions", items: [{ q: "", a: [{ type: "paragraph", text: "" }] }] },
   coverage: { type: "coverage", service: "helmet-therapy" },
   citations: { type: "citations", items: [{ label: "", url: "https://" }] },
+  video: { type: "video", src: "/media/", poster: "", title: "" },
+  gallery: { type: "gallery", title: null, images: [{ src: "", alt: "" }] },
+  logos: { type: "logos", title: "Our partners", items: [{ src: "", alt: "" }] },
+  download: { type: "download", title: "Brochure", label: "Download the brochure (PDF)", href: "/docs/" },
+  features: { type: "features", items: [{ title: "", text: "" }] },
 };
 
 type Item = { key: number; block: Block; json?: string; jsonError?: string };
