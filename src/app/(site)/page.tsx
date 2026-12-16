@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { CommonTopics } from "@/components/CommonTopics";
+import { CityTicker } from "@/components/CityTicker";
 import { Reviews } from "@/components/Reviews";
 import { VideoShelf } from "@/components/VideoShelf";
 import { videosForPage } from "@/lib/videos";
@@ -138,6 +139,9 @@ export default async function HomePage() {
           </nav>
         </div>
       </section>
+
+      {/* Cities where helmet therapy is available, scrolling (Dr Vybhav, Dec 2026) */}
+      <CityTicker cities={helmetCities} />
 
       {/* Reassurance strip: facts read from verified records */}
       <section aria-label="About the clinic" className="border-b border-line bg-white">
