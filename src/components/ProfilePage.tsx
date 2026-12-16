@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Blocks } from "./Blocks";
+import { ProfileBio } from "./ProfileBio";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { JsonLd } from "./JsonLd";
 import { UiIcon } from "./icons/UiIcon";
@@ -60,6 +60,9 @@ export async function ProfilePage({ person }: { person: Person }) {
 
   const canSee = ["surgeon", "doctor", "orthotist"].includes(person.roleType);
   const bio = bioWithoutRepeats(person.bio, person.qualifications);
+  // When the bio already lists education with dates, the sidebar would repeat it.
+  const quals = bio.some((b) => b.type === "heading" && /^education/i.test(b.text)) ? [] : person.qualifications;
+  const hasAside = quals.length > 0 || person.sameAs.length > 0;
   const wa = whatsappHref(contact.whatsapp, `Hello, I would like to ask about a consultation with ${person.name}.`);
   const facts = [
     ...(person.locations.length ? [{ label: "Locations", value: person.locations.join(", ") }] : []),
@@ -119,27 +122,27 @@ export async function ProfilePage({ person }: { person: Person }) {
 
       {/* Biography with a facts panel */}
       <div className="bg-paper">
-        <div className="mx-auto grid max-w-site gap-10 px-4 py-12 md:grid-cols-[minmax(0,1fr)_320px] md:gap-16 md:px-5 md:py-20">
-          <section aria-labelledby="about-h" className="min-w-0 max-w-[68ch]">
+        <div className={`mx-auto grid max-w-site gap-10 px-4 py-12 md:gap-16 md:px-5 md:py-20 ${hasAside ? "md:grid-cols-[minmax(0,1fr)_320px]" : ""}`}>
+          <section aria-labelledby="about-h" className={`min-w-0 ${hasAside ? "max-w-3xl" : "max-w-4xl"}`}>
             <h2 id="about-h" className="text-3xl md:text-4xl">About {person.name}</h2>
-            <div className="mt-6 text-lg"><Blocks blocks={bio} /></div>
+            <div className="mt-6"><ProfileBio blocks={bio} /></div>
           </section>
 
-          {(person.qualifications.length > 0 || person.sameAs.length > 0) && (
+          {hasAside && (
             <aside className="md:sticky md:top-28 md:self-start">
               <div className="rounded-2xl border border-line bg-white p-6">
-                {person.qualifications.length > 0 && (
+                {quals.length > 0 && (
                   <section aria-labelledby="qual-h">
                     <h2 id="qual-h" className="text-2xl">Qualifications</h2>
                     <ul className="mt-4 space-y-3">
-                      {person.qualifications.map((q) => (
+                      {quals.map((q) => (
                         <li key={q} className="border-l-2 border-forest pl-3 text-pretty">{q}</li>
                       ))}
                     </ul>
                   </section>
                 )}
                 {person.sameAs.length > 0 && (
-                  <section aria-labelledby="connect-h" className={person.qualifications.length > 0 ? "mt-8 border-t border-line pt-6" : ""}>
+                  <section aria-labelledby="connect-h" className={quals.length > 0 ? "mt-8 border-t border-line pt-6" : ""}>
                     <h2 id="connect-h" className="text-2xl">Connect with {person.name}</h2>
                     <ul className="mt-4 flex flex-wrap gap-2">
                       {person.sameAs.map((url) => (
