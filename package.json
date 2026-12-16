@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "db:tidy-content": "tsx --conditions=react-server scripts/tidy-content.ts",
     "db:fix-faq-copy": "tsx --conditions=react-server scripts/fix-faq-copy.ts",
-    "db:fix-clinician-wording": "tsx --conditions=react-server scripts/fix-clinician-wording.ts"
+    "db:fix-clinician-wording": "tsx --conditions=react-server scripts/fix-clinician-wording.ts",
+    "db:expand-conditions": "tsx --conditions=react-server scripts/expand-conditions.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
