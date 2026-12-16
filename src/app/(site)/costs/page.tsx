@@ -11,7 +11,7 @@ import { CLINIC_NAME } from "@/lib/site";
 export const revalidate = 300;
 
 const TITLE = `Costs and Payments | ${CLINIC_NAME}`;
-const DESCRIPTION = "Typical costs of helmet therapy, craniosynostosis surgery and Ear Well treatment, the video consultation fee, buying the BUMI pillow and paying online.";
+const DESCRIPTION = "Consultation fees and typical costs of helmet therapy, craniosynostosis surgery and Ear Well treatment, buying the BUMI pillow and paying online.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -25,6 +25,9 @@ export const metadata: Metadata = {
  * (https://drvybhavderaje.com/treatment-costs, "Craniosynostosis and Head Shape", Dec 2026; Arun asked for this section only).
  * Keep in step with that page when it changes.
  */
+/** In-clinic consultation fee, from the same page ("Consultations"); Arun asked for it on Dec 16. */
+const IN_CLINIC_FEE = "₹1,200";
+
 const TREATMENT_COSTS: { name: string; href: string; price: string; note?: string }[] = [
   { name: "Endoscope-assisted (keyhole) craniosynostosis surgery", href: "/surgeries", price: "₹4,50,000 – ₹7,00,000", note: "Pre-operative tests and medicines after discharge are billed separately." },
   { name: "Orthotic helmet therapy after keyhole surgery", href: "/helmet-therapy", price: "From ₹1,47,000", note: "Pre-operative tests and medicines after discharge are billed separately." },
@@ -55,7 +58,23 @@ export default async function CostsPage() {
         Typical treatment costs, and what you can pay for online. All online payments are handled by Razorpay.
       </p>
 
-      <section aria-labelledby="cost-treatment" className="mt-10">
+      <section aria-labelledby="cost-consult" className="mt-10">
+        <h2 id="cost-consult" className="text-3xl">Consultations</h2>
+        <ul className="mt-6 divide-y divide-line rounded-md border border-line bg-white">
+          <li className="grid gap-1 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-8">
+            <Link href="/contact-us#request" className="font-semibold underline-offset-4 hover:underline">In-clinic consultation</Link>
+            <p className="m-0 text-lg font-semibold sm:text-right">{IN_CLINIC_FEE}</p>
+          </li>
+          {v.verified && (
+            <li className="grid gap-1 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-8">
+              <a href="#cost-video" className="font-semibold underline-offset-4 hover:underline">Video consultation</a>
+              <p className="m-0 text-lg font-semibold sm:text-right">{formatFee(v.feeMinor, v.currency)}</p>
+            </li>
+          )}
+        </ul>
+      </section>
+
+      <section aria-labelledby="cost-treatment" className="mt-12">
         <h2 id="cost-treatment" className="text-3xl">Craniosynostosis and head shape</h2>
         <p className="mt-3 max-w-[65ch]">
           Typical charges for an uncomplicated case. Your own estimate is confirmed after your child is assessed, and depends on the
@@ -73,7 +92,6 @@ export default async function CostsPage() {
         <p className="mt-4 text-sm text-muted">
           Bills are in Indian rupees. When a family chooses helmet therapy, part of the payment goes to{" "}
           <Link href="/contribute">Shishu Alamban Foundation</Link>, which helps fund care for children from disadvantaged families.
-          For the cost of an in-person consultation, call or message the clinic.
         </p>
       </section>
 
