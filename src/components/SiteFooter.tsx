@@ -11,7 +11,7 @@ export function SiteFooter({ settings, venue }: { settings: SiteSettings; venue:
     <footer className="on-dark bg-ink text-white">
       <div className="mx-auto grid max-w-site gap-10 px-4 py-14 md:grid-cols-3 md:px-5">
         <div>
-          <Image src="/brand/logo-512.jpg" alt="The Head Shape Clinic" width={96} height={96} className="h-24 w-24" />
+          <Image src="/brand/logo-white-480.png" alt="The Head Shape Clinic" width={480} height={427} className="h-20 w-auto" />
           <p className="mt-4 max-w-xs text-white/80">Assessment and care for babies with head shape concerns.</p>
         </div>
         <div>

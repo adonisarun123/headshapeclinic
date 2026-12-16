@@ -2,15 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
-import { CommonTopics } from "@/components/CommonTopics";
-import { ConsultationOptions } from "@/components/ConsultationOptions";
-import { IntroVideo } from "@/components/IntroVideo";
-import { SiteVideo } from "@/components/SiteVideo";
-import { PageCta } from "@/components/PageCta";
 import { Reviews } from "@/components/Reviews";
+import { VideoShelf } from "@/components/VideoShelf";
+import { videosForPage } from "@/lib/videos";
 import { HeadShapeIcon, type HeadShape } from "@/components/icons/HeadShapeIcon";
 import { UiIcon, type UiIconName } from "@/components/icons/UiIcon";
-import { getClinicVenue, getCoverage, getSettings, listArticles, listPublishedPages } from "@/lib/content";
+import { getClinicVenue, getCoverage, getSettings, listArticles } from "@/lib/content";
 import { clinicNode, graph, webPageNode, websiteNode } from "@/lib/jsonld";
 import { CLINIC_NAME, FOUNDER_PORTRAIT, HERO_IMAGE } from "@/lib/site";
 
@@ -73,28 +70,20 @@ const TREATMENTS: { shape: HeadShape; title: string; body: string; href: string;
   { shape: "ear-moulding", title: "Ear Well System", body: "Non-surgical ear moulding for newborn ear shape differences, started in the first weeks of life. No cuts, no surgery.", href: "/ear-well-system", link: "About the Ear Well System" },
 ];
 
-const EAR_FACTS: { title: string; text: string }[] = [
-  { title: "Non surgical", text: "Uses a moulding device. No cuts. No surgery. Avoids future surgery." },
-  { title: "4 to 6 weeks of treatment", text: "Quick results: 93 to 95% when treatment starts within the first 14 days of birth." },
-  { title: "Real results", text: "Proven outcomes: over 600,000 babies have already benefited from Ear Well." },
-];
-
 const STEPS: { icon: UiIconName; title: string; body: string }[] = [
-  { icon: "form", title: "Send a short request", body: "Your name, phone number and city. No medical history is needed at this stage." },
+  { icon: "form", title: "Send a short request", body: "Your baby's name, your phone number, email and city. No medical history is needed at this stage." },
   { icon: "phone", title: "The clinic calls you", body: "To understand what you have noticed and agree a time that suits you." },
   { icon: "calendar", title: "Your baby is assessed", body: "In person at a clinic, or by video if you live further away." },
   { icon: "clipboard", title: "You get a clear plan", body: "The team explains whether any treatment is needed and which options suit your child." },
 ];
 
 export default async function HomePage() {
-  const [settings, venue, articles, helmetCoverage, publishedPages] = await Promise.all([
+  const [settings, venue, articles, helmetCoverage] = await Promise.all([
     getSettings(),
     getClinicVenue(),
     listArticles({ perPage: 3 }),
     getCoverage("helmet-therapy"),
-    listPublishedPages(),
   ]);
-  const published = new Set(publishedPages.map((p) => p.path));
   const helmetCities = helmetCoverage.filter((c) => c.mode === "in_person").map((c) => c.city);
   const wa = `https://wa.me/${settings.contact.whatsapp}?text=${encodeURIComponent(settings.contact.whatsappGreeting)}`;
 
@@ -167,19 +156,6 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* Most common topics: the photo cards from the previous homepage */}
-      <section aria-labelledby="common" className="bg-white">
-        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
-          <div className="max-w-2xl">
-            <h2 id="common" className="text-balance text-4xl md:text-5xl">Most common topics</h2>
-            <p className="mt-4 text-pretty text-muted">The questions parents ask us most, with photos from the clinic.</p>
-          </div>
-          <div className="mt-10">
-            <CommonTopics published={published} />
-          </div>
-        </div>
-      </section>
-
 
       {/* Ear Well System: the clinic's newborn ear treatment, with the same facts, photo and video as the previous Ear Well page */}
       <section id="ear-well" aria-labelledby="ear-well-h" className="scroll-mt-24 border-t border-line bg-white">
@@ -200,47 +176,26 @@ export default async function HomePage() {
             <Image src="/images/legacy/earwell-banner.jpg" alt="The EarWell transformation in five steps: before treatment, three treatment stages, and the ear after treatment" width={2560} height={983} sizes="(min-width: 1200px) 1200px, 100vw" className="h-auto w-full" />
           </figure>
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
-            <div>
-              <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-                {EAR_FACTS.map((f) => (
-                  <li key={f.title} className="rounded-lg border border-line bg-paper p-5">
-                    <p className="font-display text-2xl font-semibold leading-tight">{f.title}</p>
-                    <p className="mt-1 text-muted">{f.text}</p>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 text-pretty">
-                Prominent or bat ear, cryptotia (cup ear), Stahl ear and folded ear are some of the shapes that can be treated.
-                Treatment works best when it starts within the first 14 days after birth, so contact the clinic early.
-              </p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link href="/contact-us#request" className="btn btn-primary" data-event="cta_click" data-cta="home_ear_well">Ask about ear correction</Link>
-                <a href="/docs/earwell-brochure.pdf" className="btn btn-outline" download>Download the brochure (PDF)</a>
-              </div>
-            </div>
-            <SiteVideo
-              src="/media/earwell-intro.mp4"
-              poster="/media/earwell-intro.jpg"
-              title="Ear Well: infant ear correction system"
-              caption="A short video showing how the Ear Well System is fitted (about 1 minute)."
-            />
+          <p className="mt-8 max-w-[65ch] text-pretty">
+            Prominent or bat ear, cryptotia (cup ear), Stahl ear and folded ear are some of the shapes that can be treated.
+            Treatment works best when it starts within the first 14 days after birth, so contact the clinic early.
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Link href="/contact-us#request" className="btn btn-primary" data-event="cta_click" data-cta="home_ear_well">Ask about ear correction</Link>
+            <a href="/docs/earwell-brochure.pdf" className="btn btn-outline" download>Download the brochure (PDF)</a>
           </div>
         </div>
       </section>
 
-      {/* Intro video */}
-      <section aria-labelledby="intro-video" className="on-dark bg-charcoal text-white">
-        <div className="mx-auto grid max-w-site items-center gap-10 px-4 py-12 md:px-5 md:py-24 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-16">
-          <div>
-            <h2 id="intro-video" className="text-balance text-4xl md:text-5xl">The clinic in 41 seconds</h2>
-            <p className="mt-4 text-pretty text-white/85">A short look at flat head shape, how a custom helmet helps, and how to reach us.</p>
-            <Link href="/helmet-therapy" className="tap mt-4 inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">
-              Read about helmet therapy
-              <UiIcon name="arrow" className="size-4" />
-            </Link>
-          </div>
-          <IntroVideo />
+      {/* Videos from the clinic's and Dr Vybhav's YouTube channels */}
+      <section aria-labelledby="home-videos" className="border-t border-line bg-white">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
+          <VideoShelf
+            videos={videosForPage("/")}
+            heading="Watch and learn"
+            intro="Short videos from our YouTube channel and Dr Vybhav Deraje's channel, answering the questions parents ask most."
+            headingId="home-videos"
+          />
         </div>
       </section>
 
@@ -257,7 +212,7 @@ export default async function HomePage() {
                 <path d="M26 6 L32 2 L38 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <figcaption>
-                <strong className="font-semibold">How to read the drawings.</strong> Each head is seen from above, face at the top. The dashed line is a typical head shape. The green line marks what to look for.
+                <strong className="font-semibold">How to read the drawings.</strong> Each head is seen from above, face at the top. The dashed line is a typical head shape. The thick line marks what to look for.
               </figcaption>
             </figure>
             <p className="mt-4 text-sm text-muted">The drawings are a guide and cannot diagnose your baby. If you are worried, ask the clinic.</p>
@@ -292,16 +247,6 @@ export default async function HomePage() {
                 )}
               </div>
             ))}
-            <PageCta
-              variant="band"
-              contact={settings.contact}
-              copy={{
-                heading: "Not sure which drawing matches your baby?",
-                body: "The drawings cannot diagnose your baby. Send a request or message the clinic, and a clinician will help you work out the next step.",
-                request: "Request a head shape assessment",
-                whatsapp: "Hello, I would like to ask about my baby's head shape.",
-              }}
-            />
           </div>
         </div>
       </section>
@@ -326,13 +271,6 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
-          <div className="mt-14 flex flex-col gap-4 border-t border-white/15 pt-10 md:flex-row md:items-center md:justify-between">
-            <p className="max-w-xl text-pretty text-lg text-white/90">Not sure which option suits your child? The team assesses every baby first.</p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link href="/contact-us#request" className="btn btn-primary" data-event="cta_click" data-cta="home_treatments">Request an assessment</Link>
-              <a href={`tel:${settings.contact.phoneE164}`} className="btn btn-outline" data-event="contact_click" data-channel="phone"><UiIcon name="phone" className="size-5" />Call the clinic</a>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -368,10 +306,6 @@ export default async function HomePage() {
             <Link href="/contact-us#request" className="btn btn-dark">Request a consultation</Link>
             <a href={`tel:${settings.contact.phoneE164}`} className="btn btn-outline"><UiIcon name="phone" className="size-5" />Call the clinic</a>
             <a href={wa} className="btn btn-outline" rel="noopener noreferrer" target="_blank"><UiIcon name="whatsapp" className="size-5" />WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>
-          </div>
-          <div className="mt-16 border-t border-line pt-12">
-            <h3 className="text-3xl">Two ways to be seen</h3>
-            <ConsultationOptions settings={settings} />
           </div>
         </div>
       </section>
@@ -457,33 +391,7 @@ export default async function HomePage() {
                 </address>
               </div>
             )}
-            {helmetCities.length > 0 && (
-              <>
-                <h3 className="mt-8 font-sans text-base font-bold">Helmet therapy is available in</h3>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {helmetCities.map((c) => (
-                    <li key={c} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[0.95rem]">
-                      <UiIcon name="pin" className="size-4 text-forest" />{c}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
             <p className="mt-4 text-pretty text-muted">Not sure if we see families near you? Call and we will check for you.</p>
-            {settings.social.length > 0 && (
-              <>
-                <h3 className="mt-8 font-sans text-base font-bold">Connect with us</h3>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {settings.social.map((so) => (
-                    <li key={so.url}>
-                      <a href={so.url} rel="noopener noreferrer" target="_blank" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 font-semibold text-forest hover:border-forest">
-                        {so.label}<span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link href="/contact-us#request" className="btn btn-dark">Request a consultation</Link>

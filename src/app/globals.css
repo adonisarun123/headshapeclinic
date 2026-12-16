@@ -2,13 +2,14 @@
 
 /* PRD visual brief: continuity with the existing monochrome theme. */
 @theme {
-  --color-charcoal: #24211f;
+  --color-charcoal: #222222;
   --color-ink: #171717;
-  --color-paper: #fafaf8;
-  --color-mint: #baf7e4;
-  --color-forest: #285949;
-  --color-muted: #5c5752;
-  --color-line: #e4e1dc;
+  --color-paper: #fafafa;
+  /* Monochrome (Dr Vybhav, Dec 2026): the old mint and forest tokens are now greys, so every use stays colourless. */
+  --color-mint: #ececec;
+  --color-forest: #1f1f1f;
+  --color-muted: #595959;
+  --color-line: #e2e2e2;
   --font-display: var(--font-crimson), "Crimson Text", Georgia, serif;
   --font-sans: var(--font-source), system-ui, -apple-system, "Segoe UI", sans-serif;
   --container-site: 75rem;
@@ -81,7 +82,8 @@ a.logo-tile:hover { border-color: var(--color-forest); }
 .prose-hsc a:hover { text-decoration-thickness: 2px; }
 /* Buttons inside page content keep their own colours (CTA blocks and bands). */
 .prose-hsc a.btn { text-decoration: none; }
-.prose-hsc a.btn-primary { color: var(--color-ink); }
+.prose-hsc a.btn-primary { color: #fff; }
+.prose-hsc .on-dark a.btn-primary { color: var(--color-ink); }
 .prose-hsc a.btn-dark, .prose-hsc .on-dark a.btn-outline { color: #fff; }
 .prose-hsc .cta-band { margin-block: 2.5rem; }
 
@@ -91,8 +93,11 @@ a.logo-tile:hover { border-color: var(--color-forest); }
   font-weight: 600; font-size: 1rem; line-height: 1.2; text-decoration: none;
   transition: background-color .15s ease, color .15s ease, border-color .15s ease;
 }
-.btn-primary { background: var(--color-mint); color: var(--color-ink); }
-.btn-primary:hover { background: #9ff0d6; }
+/* Primary action: solid charcoal on light sections, solid white on dark ones. */
+.btn-primary { background: var(--color-charcoal); color: #fff; }
+.btn-primary:hover { background: var(--color-ink); }
+.on-dark .btn-primary { background: #fff; color: var(--color-ink); }
+.on-dark .btn-primary:hover { background: #e6e6e6; }
 .btn-dark { background: var(--color-charcoal); color: #fff; }
 .btn-dark:hover { background: var(--color-ink); }
 .btn-outline { border: 1.5px solid currentColor; }
@@ -102,7 +107,7 @@ a.logo-tile:hover { border-color: var(--color-forest); }
 
 .field-label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
 .field-input {
-  width: 100%; min-height: 48px; padding: 0.6rem 0.8rem; border: 1.5px solid #8a847d; border-radius: 6px;
+  width: 100%; min-height: 48px; padding: 0.6rem 0.8rem; border: 1.5px solid #8a8a8a; border-radius: 6px;
   background: #fff; color: var(--color-ink); font-size: 1rem;
 }
 .field-input:focus-visible { border-color: var(--color-forest); }
@@ -151,7 +156,7 @@ a.logo-tile:hover { border-color: var(--color-forest); }
 .topic-tile:hover { border-color: var(--color-forest); box-shadow: 0 6px 20px -12px rgb(23 23 23 / 0.35); transform: translateY(-2px); }
 .topic-art {
   display: grid; place-items: center; flex-shrink: 0; width: 5rem; height: 5rem; border-radius: 8px;
-  background: #f1f0ec; color: var(--color-ink);
+  background: #f0f0f0; color: var(--color-ink);
 }
 .topic-arrow { color: var(--color-forest); transition: transform .25s var(--ease-out-quint); }
 .topic-tile:hover .topic-arrow { transform: translateX(3px); }
@@ -162,7 +167,7 @@ a.logo-tile:hover { border-color: var(--color-forest); }
 .common-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
 @media (min-width: 1024px) { .common-topics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 1.5rem; } }
 .common-card { display: flex; flex-direction: column; text-decoration: none; }
-.common-card-img { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 10px; background: #e7e5df; }
+.common-card-img { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 10px; background: #e6e6e6; }
 .common-card-img img { transition: transform .5s var(--ease-out-quint); }
 .common-card:hover .common-card-img img { transform: scale(1.04); }
 .common-card:hover .topic-arrow { transform: translateX(3px); }
@@ -220,7 +225,7 @@ a.logo-tile:hover { border-color: var(--color-forest); }
 
 /* ---------- Topic pages (conditions, treatments, guides, articles) ---------- */
 /* One idea carries these pages: the clinician's sketch of the head from above, drawn large in the header. */
-:root { --plate: #f1f0ec; }
+:root { --plate: #f0f0f0; }
 
 .topic-hero { border-bottom: 1px solid var(--color-line); padding: 1.25rem 0 2.75rem; }
 @media (min-width: 768px) { .topic-hero { padding: 1.75rem 0 4rem; } }
@@ -392,3 +397,6 @@ a.logo-tile:hover { border-color: var(--color-forest); }
   body { background: #fff; font-size: 12pt; }
   a { color: inherit; }
 }
+
+/* Monochrome photos site-wide (Dr Vybhav, Dec 2026). Partner logos (.logo-tile) keep their colours. */
+main img:not(.logo-tile img):not(.keep-colour), main iframe[src*="google.com/maps"] { filter: grayscale(1); }

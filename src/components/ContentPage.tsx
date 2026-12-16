@@ -16,6 +16,8 @@ import { absoluteUrl, CLINIC_ID, CLINIC_NAME } from "@/lib/site";
 import { RELATED } from "../../content/pages.config";
 import type { Block, FaqItem } from "@/lib/blocks";
 import { normalizeBlocks } from "@/lib/normalize-blocks";
+import { VideoShelf } from "@/components/VideoShelf";
+import { videosForPage } from "@/lib/videos";
 
 /**
  * The page's lead photo: the first image that appears before the first section heading.
@@ -111,7 +113,7 @@ function ShapePlate({ art }: { art: PageArt }) {
           {art.noticed && <span className="shape-noticed">{art.noticed}</span>}
           <span className="shape-legend">
             Seen from above, face at the top.
-            {compares && " The dashed line is a typical head shape; the green line marks the difference."}
+            {compares && " The dashed line is a typical head shape; the thick line marks the difference."}
             {art.legend && ` ${art.legend}`}
           </span>
         </figcaption>
@@ -146,6 +148,8 @@ export async function ContentPage({ page, parentLabel }: { page: PublishedPage; 
   // The rail holds the section list (long pages) and a quiet way to reach the clinic (all pages but policies).
   const hasRail = hasToc || showCta;
   const mid = showCta ? midpointHeadingIndex(body) : -1;
+  const embedded = r.blocks.flatMap((b) => (b.type === "videos" ? b.items.map((v) => v.youtubeId) : []));
+  const moreVideos = videosForPage(page.path, embedded);
 
   return (
     <article>
@@ -210,6 +214,7 @@ export async function ContentPage({ page, parentLabel }: { page: PublishedPage; 
           <div className="min-w-0">
             {hasToc && <div className="lg:hidden"><PageToc items={toc} variant="inline" /></div>}
             <Blocks blocks={body} insertBefore={mid > 0 ? { index: mid, node: <PageCta variant="band" copy={cta} contact={contact} /> } : undefined} />
+            <VideoShelf videos={moreVideos} heading={embedded.length ? "More videos" : "Videos"} headingId="channel-videos" className="mt-12 border-t border-line pt-10" />
           </div>
         </div>
       </div>

@@ -25,7 +25,7 @@ export function MobileActionBar({ phoneE164 }: { phoneE164: string }) {
       className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-line bg-paper/95 p-2 backdrop-blur md:hidden"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
-      <a href={`tel:${phoneE164}`} className="btn btn-dark">Call the clinic</a>
+      <a href={`tel:${phoneE164}`} className="btn btn-outline bg-white text-ink">Call the clinic</a>
       {pathname === "/contact-us" ? (
         <a href="#request" className="btn btn-primary">Request</a>
       ) : (

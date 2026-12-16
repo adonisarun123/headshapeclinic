@@ -9,10 +9,10 @@ export const VISIT_PREFERENCES = [
 ] as const;
 
 export const MESSAGES = {
-  guardianName: "Enter the name of the adult we should contact.",
+  babyName: "Enter your baby's name.",
   phone: "Enter a valid mobile number, for example 98765 43210.",
   city: "Enter your city.",
-  email: "Enter a valid email address, or leave this blank.",
+  email: "Enter a valid email address, for example name@example.com.",
   visitPreference: "Choose how you would like to be seen.",
   consent: "Tick the box to let the clinic contact you about this request.",
 } as const;
@@ -21,12 +21,12 @@ const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}\s'’.\-]*$/u;
 
 export const requestSchema = z
   .object({
-    guardianName: z.string({ error: MESSAGES.guardianName }).transform((s) => s.trim().replace(/\s+/g, " ")).pipe(z.string().min(2, MESSAGES.guardianName).max(100, MESSAGES.guardianName).regex(NAME_RE, MESSAGES.guardianName)),
+    babyName: z.string({ error: MESSAGES.babyName }).transform((s) => s.trim().replace(/\s+/g, " ")).pipe(z.string().min(2, MESSAGES.babyName).max(100, MESSAGES.babyName).regex(NAME_RE, MESSAGES.babyName)),
     countryCode: z.string().trim().regex(/^\+\d{1,4}$/, MESSAGES.phone).default("+91"),
     phone: z.string({ error: MESSAGES.phone }).trim().min(4, MESSAGES.phone).max(20, MESSAGES.phone),
     city: z.string({ error: MESSAGES.city }).trim().min(2, MESSAGES.city).max(100, MESSAGES.city),
     cityOther: z.string().trim().max(100).optional().default(""),
-    email: z.string().trim().max(254).optional().default("").refine((v) => v === "" || z.email().safeParse(v).success, MESSAGES.email),
+    email: z.string({ error: MESSAGES.email }).trim().max(254, MESSAGES.email).refine((v) => z.email().safeParse(v).success, MESSAGES.email),
     visitPreference: z.enum(["in_person", "video", "help_me_choose"], { error: MESSAGES.visitPreference }),
     consent: z.literal(true, { error: MESSAGES.consent }),
     noticeVersion: z.string().trim().min(1).max(40),
@@ -44,11 +44,11 @@ export const requestSchema = z
       return z.NEVER;
     }
     return {
-      guardianName: v.guardianName,
+      babyName: v.babyName,
       phoneE164: parsed.number as string,
       city,
       cityIsListed: v.city !== "Other",
-      email: v.email || null,
+      email: v.email,
       visitPreference: v.visitPreference,
       noticeVersion: v.noticeVersion,
       honeypot: v.website,
