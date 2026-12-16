@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { VideoShelf } from "@/components/VideoShelf";
+import { videosForPage } from "@/lib/videos";
 import { CopyReference } from "@/components/CopyReference";
 import { UiIcon, type UiIconName } from "@/components/icons/UiIcon";
 import { getSettings } from "@/lib/content";
@@ -137,6 +139,7 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
             <Link href="/" className="tap mt-6 inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4">Back to the homepage</Link>
           </section>
         </div>
+        <VideoShelf videos={videosForPage("/thank-you")} heading="While you wait" headingId="thanks-videos" className="mt-16 border-t border-line pt-12" />
       </div>
     </div>
   );

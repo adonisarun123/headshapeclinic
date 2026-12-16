@@ -7,6 +7,8 @@ import { UiIcon } from "./icons/UiIcon";
 import { getSettings, type Person } from "@/lib/content";
 import { whatsappHref } from "@/lib/cta";
 import { bioWithoutRepeats } from "@/lib/profile";
+import { videosForProfile } from "@/lib/videos";
+import { VideoShelf } from "./VideoShelf";
 import { breadcrumbNode, graph, personId } from "@/lib/jsonld";
 import { absoluteUrl, CLINIC_ID, LOCALE } from "@/lib/site";
 
@@ -158,6 +160,12 @@ export async function ProfilePage({ person }: { person: Person }) {
               </div>
             </aside>
           )}
+        </div>
+      </div>
+
+      <div className="bg-white">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-16">
+          <VideoShelf videos={videosForProfile(person.slug)} headingId="profile-videos" />
         </div>
       </div>
 

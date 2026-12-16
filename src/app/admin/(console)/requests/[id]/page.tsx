@@ -35,7 +35,8 @@ export default async function RequestDetail({ params }: PageProps<"/admin/reques
       <h1 className="text-3xl">Request {req.reference}</h1>
       <dl className="grid gap-x-6 gap-y-2 rounded-lg bg-white p-5 shadow-sm sm:grid-cols-[12rem_1fr]">
         <dt className="font-semibold">State</dt><dd>{req.state}{req.confirmedFor ? ` · ${fmt(req.confirmedFor)} · ${req.confirmedMode?.replace("_", " ")} · by ${who(req.confirmedBy)}` : ""}</dd>
-        <dt className="font-semibold">Parent or guardian</dt><dd>{safeDecrypt(req.guardianNameEnc)}</dd>
+        {/* guardian_name_enc holds the baby's name (see schema.ts). */}
+        <dt className="font-semibold">Baby&apos;s name</dt><dd>{safeDecrypt(req.guardianNameEnc)}</dd>
         <dt className="font-semibold">Phone</dt><dd><a className="underline" href={`tel:${phone}`}>{phone}</a> · <a className="underline" href={`https://wa.me/${phone.replace(/\D/g, "")}`} rel="noopener noreferrer" target="_blank">WhatsApp</a></dd>
         <dt className="font-semibold">Email</dt><dd>{safeDecrypt(req.emailEnc) || "Not given"}</dd>
         <dt className="font-semibold">City</dt><dd>{req.city}{req.cityIsListed ? "" : " (not on the approved list)"}</dd>

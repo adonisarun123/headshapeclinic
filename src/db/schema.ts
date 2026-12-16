@@ -207,6 +207,10 @@ export const consultationRequests = pgTable("consultation_requests", {
   reference: text("reference").notNull(),
   idempotencyKey: text("idempotency_key").notNull(),
   payloadHash: text("payload_hash").notNull(),
+  /**
+   * Holds the BABY's name since Dec 2026 (Dr Vybhav: ask for the baby's name, not the parent's).
+   * The column keeps its old name to avoid a production schema change; no requests existed before the switch.
+   */
   guardianNameEnc: text("guardian_name_enc").notNull(),
   phoneEnc: text("phone_enc").notNull(),
   emailEnc: text("email_enc"),

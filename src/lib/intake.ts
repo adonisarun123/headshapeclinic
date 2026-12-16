@@ -14,7 +14,7 @@ export type CreateResult =
 
 /** Stable hash of the submitted values so a retry with the same key can be recognised. */
 export function payloadHash(v: ValidRequest) {
-  return sha256(JSON.stringify([v.guardianName, v.phoneE164, v.city, v.email ?? "", v.visitPreference, v.noticeVersion]));
+  return sha256(JSON.stringify([v.babyName, v.phoneE164, v.city, v.email, v.visitPreference, v.noticeVersion]));
 }
 
 /**
@@ -35,8 +35,8 @@ export async function createRequest(v: ValidRequest, idempotencyKey: string): Pr
         (id, reference, idempotency_key, payload_hash, guardian_name_enc, phone_enc, email_enc, city, city_is_listed,
          visit_preference, notice_version, consent_at, deletion_due_at)
       values
-        (${id}, ${reference}, ${idempotencyKey}, ${hash}, ${encrypt(v.guardianName)}, ${encrypt(v.phoneE164)},
-         ${v.email ? encrypt(v.email) : null}, ${v.city}, ${v.cityIsListed}, ${v.visitPreference}, ${v.noticeVersion},
+        (${id}, ${reference}, ${idempotencyKey}, ${hash}, ${encrypt(v.babyName)}, ${encrypt(v.phoneE164)},
+         ${encrypt(v.email)}, ${v.city}, ${v.cityIsListed}, ${v.visitPreference}, ${v.noticeVersion},
          ${now.toISOString()}, ${deletionDue.toISOString()})
       on conflict (idempotency_key) do nothing
       returning id, reference

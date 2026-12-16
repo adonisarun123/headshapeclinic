@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { VideoShelf } from "@/components/VideoShelf";
+import { videosForPage } from "@/lib/videos";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { PageCta } from "@/components/PageCta";
@@ -73,6 +75,8 @@ export default async function BlogIndex({ searchParams }: PageProps<"/blog">) {
           {hasNext ? <Link href={qs(page + 1)} className="btn btn-outline">Older articles</Link> : <span />}
         </nav>
       )}
+
+      <VideoShelf videos={videosForPage("/blog")} heading="Videos for parents" headingId="blog-videos" className="mt-16 border-t border-line pt-12" />
 
       <PageCta
         variant="band"

@@ -7,7 +7,7 @@ import type { HeadShape } from "@/components/icons/HeadShapeIcon";
  */
 export type PageArt = { shape: HeadShape; noticed?: string; legend?: string };
 
-const SUTURES = "The green lines show the growth plates (sutures) between the skull bones.";
+const SUTURES = "The thick lines show the growth plates (sutures) between the skull bones.";
 
 export const PAGE_ART: Record<string, PageArt> = {
   "/positional-plagiocephaly": { shape: "plagiocephaly", noticed: "Flat on one side at the back" },

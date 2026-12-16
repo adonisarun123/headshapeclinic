@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { VideoShelf } from "@/components/VideoShelf";
+import { videosForPage } from "@/lib/videos";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ClinicMap } from "@/components/ClinicMap";
 import { ConsultationForm } from "@/components/ConsultationForm";
@@ -127,6 +129,7 @@ export default async function ContactPage() {
           </p>
         )}
       </section>
+      <VideoShelf videos={videosForPage("/contact-us")} headingId="contact-videos" className="mt-20 border-t border-line pt-16" />
       <section aria-labelledby="reviews-h" className="mt-20 border-t border-line pt-16">
         <Reviews headingId="reviews-h" heading="What families say" />
       </section>

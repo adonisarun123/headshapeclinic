@@ -137,13 +137,14 @@ export function SiteHeader({ left, right, phoneE164, phoneDisplay }: { left: Nav
         </nav>
 
         <Link href="/" className="shrink-0" aria-label="The Head Shape Clinic, home">
+          {/* White logo on a transparent background so it stands out on the dark header (was a dark square on dark). */}
           <Image
-            src="/brand/logo-512.jpg"
+            src="/brand/logo-white-480.png"
             alt=""
-            width={512}
-            height={512}
+            width={480}
+            height={427}
             priority
-            className={`transition-[width,height] duration-200 ${big ? "h-20 w-20 lg:h-24 lg:w-24" : "h-16 w-16 lg:h-14 lg:w-14"}`}
+            className={`w-auto transition-[height] duration-200 ${big ? "h-[3.75rem] lg:h-20" : "h-14"}`}
           />
         </Link>
 

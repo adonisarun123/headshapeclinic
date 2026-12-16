@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { requestSchema } from "@/lib/intake-schema";
 
 const base = {
-  guardianName: "Priya Sharma",
+  babyName: "Aarav",
   countryCode: "+91",
   phone: "98450 12345",
   city: "Bengaluru",
-  email: "",
+  email: "priya@example.com",
   visitPreference: "in_person",
   consent: true,
   noticeVersion: "2026-12-08",
@@ -19,7 +19,7 @@ describe("requestSchema", () => {
     if (r.success) {
       expect(r.data.phoneE164).toBe("+919845012345");
       expect(r.data.cityIsListed).toBe(true);
-      expect(r.data.email).toBeNull();
+      expect(r.data.email).toBe("priya@example.com");
     }
   });
 
@@ -43,7 +43,17 @@ describe("requestSchema", () => {
   });
 
   it("rejects names with markup", () => {
-    expect(requestSchema.safeParse({ ...base, guardianName: "<script>" }).success).toBe(false);
+    expect(requestSchema.safeParse({ ...base, babyName: "<script>" }).success).toBe(false);
+  });
+
+  it("requires an email address", () => {
+    expect(requestSchema.safeParse({ ...base, email: "" }).success).toBe(false);
+    expect(requestSchema.safeParse({ ...base, email: undefined }).success).toBe(false);
+    expect(requestSchema.safeParse({ ...base, email: "not-an-email" }).success).toBe(false);
+  });
+
+  it("requires the baby's name", () => {
+    expect(requestSchema.safeParse({ ...base, babyName: "" }).success).toBe(false);
   });
 
   it("rejects a filled honeypot", () => {

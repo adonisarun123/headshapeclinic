@@ -13,7 +13,7 @@ type Status =
 
 type Props = { cities: string[]; noticeVersion: string; noticePath: string; phoneE164: string; phoneDisplay: string };
 
-const FIELD_ORDER = ["guardianName", "phone", "city", "cityOther", "email", "visitPreference", "consent"] as const;
+const FIELD_ORDER = ["babyName", "phone", "email", "city", "cityOther", "visitPreference", "consent"] as const;
 
 export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164, phoneDisplay }: Props) {
   const uid = useId();
@@ -43,7 +43,7 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
     if (status.kind === "submitting") return; // ignore double taps
     const fd = new FormData(e.currentTarget);
     const payload = {
-      guardianName: String(fd.get("guardianName") ?? ""),
+      babyName: String(fd.get("babyName") ?? ""),
       countryCode: String(fd.get("countryCode") ?? "+91"),
       phone: String(fd.get("phone") ?? ""),
       city: String(fd.get("city") ?? ""),
@@ -141,9 +141,9 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
       )}
 
       <div>
-        <label htmlFor={`${uid}-guardianName`} className="field-label">Parent or guardian name <span className="font-normal text-muted">(required)</span></label>
-        <input id={`${uid}-guardianName`} name="guardianName" autoComplete="name" required maxLength={100} className="field-input" aria-invalid={!!err("guardianName")} aria-describedby={describedBy("guardianName")} />
-        {err("guardianName") && <p id={`${uid}-guardianName-err`} className="field-error">{err("guardianName")}</p>}
+        <label htmlFor={`${uid}-babyName`} className="field-label">Baby&apos;s name <span className="font-normal text-muted">(required)</span></label>
+        <input id={`${uid}-babyName`} name="babyName" autoComplete="off" required maxLength={100} className="field-input" aria-invalid={!!err("babyName")} aria-describedby={describedBy("babyName")} />
+        {err("babyName") && <p id={`${uid}-babyName-err`} className="field-error">{err("babyName")}</p>}
       </div>
 
       <div>
@@ -155,6 +155,12 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
         </div>
         <p id={`${uid}-phone-hint`} className="mt-1 text-sm text-muted">For example 98765 43210. Change the country code if needed.</p>
         {err("phone") && <p id={`${uid}-phone-err`} className="field-error">{err("phone")}</p>}
+      </div>
+
+      <div>
+        <label htmlFor={`${uid}-email`} className="field-label">Email <span className="font-normal text-muted">(required)</span></label>
+        <input id={`${uid}-email`} name="email" type="email" autoComplete="email" required maxLength={254} className="field-input" aria-invalid={!!err("email")} aria-describedby={describedBy("email")} />
+        {err("email") && <p id={`${uid}-email-err`} className="field-error">{err("email")}</p>}
       </div>
 
       <div>
@@ -176,18 +182,12 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
         </div>
       )}
 
-      <div>
-        <label htmlFor={`${uid}-email`} className="field-label">Email <span className="font-normal text-muted">(optional)</span></label>
-        <input id={`${uid}-email`} name="email" type="email" autoComplete="email" maxLength={254} className="field-input" aria-invalid={!!err("email")} aria-describedby={describedBy("email")} />
-        {err("email") && <p id={`${uid}-email-err`} className="field-error">{err("email")}</p>}
-      </div>
-
       <fieldset aria-describedby={describedBy("visitPreference")}>
         <legend id={`${uid}-visitPreference`} className="field-label" tabIndex={-1}>How would you like to be seen? <span className="font-normal text-muted">(required)</span></legend>
         <div className="space-y-2">
           {VISIT_PREFERENCES.map((v) => (
             <label key={v.value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-line bg-white px-4">
-              <input type="radio" name="visitPreference" value={v.value} className="h-5 w-5 accent-[#285949]" />
+              <input type="radio" name="visitPreference" value={v.value} className="h-5 w-5 accent-[#1f1f1f]" />
               {v.label}
             </label>
           ))}
@@ -197,7 +197,7 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
 
       <div>
         <label className="flex cursor-pointer items-start gap-3">
-          <input id={`${uid}-consent`} type="checkbox" name="consent" className="mt-1 h-5 w-5 shrink-0 accent-[#285949]" aria-invalid={!!err("consent")} aria-describedby={describedBy("consent")} />
+          <input id={`${uid}-consent`} type="checkbox" name="consent" className="mt-1 h-5 w-5 shrink-0 accent-[#1f1f1f]" aria-invalid={!!err("consent")} aria-describedby={describedBy("consent")} />
           <span>
             I am the parent or guardian, and I agree that the clinic may use these details to contact me about this request, as described in the{" "}
             <Link href={noticePath} className="text-forest underline">privacy notice</Link>. <span className="text-muted">(required)</span>

@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { VideoShelf } from "@/components/VideoShelf";
+import { videosForPage } from "@/lib/videos";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { PageCta } from "@/components/PageCta";
@@ -31,8 +33,13 @@ const PARTNERS: { src: string; name: string; width: number; height: number }[] =
   { src: "/images/legacy/partner-bumi.svg", name: "Bumi", width: 240, height: 120 },
 ];
 
+/** Dr Vybhav (Dec 2026): he and Pradeep lead the clinic, so they open the page, ahead of the role groups. */
+const LEADS = ["dr-vybhav-deraje", "pradeep-kumar"];
+
 export default async function TeamPage() {
-  const [people, { contact }] = await Promise.all([listPeople(), getSettings()]);
+  const [all, { contact }] = await Promise.all([listPeople(), getSettings()]);
+  const leads = LEADS.map((slug) => all.find((p) => p.slug === slug)).filter((p): p is (typeof all)[number] => !!p);
+  const people = [...leads, ...all.filter((p) => !LEADS.includes(p.slug))];
   const crumbs = [{ href: "/", label: "Home" }, { href: "/the-team", label: "The team" }];
   return (
     <div className="mx-auto max-w-site px-4 py-10 md:px-5 md:py-14">
@@ -59,8 +66,31 @@ export default async function TeamPage() {
         copy={DEFAULT_CTA}
       />
 
+      {leads.length > 0 && (
+        <section aria-labelledby="g-leads" className="mt-14">
+          <h2 id="g-leads" className="border-b border-line pb-3 text-3xl">Leading the clinic</h2>
+          <ul className="mt-6 grid gap-8 md:grid-cols-2">
+            {leads.map((p) => (
+              <li key={p.slug} className="grid grid-cols-[7.5rem_1fr] items-start gap-x-5 sm:grid-cols-[11rem_1fr] md:gap-x-6">
+                {p.portraitUrl ? (
+                  <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={365} height={456} sizes="(min-width: 640px) 176px, 120px" className="row-span-4 aspect-[4/5] w-full rounded-xl bg-paper object-cover object-top" priority />
+                ) : (
+                  <span aria-hidden="true" className="row-span-4 aspect-[4/5] w-full rounded-xl bg-line" />
+                )}
+                <h3 className="text-2xl md:text-[1.75rem]">{p.name}</h3>
+                <p className="font-semibold leading-snug">{p.designation}</p>
+                {p.organisation && <p className="text-muted leading-snug">{p.organisation}</p>}
+                <Link href={`/${p.slug}`} className="tap mt-1 self-start font-semibold text-forest underline">
+                  Read {p.name}&apos;s profile
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {ROLE_GROUPS.map((g) => {
-        const members = people.filter((p) => p.roleType === g.role);
+        const members = people.filter((p) => p.roleType === g.role && !LEADS.includes(p.slug));
         if (!members.length) return null;
         return (
           <section key={g.role} aria-labelledby={`g-${g.role}`} className="mt-14">
@@ -87,6 +117,8 @@ export default async function TeamPage() {
           </section>
         );
       })}
+
+      <VideoShelf videos={videosForPage("/the-team")} heading="Videos from the team" headingId="team-videos" className="mt-16" />
 
       <section aria-labelledby="partners-h" className="mt-16">
         <h2 id="partners-h" className="border-b border-line pb-3 text-3xl">Our partners</h2>
