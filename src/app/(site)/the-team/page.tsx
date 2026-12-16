@@ -70,9 +70,9 @@ export default async function TeamPage() {
               {members.map((p) => (
                 <li key={p.slug} className="grid grid-cols-[6.5rem_1fr] items-start gap-x-4 sm:flex sm:flex-col">
                   {p.portraitUrl ? (
-                    <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={365} height={365} sizes="(min-width: 1024px) 365px, (min-width: 640px) 45vw, 104px" className="row-span-4 aspect-square w-full rounded-md object-cover" />
+                    <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={365} height={456} sizes="(min-width: 1024px) 365px, (min-width: 640px) 45vw, 104px" className="row-span-4 aspect-[4/5] w-full rounded-xl bg-paper object-cover object-top" />
                   ) : (
-                    <span aria-hidden="true" className="row-span-4 aspect-square w-full rounded-md bg-line sm:hidden" />
+                    <span aria-hidden="true" className="row-span-4 aspect-[4/5] w-full rounded-xl bg-line sm:hidden" />
                   )}
                   <h3 className="text-xl sm:mt-4 sm:text-2xl">{p.name}</h3>
                   <p className="font-semibold leading-snug">{p.designation}</p>
