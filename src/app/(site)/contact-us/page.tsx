@@ -81,7 +81,7 @@ export default async function ContactPage() {
               <>
                 <address className="mt-3 not-italic">{venue.name}<br />{venue.streetAddress}<br />{venue.locality}, {venue.region} {venue.postalCode}</address>
                 {mapQuery && (
-                  <a className="mt-3 inline-block text-forest underline" href="#map">See the map and directions</a>
+                  <a className="tap mt-2 text-forest underline" href="#map">See the map and directions</a>
                 )}
               </>
             ) : (
@@ -100,7 +100,7 @@ export default async function ContactPage() {
               <h2 className="text-2xl">Partner hospitals for surgery</h2>
               <p className="mt-2 text-sm text-muted">These are hospital partners, not clinic branches.</p>
               <ul className="mt-3 list-disc pl-5">{partners.map((p) => <li key={p.slug}>{p.name}, {p.locality}</li>)}</ul>
-              <Link href="/surgeries" className="mt-3 inline-block text-forest underline">About surgery</Link>
+              <Link href="/surgeries" className="tap mt-2 text-forest underline">About surgery</Link>
             </div>
           )}
         </aside>

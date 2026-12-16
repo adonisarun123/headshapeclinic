@@ -55,17 +55,21 @@ export default async function TeamPage() {
         return (
           <section key={g.role} aria-labelledby={`g-${g.role}`} className="mt-14">
             <h2 id={`g-${g.role}`} className="border-b border-line pb-3 text-3xl">{g.label}</h2>
-            <ul className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Phones: a compact row per person (small portrait beside the name) so the list is not one long column of photos. */}
+            <ul className="mt-6 grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
               {members.map((p) => (
-                <li key={p.slug} className="flex flex-col">
-                  {p.portraitUrl && (
-                    <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={365} height={365} sizes="(min-width: 1024px) 365px, (min-width: 640px) 45vw, 90vw" className="aspect-square w-full rounded-md object-cover grayscale" />
+                <li key={p.slug} className="grid grid-cols-[6.5rem_1fr] items-start gap-x-4 sm:flex sm:flex-col">
+                  {p.portraitUrl ? (
+                    <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={365} height={365} sizes="(min-width: 1024px) 365px, (min-width: 640px) 45vw, 104px" className="row-span-4 aspect-square w-full rounded-md object-cover grayscale" />
+                  ) : (
+                    <span aria-hidden="true" className="row-span-4 aspect-square w-full rounded-md bg-line sm:hidden" />
                   )}
-                  <h3 className="mt-4 text-2xl">{p.name}</h3>
-                  <p className="font-semibold">{p.designation}</p>
-                  {p.organisation && <p className="text-muted">{p.organisation}</p>}
-                  <Link href={`/${p.slug}`} className="mt-3 font-semibold text-forest underline">
-                    Read {p.name}&apos;s profile
+                  <h3 className="text-xl sm:mt-4 sm:text-2xl">{p.name}</h3>
+                  <p className="font-semibold leading-snug">{p.designation}</p>
+                  {p.organisation && <p className="text-muted leading-snug">{p.organisation}</p>}
+                  <Link href={`/${p.slug}`} className="tap mt-1 self-start font-semibold text-forest underline sm:mt-2">
+                    <span className="sm:hidden">View profile<span className="sr-only">: {p.name}</span></span>
+                    <span className="hidden sm:inline">Read {p.name}&apos;s profile</span>
                   </Link>
                 </li>
               ))}

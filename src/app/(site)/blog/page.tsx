@@ -61,7 +61,7 @@ export default async function BlogIndex({ searchParams }: PageProps<"/blog">) {
               <h2 className="text-2xl"><Link href={a.path} className="hover:underline">{a.title}</Link></h2>
               {a.publishedAt && <p className="mt-1 text-sm text-muted">{fmt(a.publishedAt)}</p>}
               <p className="mt-3 flex-1 line-clamp-4">{a.summary}</p>
-              <Link href={a.path} className="mt-4 font-semibold text-forest underline" aria-label={`Read: ${a.title}`}>Read the article</Link>
+              <Link href={a.path} className="tap mt-2 self-start font-semibold text-forest underline" aria-label={`Read: ${a.title}`}>Read the article</Link>
             </li>
           ))}
         </ul>

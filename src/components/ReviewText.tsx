@@ -13,7 +13,7 @@ export function ReviewText({ body }: { body: string }) {
         <p>&ldquo;{body}&rdquo;</p>
       </blockquote>
       {long && (
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="mt-2 self-start text-sm font-semibold text-forest underline underline-offset-4">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="tap mt-1 self-start text-sm font-semibold text-forest underline underline-offset-4">
           {open ? "Show less" : "Read the full review"}
         </button>
       )}

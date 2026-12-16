@@ -69,7 +69,7 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
                   <UiIcon name={p.icon} className="size-5" />
                 </span>
                 <span>
-                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted">Step {i + 1}{p.done ? " · done" : ""}</span>
+                  <span className="block text-[0.8125rem] font-semibold uppercase tracking-wide text-muted">Step {i + 1}{p.done ? " · done" : ""}</span>
                   <span className="font-semibold text-ink">{p.label}</span>
                 </span>
               </li>
@@ -134,7 +134,7 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
                 </li>
               ))}
             </ul>
-            <Link href="/" className="mt-8 inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4">Back to the homepage</Link>
+            <Link href="/" className="tap mt-6 inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4">Back to the homepage</Link>
           </section>
         </div>
       </div>

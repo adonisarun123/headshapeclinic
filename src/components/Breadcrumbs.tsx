@@ -13,7 +13,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
             {i === items.length - 1 ? (
               <span aria-current="page" className="text-ink">{c.label}</span>
             ) : (
-              <Link href={c.href} className="text-forest underline">{c.label}</Link>
+              <Link href={c.href} className="py-3 text-forest underline">{c.label}</Link>
             )}
           </li>
         ))}
