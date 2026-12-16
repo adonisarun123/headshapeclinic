@@ -23,6 +23,17 @@ const RELATED_BY_ROLE: Record<Person["roleType"], { href: string; label: string 
   operations: [{ href: "/contact-us", label: "Contact the clinic" }],
 };
 
+/** A readable name for a profile link, from its host. */
+export function linkLabel(url: string) {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    const known: Record<string, string> = { "facebook.com": "Facebook", "instagram.com": "Instagram", "youtube.com": "YouTube", "linkedin.com": "LinkedIn", "x.com": "X", "twitter.com": "X" };
+    return known[host] ?? host;
+  } catch {
+    return url;
+  }
+}
+
 export async function ProfilePage({ person }: { person: Person }) {
   const { contact } = await getSettings();
   const path = `/${person.slug}`;
@@ -59,7 +70,7 @@ export async function ProfilePage({ person }: { person: Person }) {
       <div className="grid gap-10 md:grid-cols-[280px_minmax(0,1fr)]">
         <div>
           {person.portraitUrl ? (
-            <Image src={person.portraitUrl} alt={person.portraitAlt ?? `Portrait of ${person.name}`} width={560} height={560} sizes="(min-width: 768px) 280px, 70vw" className="aspect-square w-full max-w-72 rounded-md object-cover grayscale" priority />
+            <Image src={person.portraitUrl} alt={person.portraitAlt ?? `Portrait of ${person.name}`} width={560} height={560} sizes="(min-width: 768px) 280px, 70vw" className="aspect-square w-full max-w-72 rounded-md object-cover" priority />
           ) : null}
         </div>
         <div>
@@ -83,6 +94,21 @@ export async function ProfilePage({ person }: { person: Person }) {
           </dl>
 
           <div className="mt-8"><Blocks blocks={person.bio} /></div>
+
+          {person.sameAs.length > 0 && (
+            <section aria-labelledby="connect-h" className="mt-8">
+              <h2 id="connect-h" className="text-2xl">Connect with {person.name}</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {person.sameAs.map((url) => (
+                  <li key={url}>
+                    <a href={url} rel="noopener noreferrer" target="_blank" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 font-semibold text-forest hover:border-forest">
+                      {linkLabel(url)}<span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <div className="no-print on-dark mt-8 rounded-md bg-charcoal p-6 text-white md:p-8">
             <h2 className="text-2xl md:text-3xl">{["surgeon", "doctor", "orthotist"].includes(person.roleType) ? `Would you like to see ${person.name}?` : "Talk to the clinic"}</h2>

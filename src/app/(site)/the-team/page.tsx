@@ -21,6 +21,16 @@ export const metadata: Metadata = {
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/the-team" },
 };
 
+/** The partner logos shown on the previous team page. */
+const PARTNERS: { src: string; name: string; width: number; height: number }[] = [
+  { src: "/images/legacy/partner-aster.jpg", name: "Aster Whitefield Hospital", width: 360, height: 140 },
+  { src: "/images/legacy/partner-surya.jpg", name: "Surya Hospitals", width: 400, height: 400 },
+  { src: "/images/legacy/partner-orthomerica.jpg", name: "Orthomerica", width: 639, height: 173 },
+  { src: "/images/legacy/partner-starband.jpg", name: "STARband", width: 377, height: 139 },
+  { src: "/images/legacy/partner-earwell.webp", name: "EarWell", width: 640, height: 150 },
+  { src: "/images/legacy/partner-bumi.svg", name: "Bumi", width: 240, height: 120 },
+];
+
 export default async function TeamPage() {
   const [people, { contact }] = await Promise.all([listPeople(), getSettings()]);
   const crumbs = [{ href: "/", label: "Home" }, { href: "/the-team", label: "The team" }];
@@ -60,7 +70,7 @@ export default async function TeamPage() {
               {members.map((p) => (
                 <li key={p.slug} className="grid grid-cols-[6.5rem_1fr] items-start gap-x-4 sm:flex sm:flex-col">
                   {p.portraitUrl ? (
-                    <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={365} height={365} sizes="(min-width: 1024px) 365px, (min-width: 640px) 45vw, 104px" className="row-span-4 aspect-square w-full rounded-md object-cover grayscale" />
+                    <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={365} height={365} sizes="(min-width: 1024px) 365px, (min-width: 640px) 45vw, 104px" className="row-span-4 aspect-square w-full rounded-md object-cover" />
                   ) : (
                     <span aria-hidden="true" className="row-span-4 aspect-square w-full rounded-md bg-line sm:hidden" />
                   )}
@@ -77,6 +87,19 @@ export default async function TeamPage() {
           </section>
         );
       })}
+
+      <section aria-labelledby="partners-h" className="mt-16">
+        <h2 id="partners-h" className="border-b border-line pb-3 text-3xl">Our partners</h2>
+        <ul className="logo-strip mt-6">
+          {PARTNERS.map((p) => (
+            <li key={p.name}>
+              <span className="logo-tile">
+                <Image src={p.src} alt={p.name} width={p.width} height={p.height} sizes="12rem" className="h-14 w-auto max-w-full object-contain md:h-16" />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <PageCta
         variant="band"

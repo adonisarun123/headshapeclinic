@@ -4,6 +4,8 @@ import { Fragment } from "react";
 import { parseInline, slugifyHeading, type AnswerBlock, type Block } from "@/lib/blocks";
 import { LiteYouTube } from "./LiteYouTube";
 import { CoverageList } from "./CoverageList";
+import { SiteVideo } from "./SiteVideo";
+import { UiIcon } from "./icons/UiIcon";
 
 export function Inline({ text }: { text: string }) {
   return (
@@ -41,7 +43,12 @@ export function headingsOf(blocks: Block[]) {
   const seen = new Set<string>();
   const out: { id: string; text: string }[] = [];
   for (const b of blocks) {
-    const text = b.type === "heading" ? b.text : b.type === "faq" ? (b.title ?? "Frequently asked questions") : b.type === "videos" ? (b.title ?? "Videos") : null;
+    const text = b.type === "heading" ? b.text
+      : b.type === "faq" ? (b.title ?? "Frequently asked questions")
+      : b.type === "videos" ? (b.title ?? "Videos")
+      : b.type === "logos" || b.type === "download" ? b.title
+      : b.type === "gallery" ? b.title
+      : null;
     if (!text || (b.type === "heading" && b.level === 3)) continue;
     let id = slugifyHeading(text) || "section";
     while (seen.has(id)) id += "-2";
@@ -93,14 +100,74 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
             );
           case "image":
             return (
-              <figure key={i} className="my-8">
-                <Image src={b.src} alt={b.alt} width={800} height={600} sizes="(min-width: 768px) 640px, 100vw" className="h-auto w-full max-w-xl rounded-md bg-line object-contain grayscale" />
+              <figure key={i} className="not-prose my-8">
+                <Image src={b.src} alt={b.alt} width={1200} height={900} sizes="(min-width: 768px) 720px, 100vw" className="h-auto max-h-[34rem] w-auto max-w-full rounded-lg bg-line object-contain shadow-[0_18px_40px_-28px_rgb(0_0_0/0.55)]" />
                 {(b.caption || b.credit) && (
                   <figcaption className="mt-2 text-sm text-muted">
                     {b.caption}{b.credit && <span> Credit: {b.credit}</span>}
                   </figcaption>
                 )}
               </figure>
+            );
+          case "video":
+            return (
+              <div key={i} className="not-prose my-10 max-w-3xl">
+                <SiteVideo src={b.src} poster={b.poster} title={b.title} caption={b.caption} />
+              </div>
+            );
+          case "gallery":
+            return (
+              <section key={i} className="not-prose my-10">
+                {b.title && <h2 id={nextId()} className="mb-4 text-[1.75rem]">{b.title}</h2>}
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {b.images.map((im) => (
+                    <li key={im.src}>
+                      <Image src={im.src} alt={im.alt} width={540} height={540} sizes="(min-width: 640px) 240px, 45vw" className="aspect-square w-full rounded-lg object-cover" />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          case "logos":
+            return (
+              <section key={i} className="not-prose my-10">
+                <h2 id={nextId()} className="mb-4 text-[1.75rem]">{b.title}</h2>
+                <ul className="logo-strip">
+                  {b.items.map((l) => {
+                    const img = <Image src={l.src} alt={l.alt} width={240} height={120} sizes="12rem" className="h-14 w-auto max-w-full object-contain md:h-16" />;
+                    return (
+                      <li key={l.src}>
+                        {l.href ? <a href={l.href} rel="noopener noreferrer" className="logo-tile">{img}</a> : <span className="logo-tile">{img}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+                {b.note && <p className="mt-3 text-muted">{b.note}</p>}
+              </section>
+            );
+          case "download":
+            return (
+              <section key={i} className="not-prose my-10">
+                <h2 id={nextId()} className="mb-4 text-[1.75rem]">{b.title}</h2>
+                <a href={b.href} className="download-card" download>
+                  <span className="grid size-12 shrink-0 place-items-center rounded-md bg-mint text-ink"><UiIcon name="clipboard" className="size-6" /></span>
+                  <span>
+                    <span className="block font-semibold text-ink">{b.label}</span>
+                    {b.meta && <span className="block text-sm text-muted">{b.meta}</span>}
+                  </span>
+                </a>
+              </section>
+            );
+          case "features":
+            return (
+              <ul key={i} className="not-prose my-8 grid gap-4 sm:grid-cols-3">
+                {b.items.map((f) => (
+                  <li key={f.title} className="rounded-lg border border-line bg-white p-5">
+                    <p className="font-display text-2xl font-semibold leading-tight text-ink">{f.title}</p>
+                    <p className="mt-2 text-[0.98rem] text-muted">{f.text}</p>
+                  </li>
+                ))}
+              </ul>
             );
           case "videos":
             return (

@@ -26,7 +26,7 @@ export function LiteYouTube({ id, title, start }: { id: string; title: string; s
             aria-label={`Play video: ${title}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width={480} height={360} className="absolute inset-0 h-full w-full object-cover opacity-80 grayscale" />
+            <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width={480} height={360} className="absolute inset-0 h-full w-full object-cover opacity-90" />
             <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-mint text-ink shadow-lg group-hover:scale-105 group-focus-visible:scale-105">
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
             </span>

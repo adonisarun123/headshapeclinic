@@ -31,6 +31,8 @@ npm run dev
 
 `npm run db:seed` is idempotent. `npm run db:seed -- --force` overwrites seeded content.
 
+`npm run db:sync-legacy` applies `content/legacy-port.ts`: sections, photos, videos and pages the first migration missed from the old site. It writes each change as a new page revision (the old one stays in the history), skips anything already applied, and supports `-- --dry-run`. Run it once after the code that renders the new blocks is deployed.
+
 Other scripts: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run db:generate` (after editing `src/db/schema.ts`).
 
 ## Project layout
@@ -68,14 +70,14 @@ Publishing checks a hash of the approved revision, so content changed after appr
 - [ ] Rotate the Neon database password (it was shared in chat) and update `DATABASE_URL`.
 - [ ] Get privacy sign-off for storing requests in Neon `ap-southeast-1` (Singapore), or point `INTAKE_DATABASE_URL` at an approved environment.
 - [ ] Clinical review of every migrated page. All migrated content is marked as not yet reviewed, so no reviewer line is shown.
-- [ ] Capture and review `/positional-brachycephaly`. The old site did not respond during migration, so the page is a draft.
+- [ ] Clinical review of `/positional-brachycephaly-1`, restored from the old site by `npm run db:sync-legacy`.
 - [ ] Confirm the video consultation fee and Razorpay links in **Settings**, then tick "checked by operations" to show the pay button.
 - [ ] Approve or remove Pune, Ahmedabad and Lucknow in **Settings → Service coverage**.
-- [ ] Confirm clinic opening hours (shown as "By appointment" until set).
+- [ ] Confirm clinic opening hours (shown as "By appointment" until set). The old site's widget showed 09:00 am to 05:00 pm; the seeded venue says 11:00 to 19:00.
 - [ ] Replace images still served from the old GoDaddy CDN. The hero and article images are stock or Getty images whose licences may not transfer.
 - [ ] Set `NOTIFY_WEBHOOK_URL` so staff are told about new requests, and set `CRON_SECRET` for the retry schedule in `vercel.json`.
 - [ ] Add staff MFA (not built yet).
-- [ ] Decide on the pillow product page, which is held with neutral safety text and no checkout.
+- [ ] Clinical review of the BUMI pillow page. Its information and photos were restored (2026-12-16) without the Buy Now link; enquiries go to phone or WhatsApp.
 
 ## Environment variables
 

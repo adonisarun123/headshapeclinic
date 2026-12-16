@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { CommonTopics } from "@/components/CommonTopics";
 import { ConsultationOptions } from "@/components/ConsultationOptions";
 import { IntroVideo } from "@/components/IntroVideo";
+import { SiteVideo } from "@/components/SiteVideo";
 import { PageCta } from "@/components/PageCta";
 import { Reviews } from "@/components/Reviews";
 import { HeadShapeIcon, type HeadShape } from "@/components/icons/HeadShapeIcon";
@@ -55,7 +56,7 @@ const GROUPS: { id: string; title: string; intro: string; guide?: { href: string
   {
     id: "ears",
     title: "Ear shape",
-    intro: "Some newborn ear shape differences can be moulded without surgery if care starts early.",
+    intro: "Some newborn ear shape differences can be moulded without surgery with the Ear Well System, if care starts early.",
     topics: [{ shape: "ear", noticed: "Folded, pointed or prominent ear", term: "Ear shape differences", href: "/ear-well-system" }],
   },
 ];
@@ -63,13 +64,19 @@ const GROUPS: { id: string; title: string; intro: string; guide?: { href: string
 const QUICK: { shape: HeadShape; label: string; href: string }[] = [
   { shape: "plagiocephaly", label: "A flat spot", href: "#flat-head" },
   { shape: "metopic", label: "An unusual shape from birth", href: "#from-birth" },
-  { shape: "ear", label: "Ear shape", href: "#ears" },
+  { shape: "ear", label: "Ear shape", href: "#ear-well" },
 ];
 
 const TREATMENTS: { shape: HeadShape; title: string; body: string; href: string; link: string }[] = [
   { shape: "helmet", title: "Helmet therapy", body: "A custom cranial helmet gently guides head growth over a few months, after an assessment by our orthotists.", href: "/helmet-therapy", link: "How helmet therapy works" },
   { shape: "surgery", title: "Surgery", body: "Open, endoscopic and spring-assisted operations for craniosynostosis, planned by the craniofacial team with partner hospitals.", href: "/surgeries", link: "Surgical options explained" },
-  { shape: "ear-moulding", title: "Ear moulding", body: "A non-surgical moulding device for newborn ear shape differences, started in the first weeks of life.", href: "/ear-well-system", link: "About ear moulding" },
+  { shape: "ear-moulding", title: "Ear Well System", body: "Non-surgical ear moulding for newborn ear shape differences, started in the first weeks of life. No cuts, no surgery.", href: "/ear-well-system", link: "About the Ear Well System" },
+];
+
+const EAR_FACTS: { title: string; text: string }[] = [
+  { title: "Non surgical", text: "Uses a moulding device. No cuts. No surgery. Avoids future surgery." },
+  { title: "4 to 6 weeks of treatment", text: "Quick results: 93 to 95% when treatment starts within the first 14 days of birth." },
+  { title: "Real results", text: "Proven outcomes: over 600,000 babies have already benefited from Ear Well." },
 ];
 
 const STEPS: { icon: UiIconName; title: string; body: string }[] = [
@@ -169,6 +176,55 @@ export default async function HomePage() {
           </div>
           <div className="mt-10">
             <CommonTopics published={published} />
+          </div>
+        </div>
+      </section>
+
+
+      {/* Ear Well System: the clinic's newborn ear treatment, with the same facts, photo and video as the previous Ear Well page */}
+      <section id="ear-well" aria-labelledby="ear-well-h" className="scroll-mt-24 border-t border-line bg-white">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
+          <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-wider text-forest">Ear treatment for newborns</p>
+              <h2 id="ear-well-h" className="mt-2 text-balance text-4xl md:text-5xl">Ear Well System: correcting ear shape without surgery</h2>
+              <p className="mt-4 text-pretty text-lg">
+                EarWell is a non-surgical, painless alternative to childhood ear surgery that corrects deformed and malformed ears in newborns.
+                The Head Shape Clinic provides this service in Bengaluru.
+              </p>
+            </div>
+            <Link href="/ear-well-system" className="btn btn-dark self-start lg:self-end">Read about the Ear Well System</Link>
+          </div>
+
+          <figure className="mt-10 overflow-hidden rounded-xl border border-line bg-white">
+            <Image src="/images/legacy/earwell-banner.jpg" alt="The EarWell transformation in five steps: before treatment, three treatment stages, and the ear after treatment" width={2560} height={983} sizes="(min-width: 1200px) 1200px, 100vw" className="h-auto w-full" />
+          </figure>
+
+          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+            <div>
+              <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+                {EAR_FACTS.map((f) => (
+                  <li key={f.title} className="rounded-lg border border-line bg-paper p-5">
+                    <p className="font-display text-2xl font-semibold leading-tight">{f.title}</p>
+                    <p className="mt-1 text-muted">{f.text}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 text-pretty">
+                Prominent or bat ear, cryptotia (cup ear), Stahl ear and folded ear are some of the shapes that can be treated.
+                Treatment works best when it starts within the first 14 days after birth, so contact the clinic early.
+              </p>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Link href="/contact-us#request" className="btn btn-primary" data-event="cta_click" data-cta="home_ear_well">Ask about ear correction</Link>
+                <a href="/docs/earwell-brochure.pdf" className="btn btn-outline" download>Download the brochure (PDF)</a>
+              </div>
+            </div>
+            <SiteVideo
+              src="/media/earwell-intro.mp4"
+              poster="/media/earwell-intro.jpg"
+              title="Ear Well: infant ear correction system"
+              caption="A short video showing how the Ear Well System is fitted (about 1 minute)."
+            />
           </div>
         </div>
       </section>
@@ -323,14 +379,21 @@ export default async function HomePage() {
       {/* 01 Mission (founder) */}
       <section aria-labelledby="mission" className="on-dark bg-charcoal text-white">
         <div className="mx-auto grid max-w-site items-center gap-10 px-4 py-12 md:grid-cols-[minmax(0,340px)_1fr] md:gap-16 md:px-5 md:py-24">
-          <Image src={FOUNDER_PORTRAIT} alt="Dr Vybhav Deraje, founder of The Head Shape Clinic" width={600} height={600} sizes="(min-width: 768px) 340px, 70vw" className="mx-auto aspect-square w-60 rounded-full object-cover grayscale md:w-full" />
+          <Image src={FOUNDER_PORTRAIT} alt="Dr Vybhav Deraje, founder of The Head Shape Clinic" width={600} height={600} sizes="(min-width: 768px) 340px, 70vw" className="mx-auto aspect-square w-60 rounded-full object-cover md:w-full" />
           <div className="max-w-[60ch]">
             <h2 id="mission" className="text-4xl md:text-5xl">Our mission</h2>
+            <p className="mt-3 font-display text-2xl text-mint">Why &lsquo;The Head Shape Clinic&rsquo; was born?</p>
             <p className="mt-5 text-pretty text-lg text-white/90">
-              Our founder, Dr Vybhav Deraje, has treated babies with head shape differences for over a decade. He saw how often new parents, and even health professionals, were unsure where to turn when a baby&apos;s head looked flat or unusual.
+              Our founder, <Link href="/dr-vybhav-deraje" className="underline underline-offset-4">Dr Vybhav Deraje</Link>, has been treating babies with head shape deformities for over 10 years. Over the years, he strongly felt that there is a profound lack of awareness among new parents, the community and even medical professionals regarding head shape issues in infants like positional plagiocephaly, positional brachycephaly and craniosynostosis. There were stories where concerned parents were inaccurately reassured by medical professionals that &lsquo;Things would get better by itself&rsquo;, &lsquo;Wait and watch&rsquo;, &lsquo;This does not require treatment&rsquo; or &lsquo;Oh! It is just a cosmetic issue.&rsquo;
             </p>
             <p className="mt-4 text-pretty text-white/90">
-              The Head Shape Clinic exists to inform and support families, and to treat specific head shape conditions with a dedicated team.
+              This level of prevalent apathy encouraged Dr Vybhav to start this project of spreading awareness about &lsquo;Flat head syndrome&rsquo; or &lsquo;Abnormal head shape&rsquo; in general, and deformational plagiocephaly, brachycephaly and craniosynostosis in particular.
+            </p>
+            <p className="mt-4 text-pretty text-white/90">
+              Our mission is to inform, educate and, in specific conditions, treat such head deformities in children, and to increase awareness in the community.
+            </p>
+            <p className="mt-4 text-pretty text-white/90">
+              We are known in the community for expert flat head treatment, advanced helmet therapy services and cutting-edge craniosynostosis surgery in India.
             </p>
             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-1">
               <Link href="/dr-vybhav-deraje" className="tap inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">Meet Dr Vybhav Deraje<UiIcon name="arrow" className="size-4" /></Link>
@@ -345,6 +408,7 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-site gap-12 px-4 py-12 md:grid-cols-2 md:gap-16 md:px-5 md:py-24">
           <div>
             <h2 id="visit" className="text-4xl md:text-5xl">Visit the clinic</h2>
+            <p className="mt-4 max-w-prose text-lg">We love our patients and families. People visit us for expert flat head treatment, advanced helmet therapy and craniosynostosis surgery in India.</p>
             {venue?.streetAddress && (
               <div className="mt-6 flex gap-4">
                 <UiIcon name="clinic" className="mt-1 size-7 shrink-0 text-forest" />
@@ -366,6 +430,20 @@ export default async function HomePage() {
               </>
             )}
             <p className="mt-4 text-pretty text-muted">Not sure if we see families near you? Call and we will check for you.</p>
+            {settings.social.length > 0 && (
+              <>
+                <h3 className="mt-8 font-sans text-base font-bold">Connect with us</h3>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {settings.social.map((so) => (
+                    <li key={so.url}>
+                      <a href={so.url} rel="noopener noreferrer" target="_blank" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 font-semibold text-forest hover:border-forest">
+                        {so.label}<span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link href="/contact-us#request" className="btn btn-dark">Request a consultation</Link>

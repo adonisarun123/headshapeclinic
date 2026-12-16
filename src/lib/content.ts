@@ -41,7 +41,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   notice: { version: "2026-12-08", path: "/policies#privacy-policy" },
   responseWindow: null,
-  social: [{ label: "YouTube", url: "https://www.youtube.com/@drvybhavderaje" }],
+  social: [
+    { label: "Facebook", url: "https://www.facebook.com/theheadshapeclinic" },
+    { label: "Instagram", url: "https://www.instagram.com/theheadshapeclinic" },
+    { label: "YouTube", url: "https://www.youtube.com/@drvybhavderaje" },
+  ],
   owner: { legalName: "Cranioalign LLP", verified: false },
 };
 

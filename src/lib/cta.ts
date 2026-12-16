@@ -45,9 +45,9 @@ const HELMET: CtaCopy = {
 
 const EAR: CtaCopy = {
   heading: "Noticed a folded, pointed or prominent ear?",
-  body: "Ear moulding is started in the first weeks of life, so it helps to ask the clinic early.",
-  request: "Request an ear moulding consultation",
-  whatsapp: "Hello, I would like to ask about ear moulding for my newborn.",
+  body: "Ear Well treatment works best when it starts in the first weeks of life, so it helps to ask the clinic early.",
+  request: "Request an Ear Well consultation",
+  whatsapp: "Hello, I would like to ask about the Ear Well System for my newborn.",
 };
 
 const BY_PATH: Record<string, CtaCopy> = {
@@ -85,7 +85,10 @@ const BY_PATH: Record<string, CtaCopy> = {
   "/ear-well-system": EAR,
   "/head-shaping-pillow": {
     ...FLAT_HEAD,
-    heading: "Worried about a flat spot?",
+    heading: "Asking about the BUMI pillow?",
+    body: "Call or message the clinic to ask about availability, or to have a clinician look at your baby's head shape.",
+    request: "Request a call back",
+    whatsapp: "Hello, I would like to ask about the BUMI head shaping pillow.",
   },
   "/contribute": {
     heading: "Questions about contributing?",
