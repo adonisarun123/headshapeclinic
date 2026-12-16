@@ -2,12 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
+import { CommonTopics } from "@/components/CommonTopics";
 import { Reviews } from "@/components/Reviews";
 import { VideoShelf } from "@/components/VideoShelf";
 import { videosForPage } from "@/lib/videos";
 import { HeadShapeIcon, type HeadShape } from "@/components/icons/HeadShapeIcon";
 import { UiIcon, type UiIconName } from "@/components/icons/UiIcon";
-import { getClinicVenue, getCoverage, getSettings, listArticles } from "@/lib/content";
+import { getClinicVenue, getCoverage, getSettings, listArticles, listPublishedPages } from "@/lib/content";
 import { clinicNode, graph, webPageNode, websiteNode } from "@/lib/jsonld";
 import { CLINIC_NAME, FOUNDER_PORTRAIT, HERO_IMAGE } from "@/lib/site";
 
@@ -61,7 +62,7 @@ const GROUPS: { id: string; title: string; intro: string; guide?: { href: string
 const QUICK: { shape: HeadShape; label: string; href: string }[] = [
   { shape: "plagiocephaly", label: "A flat spot", href: "#flat-head" },
   { shape: "metopic", label: "An unusual shape from birth", href: "#from-birth" },
-  { shape: "ear", label: "Ear shape", href: "#ear-well" },
+  { shape: "ear", label: "Ear shape", href: "#ears" },
 ];
 
 const TREATMENTS: { shape: HeadShape; title: string; body: string; href: string; link: string }[] = [
@@ -78,12 +79,14 @@ const STEPS: { icon: UiIconName; title: string; body: string }[] = [
 ];
 
 export default async function HomePage() {
-  const [settings, venue, articles, helmetCoverage] = await Promise.all([
+  const [settings, venue, articles, helmetCoverage, publishedPages] = await Promise.all([
     getSettings(),
     getClinicVenue(),
     listArticles({ perPage: 3 }),
     getCoverage("helmet-therapy"),
+    listPublishedPages(),
   ]);
+  const published = new Set(publishedPages.map((p) => p.path));
   const helmetCities = helmetCoverage.filter((c) => c.mode === "in_person").map((c) => c.city);
   const wa = `https://wa.me/${settings.contact.whatsapp}?text=${encodeURIComponent(settings.contact.whatsappGreeting)}`;
 
@@ -157,36 +160,18 @@ export default async function HomePage() {
       </section>
 
 
-      {/* Ear Well System: the clinic's newborn ear treatment, with the same facts, photo and video as the previous Ear Well page */}
-      <section id="ear-well" aria-labelledby="ear-well-h" className="scroll-mt-24 border-t border-line bg-white">
+      {/* Most common topics: the photo cards from the previous homepage, Ear Well included */}
+      <section aria-labelledby="common" className="bg-white">
         <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
-          <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-wider text-forest">Ear treatment for newborns</p>
-              <h2 id="ear-well-h" className="mt-2 text-balance text-4xl md:text-5xl">Ear Well System: correcting ear shape without surgery</h2>
-              <p className="mt-4 text-pretty text-lg">
-                EarWell is a non-surgical, painless alternative to childhood ear surgery that corrects deformed and malformed ears in newborns.
-                The Head Shape Clinic provides this service in Bengaluru.
-              </p>
-            </div>
-            <Link href="/ear-well-system" className="btn btn-dark self-start lg:self-end">Read about the Ear Well System</Link>
+          <div className="max-w-2xl">
+            <h2 id="common" className="text-balance text-4xl md:text-5xl">Most common topics</h2>
+            <p className="mt-4 text-pretty text-muted">The questions parents ask us most, with photos from the clinic.</p>
           </div>
-
-          <figure className="mt-10 overflow-hidden rounded-xl border border-line bg-white">
-            <Image src="/images/legacy/earwell-banner.jpg" alt="The EarWell transformation in five steps: before treatment, three treatment stages, and the ear after treatment" width={2560} height={983} sizes="(min-width: 1200px) 1200px, 100vw" className="h-auto w-full" />
-          </figure>
-
-          <p className="mt-8 max-w-[65ch] text-pretty">
-            Prominent or bat ear, cryptotia (cup ear), Stahl ear and folded ear are some of the shapes that can be treated.
-            Treatment works best when it starts within the first 14 days after birth, so contact the clinic early.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link href="/contact-us#request" className="btn btn-primary" data-event="cta_click" data-cta="home_ear_well">Ask about ear correction</Link>
-            <a href="/docs/earwell-brochure.pdf" className="btn btn-outline" download>Download the brochure (PDF)</a>
+          <div className="mt-10">
+            <CommonTopics published={published} />
           </div>
         </div>
       </section>
-
       {/* Videos from the clinic's and Dr Vybhav's YouTube channels */}
       <section aria-labelledby="home-videos" className="border-t border-line bg-white">
         <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">

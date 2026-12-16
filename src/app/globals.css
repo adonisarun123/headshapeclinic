@@ -165,7 +165,7 @@ a.logo-tile:hover { border-color: var(--color-forest); }
 @keyframes draw-accent { from { stroke-dashoffset: 200; } }
 
 .common-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
-@media (min-width: 1024px) { .common-topics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 1.5rem; } }
+@media (min-width: 1024px) { .common-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 2rem; } }
 .common-card { display: flex; flex-direction: column; text-decoration: none; }
 .common-card-img { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 10px; background: #e6e6e6; }
 .common-card-img img { transition: transform .5s var(--ease-out-quint); }
