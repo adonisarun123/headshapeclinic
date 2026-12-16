@@ -23,6 +23,14 @@ function WhatsApp({ contact, text, className }: { contact: SiteSettings["contact
   );
 }
 
+function Buy({ buy, className, cta }: { buy: NonNullable<CtaCopy["buy"]>; className: string; cta: string }) {
+  return (
+    <a href={buy.href} className={className} rel="noopener noreferrer" target="_blank" data-event="payment_outbound" data-cta={cta}>
+      {buy.label}<span className="sr-only"> (opens Razorpay in a new tab)</span>
+    </a>
+  );
+}
+
 /** Topic-matched next step: request a consultation, call or WhatsApp (PRD principle 3: one obvious next step). */
 export function PageCta({ copy, contact, variant, className = "" }: Props) {
   const href = copy.requestHref ?? "/contact-us#request";
@@ -30,7 +38,8 @@ export function PageCta({ copy, contact, variant, className = "" }: Props) {
   if (variant === "buttons") {
     return (
       <div className={`no-print flex flex-col gap-3 sm:flex-row ${className}`}>
-        <Link href={href} className="btn btn-dark" data-event="cta_click" data-cta="page_top">{copy.request}</Link>
+        {copy.buy && <Buy buy={copy.buy} className="btn btn-dark" cta="page_top" />}
+        <Link href={href} className={copy.buy ? "btn btn-outline" : "btn btn-dark"} data-event="cta_click" data-cta="page_top">{copy.request}</Link>
         <a href={`tel:${contact.phoneE164}`} className="btn btn-outline" data-event="contact_click" data-channel="phone">
           <UiIcon name="phone" className="size-5" />Call {contact.phoneDisplay}
         </a>
@@ -44,7 +53,8 @@ export function PageCta({ copy, contact, variant, className = "" }: Props) {
         <h2 className="text-2xl">{copy.heading}</h2>
         <p className="mt-2 text-white/85">{copy.body}</p>
         <div className="mt-4 flex flex-col gap-3">
-          <Link href={href} className="btn btn-primary w-full" data-event="cta_click" data-cta="sidebar">{copy.request}</Link>
+          {copy.buy && <Buy buy={copy.buy} className="btn btn-primary w-full" cta="sidebar" />}
+          <Link href={href} className={copy.buy ? "btn btn-outline w-full" : "btn btn-primary w-full"} data-event="cta_click" data-cta="sidebar">{copy.request}</Link>
           <a href={`tel:${contact.phoneE164}`} className="btn btn-outline w-full" data-event="contact_click" data-channel="phone">
             <UiIcon name="phone" className="size-5" />Call {contact.phoneDisplay}
           </a>
@@ -60,7 +70,8 @@ export function PageCta({ copy, contact, variant, className = "" }: Props) {
       <p className="font-display text-2xl leading-snug md:text-3xl">{copy.heading}</p>
       <p className="mt-2 text-white/85">{copy.body}</p>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Link href={href} className="btn btn-primary" data-event="cta_click" data-cta="band">{copy.request}</Link>
+        {copy.buy && <Buy buy={copy.buy} className="btn btn-primary" cta="band" />}
+        <Link href={href} className={copy.buy ? "btn btn-outline" : "btn btn-primary"} data-event="cta_click" data-cta="band">{copy.request}</Link>
         <a href={`tel:${contact.phoneE164}`} className="btn btn-outline" data-event="contact_click" data-channel="phone">
           <UiIcon name="phone" className="size-5" />Call the clinic
         </a>

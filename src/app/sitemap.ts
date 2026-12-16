@@ -8,7 +8,7 @@ export const revalidate = 300;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [pages, people] = await Promise.all([listPublishedPages(), listPeople()]);
   const latest = pages.reduce((d, p) => (p.updatedAt > d ? p.updatedAt : d), new Date(0));
-  const staticRoutes = ["/", "/the-team", "/contact-us", "/blog"].map((path) => ({ url: absoluteUrl(path), lastModified: latest }));
+  const staticRoutes = ["/", "/the-team", "/contact-us", "/blog", "/costs"].map((path) => ({ url: absoluteUrl(path), lastModified: latest }));
   return [
     ...staticRoutes,
     ...pages.map((p) => ({ url: absoluteUrl(p.path), lastModified: p.updatedAt })),

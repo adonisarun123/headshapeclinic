@@ -37,6 +37,7 @@ export const NAV_RIGHT: NavItem[] = [
       { href: "/surgeries", label: "Surgery", description: "Open, endoscopic and spring-assisted options" },
       { href: "/ear-well-system", label: "Ear Well System", description: "Non-surgical ear correction for newborns" },
       { href: "/head-shaping-pillow", label: "Head shaping pillow", description: "The BUMI pillow and how it is used" },
+      { href: "/costs", label: "Costs and payments", description: "Fees, buying the BUMI pillow and paying online" },
     ],
   },
   { href: "/blog", label: "Parent resources" },
@@ -50,6 +51,7 @@ export const FOOTER_LINKS: NavLink[] = [
   { href: "/ear-well-system", label: "Ear Well System" },
   { href: "/blog", label: "Parent resources" },
   { href: "/contact-us", label: "Request a consultation" },
+  { href: "/costs", label: "Costs and payments" },
   { href: "/contribute", label: "Contribute" },
   { href: "/policies", label: "Policies" },
 ];
