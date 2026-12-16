@@ -330,6 +330,9 @@ a.logo-tile:hover { border-color: var(--color-forest); }
 /* Questions: set in the heading face so they read as a parent asking, answers in the text face. */
 .faq { margin: 3.5rem 0; }
 .faq-list { border-top: 1.5px solid var(--color-ink); max-width: 65ch; }
+.faq > p { max-width: 65ch; }
+/* Lead-in title of a list item or paragraph written on two lines ("Lop Ear" then its description). */
+.prose-hsc .lead-in { display: block; color: var(--color-ink); font-weight: 600; }
 .faq-item { border-bottom: 1px solid var(--color-line); }
 .faq-item > summary {
   display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
@@ -366,7 +369,15 @@ a.logo-tile:hover { border-color: var(--color-forest); }
 .related-art { flex-shrink: 0; width: 3rem; height: 3rem; --hs-accent: var(--color-forest); }
 
 .topic-close { margin-top: 3rem; }
-.topic-disclaimer { margin-top: 2.5rem; max-width: 65ch; border-top: 1px solid var(--color-line); padding-top: 1.5rem; font-size: 0.875rem; color: var(--color-muted); }
+/* Full-width note under the closing CTA, so it lines up with the band above instead of floating in a narrow column. */
+.topic-disclaimer {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 0.875rem; margin-top: 2rem;
+  padding: 1rem 1.25rem; border: 1px solid var(--color-line); border-radius: 10px; background: #fff;
+  font-size: 0.9375rem; line-height: 1.55; color: var(--color-muted);
+}
+.topic-disclaimer p { flex: 1 1 0; min-width: 12rem; margin: 0; }
+.topic-disclaimer-icon { flex-shrink: 0; width: 1.25rem; height: 1.25rem; margin-top: 0.1rem; color: var(--color-ink); }
+.topic-disclaimer .tap { margin-left: auto; color: var(--color-ink); }
 
 
 @media (prefers-reduced-motion: reduce) {

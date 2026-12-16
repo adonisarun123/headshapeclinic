@@ -2,6 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { Crimson_Text, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import { CANONICAL_ORIGIN, CLINIC_NAME } from "@/lib/site";
+import { Analytics } from "@/components/Analytics";
+
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID?.trim() || undefined;
+/** Google Search Console HTML-tag verification token (the content="..." value only). */
+const GSC_TOKEN = process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined;
 
 // next/font self-hosts the files at build time (no runtime request to Google).
 const crimson = Crimson_Text({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-crimson", display: "swap" });
@@ -16,6 +21,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   icons: { icon: "/brand/logo-512.jpg", apple: "/brand/logo-512.jpg" },
   formatDetection: { telephone: false },
+  ...(GSC_TOKEN ? { verification: { google: GSC_TOKEN } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -28,7 +34,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${crimson.variable} ${source.variable}`}>
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        {children}
+        <Analytics id={GA_ID} />
+      </body>
     </html>
   );
 }
