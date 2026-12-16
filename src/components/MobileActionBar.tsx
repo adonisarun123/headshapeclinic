@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-/** UX-01: bottom bar with Call and Request only. Respects safe areas; hidden while typing. */
+/** UX-01: bottom bar with Call and a request button ("Get a call back": Dr Vybhav asked for clearer words than "Request"; the form leads to a call, not a booking). Respects safe areas; hidden while typing. */
 export function MobileActionBar({ phoneE164 }: { phoneE164: string }) {
   const pathname = usePathname();
   const [typing, setTyping] = useState(false);
@@ -27,9 +27,9 @@ export function MobileActionBar({ phoneE164 }: { phoneE164: string }) {
     >
       <a href={`tel:${phoneE164}`} className="btn btn-outline bg-white text-ink">Call the clinic</a>
       {pathname === "/contact-us" ? (
-        <a href="#request" className="btn btn-primary">Request</a>
+        <a href="#request" className="btn btn-primary">Get a call back</a>
       ) : (
-        <Link href="/contact-us#request" className="btn btn-primary">Request</Link>
+        <Link href="/contact-us#request" className="btn btn-primary">Get a call back</Link>
       )}
     </div>
   );

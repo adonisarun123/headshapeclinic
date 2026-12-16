@@ -1,7 +1,8 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MobileActionBar } from "@/components/MobileActionBar";
-import { getClinicVenue, getSettings, listPublishedPages } from "@/lib/content";
+import { CityTicker } from "@/components/CityTicker";
+import { getClinicVenue, getCoverage, getSettings, listPublishedPages } from "@/lib/content";
 import { NAV_LEFT, NAV_RIGHT, isGroup, type NavItem } from "@/lib/nav";
 
 /** Drop menu links to pages that are not published (NAV-02: no dead menu links). */
@@ -14,11 +15,13 @@ function filterNav(items: NavItem[], published: Set<string>): NavItem[] {
 }
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [settings, venue, pages] = await Promise.all([
+  const [settings, venue, pages, helmetCoverage] = await Promise.all([
     getSettings(),
     getClinicVenue().catch(() => null),
     listPublishedPages().catch(() => []),
+    getCoverage("helmet-therapy").catch(() => []),
   ]);
+  const helmetCities = helmetCoverage.filter((c) => c.mode === "in_person").map((c) => c.city);
   const published = new Set(pages.map((p) => p.path));
 
   return (
@@ -31,6 +34,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           phoneDisplay={settings.contact.phoneDisplay}
         />
         <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
+        <CityTicker cities={helmetCities} variant="light" />
         <SiteFooter settings={settings} venue={venue} />
         <MobileActionBar phoneE164={settings.contact.phoneE164} />
     </div>

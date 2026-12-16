@@ -11,7 +11,7 @@ import { CLINIC_NAME } from "@/lib/site";
 export const revalidate = 300;
 
 const TITLE = `Costs and Payments | ${CLINIC_NAME}`;
-const DESCRIPTION = "Video consultation fee, buying the BUMI head shaping pillow, and how to pay The Head Shape Clinic online through Razorpay.";
+const DESCRIPTION = "Consultation fees and typical costs of helmet therapy, craniosynostosis surgery and Ear Well treatment, buying the BUMI pillow and paying online.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -21,9 +21,27 @@ export const metadata: Metadata = {
 };
 
 /**
+ * Craniosynostosis and head shape costs, copied from Dr Vybhav's treatment costs page
+ * (https://drvybhavderaje.com/treatment-costs, "Craniosynostosis and Head Shape", Dec 2026; Arun asked for this section only).
+ * Keep in step with that page when it changes.
+ */
+/** In-clinic consultation fee, from the same page ("Consultations"); Arun asked for it on Dec 16. */
+const IN_CLINIC_FEE = "₹1,200";
+
+const TREATMENT_COSTS: { name: string; href: string; price: string; note?: string }[] = [
+  { name: "Endoscope-assisted (keyhole) craniosynostosis surgery", href: "/surgeries", price: "₹4,50,000 – ₹7,00,000", note: "Pre-operative tests and medicines after discharge are billed separately." },
+  { name: "Orthotic helmet therapy after keyhole surgery", href: "/helmet-therapy", price: "From ₹1,47,000", note: "Pre-operative tests and medicines after discharge are billed separately." },
+  { name: "Open surgery: cranial vault remodelling", href: "/surgeries", price: "₹6,00,000 – ₹12,00,000", note: "Pre-operative tests and medicines after discharge are billed separately." },
+  { name: "Open surgery: fronto-orbital advancement and remodelling", href: "/surgeries", price: "₹6,00,000 – ₹12,00,000", note: "Pre-operative tests and medicines after discharge are billed separately." },
+  { name: "Syndromic or multisuture craniosynostosis (per stage)", href: "/syndromes", price: "₹6,00,000 – ₹12,00,000", note: "Treatment is usually staged through childhood; this is the cost of one stage. Pre-operative tests and medicines after discharge are billed separately." },
+  { name: "Helmet therapy for flat head syndrome", href: "/helmet-therapy", price: "₹1,36,500 – ₹1,47,000", note: "Follow-up visits and helmet adjustments are charged at ₹2,500 per visit." },
+  { name: "Ear Well infant ear correction", href: "/ear-well-system", price: "From ₹60,000" },
+];
+
+/**
  * Costs page (Dr Vybhav, Dec 2026). Only prices the clinic has confirmed are shown:
  * the video consultation fee comes from site settings and appears only when verified.
- * Treatment costs are not published; families ask the clinic.
+ * Treatment costs come from Dr Vybhav's own costs page (TREATMENT_COSTS above).
  */
 export default async function CostsPage() {
   const settings = await getSettings();
@@ -37,12 +55,50 @@ export default async function CostsPage() {
       <Breadcrumbs items={crumbs} />
       <h1 className="text-[2.25rem] md:text-[3.25rem]">Costs and payments</h1>
       <p className="mt-4 max-w-[60ch] text-xl">
-        What you can pay for online, and how to ask about the cost of treatment. All online payments are handled by Razorpay.
+        Typical treatment costs, and what you can pay for online. All online payments are handled by Razorpay.
       </p>
 
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
+      <section aria-labelledby="cost-consult" className="mt-10">
+        <h2 id="cost-consult" className="text-3xl">Consultations</h2>
+        <ul className="mt-6 divide-y divide-line rounded-md border border-line bg-white">
+          <li className="grid gap-1 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-8">
+            <Link href="/contact-us#request" className="font-semibold underline-offset-4 hover:underline">In-clinic consultation</Link>
+            <p className="m-0 text-lg font-semibold sm:text-right">{IN_CLINIC_FEE}</p>
+          </li>
+          {v.verified && (
+            <li className="grid gap-1 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-8">
+              <a href="#cost-video" className="font-semibold underline-offset-4 hover:underline">Video consultation</a>
+              <p className="m-0 text-lg font-semibold sm:text-right">{formatFee(v.feeMinor, v.currency)}</p>
+            </li>
+          )}
+        </ul>
+      </section>
+
+      <section aria-labelledby="cost-treatment" className="mt-12">
+        <h2 id="cost-treatment" className="text-3xl">Craniosynostosis and head shape</h2>
+        <p className="mt-3 max-w-[65ch]">
+          Typical charges for an uncomplicated case. Your own estimate is confirmed after your child is assessed, and depends on the
+          hospital, the length of stay and the complexity of the case.
+        </p>
+        <ul className="mt-6 divide-y divide-line rounded-md border border-line bg-white">
+          {TREATMENT_COSTS.map((t) => (
+            <li key={t.name} className="grid gap-1 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-8">
+              <Link href={t.href} className="font-semibold underline-offset-4 hover:underline">{t.name}</Link>
+              <p className="m-0 text-lg font-semibold sm:row-span-2 sm:text-right">{t.price}</p>
+              {t.note && <p className="m-0 text-sm text-muted">{t.note}</p>}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-muted">
+          Bills are in Indian rupees. When a family chooses helmet therapy, part of the payment goes to{" "}
+          <Link href="/contribute">Shishu Alamban Foundation</Link>, which helps fund care for children from disadvantaged families.
+        </p>
+      </section>
+
+      <h2 className="mt-14 text-3xl">Pay online</h2>
+      <div className="mt-6 grid gap-6 md:grid-cols-2">
         <section aria-labelledby="cost-video" className="rounded-md border border-line bg-white p-6">
-          <h2 id="cost-video" className="text-2xl">Video consultation</h2>
+          <h3 id="cost-video" className="text-2xl">Video consultation</h3>
           <p className="mt-3">{v.description}</p>
           {v.verified ? (
             <>
@@ -64,7 +120,7 @@ export default async function CostsPage() {
         </section>
 
         <section aria-labelledby="cost-pillow" className="rounded-md border border-line bg-white p-6">
-          <h2 id="cost-pillow" className="text-2xl">BUMI head shaping pillow</h2>
+          <h3 id="cost-pillow" className="text-2xl">BUMI head shaping pillow</h3>
           <p className="mt-3">
             You can buy the BUMI pillow online. The price is shown on the Razorpay page before you pay.{" "}
             <Link href="/head-shaping-pillow">Read about the pillow and how to use it</Link>.
@@ -76,21 +132,9 @@ export default async function CostsPage() {
           </div>
         </section>
 
-        <section aria-labelledby="cost-treatment" className="rounded-md border border-line bg-white p-6">
-          <h2 id="cost-treatment" className="text-2xl">In-person consultations and treatment</h2>
-          <p className="mt-3">
-            The cost of an in-person consultation, <Link href="/helmet-therapy">helmet therapy</Link>, the{" "}
-            <Link href="/ear-well-system">Ear Well System</Link> or <Link href="/surgeries">surgery</Link> depends on your child&apos;s
-            assessment and the treatment they need. Call or message the clinic to ask.
-          </p>
-          <p className="mt-3 text-sm text-muted">
-            When a family chooses helmet therapy, part of the payment goes to <Link href="/contribute">Shishu Alamban Foundation</Link>.
-          </p>
-        </section>
-
         {pay.verified && (
           <section aria-labelledby="cost-other" className="rounded-md border border-line bg-white p-6">
-            <h2 id="cost-other" className="text-2xl">Other payments</h2>
+            <h3 id="cost-other" className="text-2xl">Other payments</h3>
             <p className="mt-3">If the clinic has asked you to pay an amount, use the clinic&apos;s Razorpay payment page. Ask the clinic for the exact amount before you pay, and keep the acknowledgement page.</p>
             <a href={pay.url} className="btn btn-outline mt-5" rel="noopener noreferrer" target="_blank" data-event="payment_outbound" data-cta="costs_other">
               {pay.label}<span className="sr-only"> (opens Razorpay in a new tab)</span>

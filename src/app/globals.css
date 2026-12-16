@@ -385,6 +385,27 @@ a.logo-tile:hover { border-color: var(--color-forest); }
 .topic-disclaimer .tap { margin-left: auto; color: var(--color-ink); }
 
 
+/* City ticker: scrolling list of cities (CityTicker.tsx) */
+.city-ticker { border-block: 1px solid var(--color-line); }
+.city-ticker.on-dark { border-color: rgb(255 255 255 / 0.12); }
+.city-ticker-inner { margin-inline: auto; max-width: var(--container-site, 80rem); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; padding: 0.75rem 1rem; }
+.city-ticker-label { margin: 0; font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
+.city-ticker-track { position: relative; flex: 1 1 16rem; min-width: 0; overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent); }
+.city-ticker-move { display: flex; width: max-content; animation: city-scroll 32s linear infinite; }
+.city-ticker:hover .city-ticker-move, .city-ticker:focus-within .city-ticker-move { animation-play-state: paused; }
+.city-ticker-list { display: flex; gap: 1.75rem; margin: 0; padding: 0 1.75rem 0 0; list-style: none; }
+.city-ticker-list li { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; font-size: 1.05rem; }
+.city-ticker-link { font-size: 0.95rem; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+@keyframes city-scroll { to { transform: translateX(-50%); } }
+@media (min-width: 768px) { .city-ticker-inner { padding-inline: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .city-ticker-move { animation: none; width: auto; }
+  .city-ticker-list { flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+  .city-ticker-list[aria-hidden] { display: none; }
+  .city-ticker-track { mask-image: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise, .rise-text, .hero-photo { animation: none !important; }
   .topic-tile:hover { transform: none; }
