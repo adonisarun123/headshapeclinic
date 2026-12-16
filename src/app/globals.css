@@ -62,6 +62,11 @@ a { text-underline-offset: 0.18em; }
 .prose-hsc li { margin-bottom: 0.4em; }
 .prose-hsc a { color: var(--color-forest); text-decoration: underline; }
 .prose-hsc a:hover { text-decoration-thickness: 2px; }
+/* Buttons inside page content keep their own colours (CTA blocks and bands). */
+.prose-hsc a.btn { text-decoration: none; }
+.prose-hsc a.btn-primary { color: var(--color-ink); }
+.prose-hsc a.btn-dark, .prose-hsc .on-dark a.btn-outline { color: #fff; }
+.prose-hsc .cta-band { margin-block: 2.5rem; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
@@ -93,6 +98,9 @@ a { text-underline-offset: 0.18em; }
 }
 .skip-link:focus { top: 1rem; }
 
+
+/* Standalone text links and small buttons: a 44px tall tap area on touch screens (WCAG 2.5.5 / Apple HIG). */
+.tap { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
 
 /* ---------- Homepage ---------- */
 :root { --hs-accent: var(--color-forest); --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1); }
@@ -143,6 +151,19 @@ a { text-underline-offset: 0.18em; }
 .common-card:hover .topic-arrow { transform: translateX(3px); }
 .common-card:focus-visible { outline: none; }
 .common-card:focus-visible .common-card-img { outline: 3px solid var(--color-forest); outline-offset: 3px; }
+
+/* Reviews: a sideways swipe rail on phones, a grid from tablet up. */
+.review-rail {
+  /* relative: keeps the cards' visually hidden (sr-only, absolute) labels inside the scroller, so they cannot widen the page. */
+  position: relative; display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1rem;
+  margin-inline: -1rem; padding: 0 1rem 0.5rem; scrollbar-width: thin;
+}
+.review-rail > li { flex: 0 0 min(86%, 22rem); scroll-snap-align: start; }
+@media (min-width: 768px) {
+  .review-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; overflow: visible; margin-inline: 0; padding: 0; }
+  .review-rail > li { flex: none; }
+}
+@media (min-width: 1024px) { .review-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 .review-card {
   display: flex; flex-direction: column; height: 100%; margin: 0;

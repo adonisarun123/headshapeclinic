@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { Blocks, TableOfContents } from "./Blocks";
+import { Blocks, midpointHeadingIndex, TableOfContents } from "./Blocks";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 import { JsonLd } from "./JsonLd";
+import { PageCta } from "./PageCta";
 import { PrintButton } from "./PrintButton";
-import { getPerson, type PublishedPage } from "@/lib/content";
+import { getPerson, getSettings, type PublishedPage } from "@/lib/content";
+import { ctaFor } from "@/lib/cta";
 import { breadcrumbNode, faqNode, graph, personId, webPageNode } from "@/lib/jsonld";
 import { absoluteUrl, CLINIC_ID } from "@/lib/site";
 import { RELATED } from "../../content/pages.config";
@@ -75,6 +77,11 @@ export async function ContentPage({ page, parentLabel }: { page: PublishedPage; 
   const related = RELATED[page.path] ?? [];
   const isArticle = page.template === "article";
   const showToc = page.template !== "policies";
+  // Policies pages stay free of sales prompts; every other page gets a topic-matched next step.
+  const showCta = page.template !== "policies";
+  const cta = ctaFor(page.path);
+  const { contact } = await getSettings();
+  const mid = showCta ? midpointHeadingIndex(r.blocks) : -1;
 
   return (
     <article className="mx-auto max-w-site px-4 py-10 md:px-5 md:py-14">
@@ -95,21 +102,16 @@ export async function ContentPage({ page, parentLabel }: { page: PublishedPage; 
             <p>Clinically reviewed by <Link href={`/${reviewer.slug}`} className="text-forest underline">{reviewer.name}</Link>, {reviewer.designation}, on {fmt(r.reviewedAt)}.</p>
           ) : null}
         </div>
+        {showCta && <PageCta variant="buttons" copy={cta} contact={contact} className="mt-6" />}
       </header>
 
       <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div>
           {showToc && <TableOfContents blocks={r.blocks} />}
-          <Blocks blocks={r.blocks} />
+          <Blocks blocks={r.blocks} insertBefore={mid > 0 ? { index: mid, node: <PageCta variant="band" copy={cta} contact={contact} /> } : undefined} />
         </div>
         <aside className="no-print space-y-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start" aria-label="Next steps">
-          {page.template !== "policies" && (
-            <div className="on-dark rounded-md bg-charcoal p-6 text-white">
-              <h2 className="text-2xl">Talk to the clinic</h2>
-              <p className="mt-2 text-white/85">Not sure what your baby needs? A clinician can assess your baby and explain the options.</p>
-              <Link href="/contact-us#request" className="btn btn-primary mt-4 w-full">Request a consultation</Link>
-            </div>
-          )}
+          {showCta && <PageCta variant="panel" copy={cta} contact={contact} />}
           {related.length > 0 && (
             <nav aria-labelledby="related-h" className="rounded-md border border-line bg-white p-6">
               <h2 id="related-h" className="font-sans text-base font-bold">Related topics</h2>

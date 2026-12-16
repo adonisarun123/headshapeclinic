@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Blocks } from "./Blocks";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { JsonLd } from "./JsonLd";
-import type { Person } from "@/lib/content";
+import { UiIcon } from "./icons/UiIcon";
+import { getSettings, type Person } from "@/lib/content";
+import { whatsappHref } from "@/lib/cta";
 import { breadcrumbNode, graph, personId } from "@/lib/jsonld";
 import { absoluteUrl, CLINIC_ID, LOCALE } from "@/lib/site";
 
@@ -21,7 +23,8 @@ const RELATED_BY_ROLE: Record<Person["roleType"], { href: string; label: string 
   operations: [{ href: "/contact-us", label: "Contact the clinic" }],
 };
 
-export function ProfilePage({ person }: { person: Person }) {
+export async function ProfilePage({ person }: { person: Person }) {
+  const { contact } = await getSettings();
   const path = `/${person.slug}`;
   const crumbs = [
     { href: "/", label: "Home" },
@@ -81,9 +84,19 @@ export function ProfilePage({ person }: { person: Person }) {
 
           <div className="mt-8"><Blocks blocks={person.bio} /></div>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/contact-us#request" className="btn btn-dark">Request a consultation</Link>
-            <Link href="/the-team" className="btn btn-outline">Back to the team</Link>
+          <div className="no-print on-dark mt-8 rounded-md bg-charcoal p-6 text-white md:p-8">
+            <h2 className="text-2xl md:text-3xl">{["surgeon", "doctor", "orthotist"].includes(person.roleType) ? `Would you like to see ${person.name}?` : "Talk to the clinic"}</h2>
+            <p className="mt-2 text-white/85">Send a request and the clinic will call you to agree a time. A request is not a booking.</p>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href="/contact-us#request" className="btn btn-primary" data-event="cta_click" data-cta="profile">Request a consultation</Link>
+              <a href={whatsappHref(contact.whatsapp, `Hello, I would like to ask about a consultation with ${person.name}.`)} className="btn btn-outline" rel="noopener noreferrer" target="_blank" data-event="contact_click" data-channel="whatsapp"><UiIcon name="whatsapp" className="size-5" />WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>
+              <Link href="/the-team" className="btn btn-outline">Back to the team</Link>
+            </div>
+          </div>
+
+          <div className="no-print mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Link href="/contact-us#request" className="btn btn-dark" data-event="cta_click" data-cta="profile_top">Request a consultation</Link>
+            <a href={`tel:${contact.phoneE164}`} className="btn btn-outline" data-event="contact_click" data-channel="phone"><UiIcon name="phone" className="size-5" />Call {contact.phoneDisplay}</a>
           </div>
           <nav aria-labelledby="rel" className="mt-10 border-t border-line pt-6">
             <h2 id="rel" className="font-sans text-base font-bold">Related</h2>

@@ -45,9 +45,9 @@ export function SiteFooter({ settings, venue }: { settings: SiteSettings; venue:
           <p className="text-sm text-white/70">
             © {new Date().getFullYear()} The Head Shape Clinic{settings.owner.verified ? `, operated by ${settings.owner.legalName}` : ""}. All rights reserved.
           </p>
-          <p className="text-xs text-white/60">
+          <p className="text-sm text-white/60">
             Website developed &amp; maintained by{" "}
-            <a href="https://www.monkmantra.com" className="underline underline-offset-2 hover:text-white" rel="noopener" target="_blank">
+            <a href="https://www.monkmantra.com" className="py-3 underline underline-offset-2 hover:text-white" rel="noopener" target="_blank">
               Monk Mantra<span className="sr-only"> (opens in a new tab)</span>
             </a>
           </p>
