@@ -73,7 +73,7 @@ Publishing checks a hash of the approved revision, so content changed after appr
 - [ ] Clinical review of `/positional-brachycephaly-1`, restored from the old site by `npm run db:sync-legacy`.
 - [x] Payment link set to the Razorpay page Arun confirmed (2026-12-16); pay buttons are shown.
 - [ ] Approve or remove Pune, Ahmedabad and Lucknow in **Settings → Service coverage**.
-- [ ] Confirm clinic opening hours (shown as "By appointment" until set). The old site's widget showed 09:00 am to 05:00 pm; the seeded venue says 11:00 to 19:00.
+- [x] Opening hours confirmed by Arun (2026-12-16): Monday to Saturday, 11:00 to 19:00, as seeded.
 - [ ] Replace images still served from the old GoDaddy CDN. The hero and article images are stock or Getty images whose licences may not transfer.
 - [ ] Set `NOTIFY_WEBHOOK_URL` so staff are told about new requests, and set `CRON_SECRET` for the retry schedule in `vercel.json`.
 - [ ] Add staff MFA (not built yet).
