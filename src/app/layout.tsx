@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   applicationName: CLINIC_NAME,
   openGraph: { siteName: CLINIC_NAME, locale: "en_IN", type: "website", images: [{ url: "/brand/logo.jpg", width: 1080, height: 1080, alt: CLINIC_NAME }] },
   twitter: { card: "summary_large_image" },
-  icons: { icon: "/brand/logo-512.jpg", apple: "/brand/logo-512.jpg" },
+  // Icons come from the app/ file conventions: favicon.ico, icon.png, apple-icon.png (the logo's baby face).
   formatDetection: { telephone: false },
   ...(GSC_TOKEN ? { verification: { google: GSC_TOKEN } } : {}),
 };
