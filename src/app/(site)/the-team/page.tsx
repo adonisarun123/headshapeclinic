@@ -50,7 +50,7 @@ export default async function TeamPage() {
       <Breadcrumbs items={crumbs} />
       <h1 className="text-[2.25rem] md:text-[3.25rem]">The team</h1>
       <p className="mt-4 max-w-[60ch] text-xl">
-        Families usually meet a surgeon for assessment and an orthotist for helmet therapy. Our team manager helps arrange appointments.
+        Families usually meet a clinician for assessment and an orthotist for helmet therapy. Our team manager helps arrange appointments.
       </p>
       <PageCta
         variant="buttons"

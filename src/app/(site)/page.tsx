@@ -152,7 +152,7 @@ export default async function HomePage() {
         <ul className="mx-auto grid max-w-site gap-x-8 gap-y-4 px-4 py-6 text-[0.95rem] sm:grid-cols-3 md:px-5">
           <li className="flex items-start gap-3">
             <UiIcon name="team" className="mt-0.5 size-6 shrink-0 text-forest" />
-            <span><strong className="font-semibold">One specialist team:</strong> craniofacial surgeons, doctors and orthotists</span>
+            <span><strong className="font-semibold">One specialist team:</strong> craniofacial clinicians, doctors and orthotists</span>
           </li>
           {helmetCities.length > 0 && (
             <li className="flex items-start gap-3">

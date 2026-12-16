@@ -12,9 +12,10 @@ import { getPerson, getSettings, type PublishedPage } from "@/lib/content";
 import { ctaFor } from "@/lib/cta";
 import { artFor, type PageArt } from "@/lib/page-art";
 import { breadcrumbNode, faqNode, graph, personId, webPageNode } from "@/lib/jsonld";
-import { absoluteUrl, CLINIC_ID } from "@/lib/site";
+import { absoluteUrl, CLINIC_ID, CLINIC_NAME } from "@/lib/site";
 import { RELATED } from "../../content/pages.config";
 import type { Block, FaqItem } from "@/lib/blocks";
+import { normalizeBlocks } from "@/lib/normalize-blocks";
 
 /**
  * The page's lead photo: the first image that appears before the first section heading.
@@ -42,7 +43,7 @@ export function crumbsFor(page: PublishedPage, parentLabel?: string): Crumb[] {
   return c;
 }
 
-function schemaFor(page: PublishedPage) {
+function schemaFor(page: PublishedPage, author: { slug: string; name: string } | null) {
   const r = page.revision;
   const desc = r.seoDescription ?? r.summary;
   switch (page.template) {
@@ -80,8 +81,11 @@ function schemaFor(page: PublishedPage) {
         datePublished: (page.originalPublishedAt ?? page.publishedAt ?? r.createdAt).toISOString(),
         dateModified: page.updatedAt.toISOString(),
         image: `${absoluteUrl("/brand/logo.jpg")}`,
-        author: r.authorPersonSlug ? { "@id": personId(r.authorPersonSlug) } : { "@id": CLINIC_ID },
-        publisher: { "@id": CLINIC_ID },
+        // Named inline: the Person and clinic nodes are not on this page, and Google reads author.name.
+        author: author
+          ? { "@type": "Person", "@id": personId(author.slug), name: author.name, url: absoluteUrl(`/${author.slug}`) }
+          : { "@type": "MedicalClinic", "@id": CLINIC_ID, name: CLINIC_NAME, url: absoluteUrl("/") },
+        publisher: { "@type": "MedicalClinic", "@id": CLINIC_ID, name: CLINIC_NAME, logo: { "@type": "ImageObject", url: absoluteUrl("/brand/logo.jpg") } },
         inLanguage: "en-IN",
       };
     default:
@@ -117,7 +121,8 @@ function ShapePlate({ art }: { art: PageArt }) {
 }
 
 export async function ContentPage({ page, parentLabel }: { page: PublishedPage; parentLabel?: string }) {
-  const r = page.revision;
+  // Give text from the old site its intended structure (FAQ sections, numbered lists, line breaks).
+  const r = { ...page.revision, blocks: normalizeBlocks(page.revision.blocks, { numberedLists: page.template !== "policies" }) };
   const crumbs = crumbsFor(page, parentLabel);
   const reviewer = r.reviewerPersonSlug && r.reviewedAt ? await getPerson(r.reviewerPersonSlug) : null;
   const author = r.authorPersonSlug ? await getPerson(r.authorPersonSlug) : null;
@@ -144,7 +149,7 @@ export async function ContentPage({ page, parentLabel }: { page: PublishedPage; 
 
   return (
     <article>
-      <JsonLd data={graph(schemaFor(page), breadcrumbNode(page.path, crumbs), faqNode(page.path, faqs))} />
+      <JsonLd data={graph(schemaFor(page, author), breadcrumbNode(page.path, crumbs), faqNode(page.path, faqs))} />
 
       <header className="topic-hero">
         <div className="mx-auto max-w-site px-4 md:px-5">
@@ -234,10 +239,13 @@ export async function ContentPage({ page, parentLabel }: { page: PublishedPage; 
 
       <div className="mx-auto max-w-site px-4 pb-12 md:px-5 md:pb-16">
         {showCta && <PageCta variant="band" copy={cta} contact={contact} className="topic-close" />}
-        <p className="topic-disclaimer">
-          This page gives general information and does not replace a consultation. If your child is unwell, contact your doctor or the nearest hospital.
-          {page.template === "policies" && <> <PrintButton /></>}
-        </p>
+        <aside className="topic-disclaimer" aria-label="About this information">
+          <UiIcon name="info" className="topic-disclaimer-icon" />
+          <p>
+            This page gives general information and does not replace a consultation. If your child is unwell, contact your doctor or the nearest hospital.
+          </p>
+          {page.template === "policies" && <PrintButton />}
+        </aside>
       </div>
     </article>
   );

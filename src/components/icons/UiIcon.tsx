@@ -1,6 +1,6 @@
 /** Small line icons for actions and steps. Decorative: always paired with visible text. */
 
-export type UiIconName = "phone" | "whatsapp" | "video" | "pin" | "form" | "calendar" | "team" | "clipboard" | "arrow" | "clinic";
+export type UiIconName = "phone" | "whatsapp" | "video" | "pin" | "form" | "calendar" | "team" | "clipboard" | "arrow" | "clinic" | "info";
 
 const PATHS: Record<UiIconName, string> = {
   phone: "M6.6 3.5h2.6l1.3 3.6-1.9 1.3a10.6 10.6 0 0 0 7 7l1.3-1.9 3.6 1.3v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z",
@@ -14,6 +14,7 @@ const PATHS: Record<UiIconName, string> = {
   clipboard: "M8.5 5h-2v15.5h11V5h-2 M9 3.5h6V6.5H9Z M9 11l2 2 4-4 M9 16.5h6",
   arrow: "M5 12h14 M13 6l6 6-6 6",
   clinic: "M4 20.5V9l8-5.5L20 9v11.5 M4 20.5h16 M12 9.5v6 M9 12.5h6",
+  info: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z M12 11v5.5 M12 7.75v.5",
 };
 
 export function UiIcon({ name, className }: { name: UiIconName; className?: string }) {

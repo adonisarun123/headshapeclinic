@@ -23,16 +23,39 @@ export function Inline({ text }: { text: string }) {
   );
 }
 
+/**
+ * Text written on several lines in the old CMS ("Lop Ear\nCharacterized by ...").
+ * A short first line is a lead-in title; other line breaks are kept as line breaks.
+ */
+export function Lines({ text }: { text: string }) {
+  const parts = text.split(/\s*\n\s*/).filter(Boolean);
+  if (parts.length < 2) return <Inline text={text} />;
+  const [first, ...rest] = parts;
+  const lead = first.length <= 90 && !/[.:;]$/.test(first);
+  return (
+    <>
+      {lead ? <strong className="lead-in">{first}</strong> : <Inline text={first} />}
+      {rest.map((r, i) => (
+        <Fragment key={i}>
+          {(i > 0 || !lead) && <br />}
+          {lead && i === 0 ? " " : null}
+          <Inline text={r} />
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 function Answer({ blocks }: { blocks: AnswerBlock[] }) {
   return (
     <>
       {blocks.map((b, i) =>
         b.type === "paragraph" ? (
-          <p key={i}><Inline text={b.text} /></p>
+          <p key={i}><Lines text={b.text} /></p>
         ) : b.ordered ? (
-          <ol key={i}>{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ol>
+          <ol key={i}>{b.items.map((it, j) => <li key={j}><Lines text={it} /></li>)}</ol>
         ) : (
-          <ul key={i}>{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ul>
+          <ul key={i}>{b.items.map((it, j) => <li key={j}><Lines text={it} /></li>)}</ul>
         ),
       )}
     </>
@@ -85,12 +108,12 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
           case "heading":
             return b.level === 3 ? <h3 key={i}>{b.text}</h3> : <h2 key={i} id={nextId()}>{b.text}</h2>;
           case "paragraph":
-            return <p key={i}><Inline text={b.text} /></p>;
+            return <p key={i}><Lines text={b.text} /></p>;
           case "list":
             return b.ordered ? (
-              <ol key={i}>{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ol>
+              <ol key={i}>{b.items.map((it, j) => <li key={j}><Lines text={it} /></li>)}</ol>
             ) : (
-              <ul key={i}>{b.items.map((it, j) => <li key={j}><Inline text={it} /></li>)}</ul>
+              <ul key={i}>{b.items.map((it, j) => <li key={j}><Lines text={it} /></li>)}</ul>
             );
           case "callout":
             return (
@@ -184,6 +207,7 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
             return (
               <section key={i} className="faq">
                 <h2 id={nextId()}>{b.title ?? "Frequently asked questions"}</h2>
+                {b.intro?.map((t, j) => <p key={j}><Inline text={t} /></p>)}
                 <div className="faq-list">
                   {b.items.map((it, j) => (
                     <details key={j} className="faq-item">

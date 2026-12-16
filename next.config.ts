@@ -6,6 +6,12 @@ import { legacyRedirects } from "./src/lib/legacy-routes";
  * (`revalidate` + on-demand `revalidatePath`) so an unknown or unpublished path
  * returns a real 404 status instead of a streamed fallback (PRD: GET /{path}).
  */
+// GA4 needs these hosts, and only when an ID is configured.
+const ga = Boolean(process.env.NEXT_PUBLIC_GA_ID?.trim());
+const GA_SCRIPT = ga ? " https://*.googletagmanager.com" : "";
+const GA_IMG = ga ? " https://*.google-analytics.com https://*.googletagmanager.com" : "";
+const GA_CONNECT = ga ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" : "";
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -15,12 +21,12 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "img-src 'self' data: https://img1.wsimg.com https://i.ytimg.com",
-      "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
+      "img-src 'self' data: https://img1.wsimg.com https://i.ytimg.com" + GA_IMG,
+      "script-src 'self' 'unsafe-inline'" + GA_SCRIPT + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self'",
       "frame-src https://www.youtube-nocookie.com https://www.google.com",
-      "connect-src 'self'",
+      "connect-src 'self'" + GA_CONNECT,
       "form-action 'self'",
       "base-uri 'self'",
       "frame-ancestors 'none'",

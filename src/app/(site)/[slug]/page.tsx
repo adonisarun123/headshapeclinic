@@ -41,7 +41,10 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   if (r.kind === "person") {
     const p = r.person;
     const title = `${p.name}, ${p.designation} | ${CLINIC_NAME}`;
-    const description = p.seoDescription ?? `${p.name} is ${/^[aeiou]/i.test(p.designation) ? "an" : "a"} ${p.designation.toLowerCase()} with The Head Shape Clinic. Read about their qualifications and areas of practice, and request a consultation.`;
+    // Lower-case only the role ("Orthotist and Prosthetist"), never a place after it ("Kochi in-charge").
+    const [role, ...where] = p.designation.split(", ");
+    const designation = [role.toLowerCase(), ...where].join(", ");
+    const description = p.seoDescription ?? `${p.name} is ${/^[aeiou]/i.test(role) ? "an" : "a"} ${designation} with The Head Shape Clinic. Read about their qualifications and request a consultation.`;
     return {
       title, description, alternates: { canonical: `/${slug}` },
       openGraph: { title, description, url: `/${slug}`, type: "profile", images: p.portraitUrl ? [{ url: p.portraitUrl, alt: p.portraitAlt ?? p.name }] : undefined },

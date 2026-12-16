@@ -12,7 +12,8 @@ export type Block =
   | { type: "list"; items: Inline[]; ordered?: boolean }
   | { type: "image"; src: string; alt: string; caption?: string; credit?: string }
   | { type: "videos"; title: string | null; items: { youtubeId: string; start: number | null; title: string }[] }
-  | { type: "faq"; title: string | null; items: FaqItem[] }
+  /** `intro` is only set at render time (see normalize-blocks.ts), never stored. */
+  | { type: "faq"; title: string | null; intro?: Inline[]; items: FaqItem[] }
   | { type: "callout"; text: Inline }
   | { type: "cta"; text: string; href: string }
   | { type: "coverage"; service: string }
