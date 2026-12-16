@@ -13,7 +13,8 @@
     "db:sync-legacy": "tsx --conditions=react-server scripts/sync-legacy-content.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "db:tidy-content": "tsx --conditions=react-server scripts/tidy-content.ts"
+    "db:tidy-content": "tsx --conditions=react-server scripts/tidy-content.ts",
+    "db:expand-conditions": "tsx --conditions=react-server scripts/expand-conditions.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
