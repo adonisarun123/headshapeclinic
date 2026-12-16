@@ -17,7 +17,7 @@ export function IntroVideo() {
       </div>
       <figcaption id="intro-video-summary" className="mt-4 text-sm text-white/75">
         <details>
-          <summary className="cursor-pointer font-semibold text-white/90">What the video shows (41 seconds, music only)</summary>
+          <summary className="tap cursor-pointer font-semibold text-white/90">What the video shows (41 seconds, music only)</summary>
           <p className="mt-2 max-w-[65ch]">
             Seen from above, an uneven head shape such as plagiocephaly or brachycephaly is common and treatable in infancy. A custom cranial
             helmet gently guides head growth towards a more balanced shape, with each helmet made from a 3D scan of the baby&apos;s head. Assessment,

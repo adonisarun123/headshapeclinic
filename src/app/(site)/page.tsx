@@ -98,7 +98,7 @@ export default async function HomePage() {
       {/* Hero */}
       <section className="on-dark relative isolate overflow-hidden bg-ink text-white">
         {/* Phone: the photo sits above the text so the baby's face stays clear of type (PRD media rule). */}
-        <div className="absolute inset-x-0 top-0 -z-10 h-[46svh] md:inset-0 md:h-auto">
+        <div className="absolute inset-x-0 top-0 -z-10 h-[36svh] min-h-56 md:inset-0 md:h-auto">
           <Image
             src={HERO_IMAGE}
             alt=""
@@ -109,14 +109,14 @@ export default async function HomePage() {
           />
           <div className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/25 to-ink md:bg-gradient-to-r md:from-ink/90 md:via-ink/50 md:to-transparent" />
         </div>
-        <div className="mx-auto flex max-w-site flex-col px-4 pb-10 pt-[40svh] md:min-h-[min(84svh,700px)] md:justify-center md:px-5 md:py-24">
+        <div className="mx-auto flex max-w-site flex-col px-4 pb-10 pt-[max(13rem,30svh)] md:min-h-[min(84svh,700px)] md:justify-center md:px-5 md:py-24">
           <h1 className="rise-text max-w-xl text-balance text-[2.5rem] leading-[1.04] md:text-[4rem]" style={{ "--d": "60ms" } as React.CSSProperties}>
             Caring for little heads!
           </h1>
           <p className="rise-text mt-4 max-w-md text-lg text-white/90 md:text-xl" style={{ "--d": "160ms" } as React.CSSProperties}>
             Assessment and care for babies with head shape concerns.
           </p>
-          <div className="rise mt-8 flex flex-col gap-3 sm:flex-row" style={{ "--d": "260ms" } as React.CSSProperties}>
+          <div className="rise mt-6 flex flex-col gap-3 sm:flex-row md:mt-8" style={{ "--d": "260ms" } as React.CSSProperties}>
             <Link href="/contact-us#request" className="btn btn-primary">Request a consultation</Link>
             <a href={`tel:${settings.contact.phoneE164}`} className="btn btn-outline">
               <UiIcon name="phone" className="size-5" />
@@ -124,7 +124,7 @@ export default async function HomePage() {
             </a>
           </div>
 
-          <nav aria-label="Start with what you have noticed" className="rise mt-10 md:mt-14" style={{ "--d": "380ms" } as React.CSSProperties}>
+          <nav aria-label="Start with what you have noticed" className="rise mt-8 md:mt-14" style={{ "--d": "380ms" } as React.CSSProperties}>
             <p className="text-sm font-semibold text-white/80">Not sure where to start? I have noticed…</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {QUICK.map((q) => (
@@ -162,7 +162,7 @@ export default async function HomePage() {
 
       {/* Most common topics: the photo cards from the previous homepage */}
       <section aria-labelledby="common" className="bg-white">
-        <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
           <div className="max-w-2xl">
             <h2 id="common" className="text-balance text-4xl md:text-5xl">Most common topics</h2>
             <p className="mt-4 text-pretty text-muted">The questions parents ask us most, with photos from the clinic.</p>
@@ -175,11 +175,11 @@ export default async function HomePage() {
 
       {/* Intro video */}
       <section aria-labelledby="intro-video" className="on-dark bg-charcoal text-white">
-        <div className="mx-auto grid max-w-site items-center gap-10 px-4 py-16 md:px-5 md:py-24 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-16">
+        <div className="mx-auto grid max-w-site items-center gap-10 px-4 py-12 md:px-5 md:py-24 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-16">
           <div>
             <h2 id="intro-video" className="text-balance text-4xl md:text-5xl">The clinic in 41 seconds</h2>
             <p className="mt-4 text-pretty text-white/85">A short look at flat head shape, how a custom helmet helps, and how to reach us.</p>
-            <Link href="/helmet-therapy" className="mt-6 inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">
+            <Link href="/helmet-therapy" className="tap mt-4 inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">
               Read about helmet therapy
               <UiIcon name="arrow" className="size-4" />
             </Link>
@@ -190,7 +190,7 @@ export default async function HomePage() {
 
       {/* 02 What have you noticed: head shape guide */}
       <section aria-labelledby="noticed" className="bg-paper">
-        <div className="mx-auto grid max-w-site gap-10 px-4 py-16 md:px-5 md:py-24 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-16">
+        <div className="mx-auto grid max-w-site gap-10 px-4 py-12 md:px-5 md:py-24 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-16">
           <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start">
             <h2 id="noticed" className="text-balance text-4xl md:text-5xl">What have you noticed?</h2>
             <p className="mt-4 text-pretty">You do not need to know the medical name. Pick the drawing closest to what you see to read about it in plain language.</p>
@@ -229,7 +229,7 @@ export default async function HomePage() {
                   ))}
                 </ul>
                 {g.guide && (
-                  <Link href={g.guide.href} className="mt-5 inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4">
+                  <Link href={g.guide.href} className="tap mt-4 inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4">
                     {g.guide.label}
                     <UiIcon name="arrow" className="size-4" />
                   </Link>
@@ -252,18 +252,18 @@ export default async function HomePage() {
 
       {/* 03 Treatment options */}
       <section aria-labelledby="treatments" className="on-dark bg-ink text-white">
-        <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
           <div className="max-w-2xl">
             <h2 id="treatments" className="text-balance text-4xl md:text-5xl">Treatment options</h2>
             <p className="mt-4 text-pretty text-white/85">Every child is assessed first. Many babies need no treatment at all. When they do, the team explains which option suits your child and why.</p>
           </div>
-          <ul className="mt-12 grid gap-y-12 md:grid-cols-3 md:divide-x md:divide-white/15">
+          <ul className="mt-10 grid gap-y-10 md:mt-12 md:grid-cols-3 md:divide-x md:divide-white/15">
             {TREATMENTS.map((t) => (
               <li key={t.href} className="grid grid-cols-[4.5rem_1fr] gap-x-4 md:flex md:flex-col md:px-8 md:first:pl-0 md:last:pr-0">
                 <HeadShapeIcon shape={t.shape} className="treatment-art row-span-3 size-[4.5rem] text-white md:size-24" />
                 <h3 className="text-3xl md:mt-6">{t.title}</h3>
                 <p className="mt-3 flex-1 text-pretty text-white/85">{t.body}</p>
-                <Link href={t.href} className="mt-5 inline-flex justify-self-start items-center gap-2 font-semibold text-mint underline underline-offset-4">
+                <Link href={t.href} className="tap mt-3 inline-flex justify-self-start items-center gap-2 font-semibold text-mint underline underline-offset-4">
                   {t.link}
                   <UiIcon name="arrow" className="size-4" />
                 </Link>
@@ -282,21 +282,21 @@ export default async function HomePage() {
 
       {/* Reviews */}
       <section aria-labelledby="reviews" className="bg-white">
-        <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
           <Reviews headingId="reviews" />
         </div>
       </section>
 
       {/* 04 Consultations: how it works, then the two ways to be seen */}
       <section aria-labelledby="consult" className="border-t border-line bg-white">
-        <div className="mx-auto max-w-site px-4 py-16 md:px-5 md:py-24">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
               <h2 id="consult" className="text-balance text-4xl md:text-5xl">From request to appointment</h2>
               <p className="mt-4 text-pretty">A request is not a booking. The clinic contacts you first, and your appointment is confirmed only when you agree a time together.</p>
             </div>
           </div>
-          <ol className="steps mt-12">
+          <ol className="steps mt-8 md:mt-12">
             {STEPS.map((s, i) => (
               <li key={s.title} className="step">
                 <span className="step-mark" aria-hidden="true">
@@ -322,7 +322,7 @@ export default async function HomePage() {
 
       {/* 01 Mission (founder) */}
       <section aria-labelledby="mission" className="on-dark bg-charcoal text-white">
-        <div className="mx-auto grid max-w-site items-center gap-10 px-4 py-16 md:grid-cols-[minmax(0,340px)_1fr] md:gap-16 md:px-5 md:py-24">
+        <div className="mx-auto grid max-w-site items-center gap-10 px-4 py-12 md:grid-cols-[minmax(0,340px)_1fr] md:gap-16 md:px-5 md:py-24">
           <Image src={FOUNDER_PORTRAIT} alt="Dr Vybhav Deraje, founder of The Head Shape Clinic" width={600} height={600} sizes="(min-width: 768px) 340px, 70vw" className="mx-auto aspect-square w-60 rounded-full object-cover grayscale md:w-full" />
           <div className="max-w-[60ch]">
             <h2 id="mission" className="text-4xl md:text-5xl">Our mission</h2>
@@ -332,9 +332,9 @@ export default async function HomePage() {
             <p className="mt-4 text-pretty text-white/90">
               The Head Shape Clinic exists to inform and support families, and to treat specific head shape conditions with a dedicated team.
             </p>
-            <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-              <Link href="/dr-vybhav-deraje" className="inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">Meet Dr Vybhav Deraje<UiIcon name="arrow" className="size-4" /></Link>
-              <Link href="/the-team" className="inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">Meet the whole team<UiIcon name="arrow" className="size-4" /></Link>
+            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-1">
+              <Link href="/dr-vybhav-deraje" className="tap inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">Meet Dr Vybhav Deraje<UiIcon name="arrow" className="size-4" /></Link>
+              <Link href="/the-team" className="tap inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">Meet the whole team<UiIcon name="arrow" className="size-4" /></Link>
             </div>
           </div>
         </div>
@@ -342,7 +342,7 @@ export default async function HomePage() {
 
       {/* 06 Visit or learn */}
       <section aria-labelledby="visit" className="bg-paper">
-        <div className="mx-auto grid max-w-site gap-12 px-4 py-16 md:grid-cols-2 md:gap-16 md:px-5 md:py-24">
+        <div className="mx-auto grid max-w-site gap-12 px-4 py-12 md:grid-cols-2 md:gap-16 md:px-5 md:py-24">
           <div>
             <h2 id="visit" className="text-4xl md:text-5xl">Visit the clinic</h2>
             {venue?.streetAddress && (
@@ -387,7 +387,7 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <Link href="/blog" className="mt-6 inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4">All parent resources<UiIcon name="arrow" className="size-4" /></Link>
+            <Link href="/blog" className="tap mt-4 inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4">All parent resources<UiIcon name="arrow" className="size-4" /></Link>
           </div>
         </div>
       </section>

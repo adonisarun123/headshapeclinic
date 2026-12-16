@@ -143,7 +143,7 @@ export function SiteHeader({ left, right, phoneE164, phoneDisplay }: { left: Nav
             width={512}
             height={512}
             priority
-            className={`transition-[width,height] duration-200 ${big ? "h-20 w-20 lg:h-24 lg:w-24" : "h-14 w-14"}`}
+            className={`transition-[width,height] duration-200 ${big ? "h-20 w-20 lg:h-24 lg:w-24" : "h-16 w-16 lg:h-14 lg:w-14"}`}
           />
         </Link>
 
@@ -170,7 +170,7 @@ export function SiteHeader({ left, right, phoneE164, phoneDisplay }: { left: Nav
         id="mobile-menu"
         ref={drawerRef}
         hidden={!drawer}
-        className="max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-t border-white/10 bg-charcoal px-4 pb-8 lg:hidden"
+        className="h-[calc(100dvh-var(--header-h))] overflow-y-auto overscroll-contain border-t border-white/10 bg-charcoal px-4 pb-[max(2rem,env(safe-area-inset-bottom))] lg:hidden"
       >
         <nav aria-label="Mobile">
           <ul className="divide-y divide-white/10">

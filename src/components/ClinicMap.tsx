@@ -16,7 +16,7 @@ export function ClinicMap({ name, lat, lng, query }: { name: string; lat: number
         />
       </div>
       <figcaption className="mt-3">
-        <a href={directions} className="inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4" rel="noopener noreferrer" target="_blank">
+        <a href={directions} className="tap inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4" rel="noopener noreferrer" target="_blank">
           Get directions in Google Maps<span className="sr-only"> (opens in a new tab)</span>
         </a>
       </figcaption>
