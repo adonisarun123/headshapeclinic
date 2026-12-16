@@ -184,9 +184,9 @@ export const getPerson = cache(async (slug: string) => {
 
 export const ROLE_GROUPS: { role: Person["roleType"]; label: string }[] = [
   { role: "surgeon", label: "Surgeons" },
-  { role: "doctor", label: "Other doctors" },
-  { role: "orthotist", label: "Orthotists and prosthetists" },
-  { role: "technical", label: "Technical staff" },
+  { role: "doctor", label: "Other Doctors" },
+  { role: "orthotist", label: "Orthotists and Prosthetists" },
+  { role: "technical", label: "Technical Staff" },
   { role: "operations", label: "Operations" },
 ];
 

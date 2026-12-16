@@ -68,7 +68,7 @@ export default async function TeamPage() {
 
       {leads.length > 0 && (
         <section aria-labelledby="g-leads" className="mt-14">
-          <h2 id="g-leads" className="border-b border-line pb-3 text-3xl">Leading the clinic</h2>
+          <h2 id="g-leads" className="border-b border-line pb-3 text-3xl">Leading the Clinic</h2>
           <ul className="mt-6 grid gap-8 md:grid-cols-2">
             {leads.map((p) => (
               <li key={p.slug} className="grid grid-cols-[7.5rem_1fr] items-start gap-x-5 sm:grid-cols-[11rem_1fr] md:gap-x-6">
@@ -118,10 +118,10 @@ export default async function TeamPage() {
         );
       })}
 
-      <VideoShelf videos={videosForPage("/the-team")} heading="Videos from the team" headingId="team-videos" className="mt-16" />
+      <VideoShelf videos={videosForPage("/the-team")} heading="Videos from the Team" headingId="team-videos" className="mt-16" />
 
       <section aria-labelledby="partners-h" className="mt-16">
-        <h2 id="partners-h" className="border-b border-line pb-3 text-3xl">Our partners</h2>
+        <h2 id="partners-h" className="border-b border-line pb-3 text-3xl">Our Partners</h2>
         <ul className="logo-strip mt-6">
           {PARTNERS.map((p) => (
             <li key={p.name}>
