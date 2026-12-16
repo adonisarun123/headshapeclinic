@@ -13,7 +13,12 @@ export type CtaCopy = {
   requestHref?: string;
   /** Greeting pre-filled in WhatsApp. */
   whatsapp: string;
+  /** Optional direct purchase (an external Razorpay page). Shown as the main button when set. */
+  buy?: { label: string; href: string };
 };
+
+/** BUMI pillow checkout: the "Buy Now" link on the previous site's pillow page (Razorpay). */
+export const BUMI_BUY_URL = "https://rzp.io/rzp/Z3AVBSJ4";
 
 export const DEFAULT_CTA: CtaCopy = {
   heading: "Talk to the clinic",
@@ -85,10 +90,11 @@ const BY_PATH: Record<string, CtaCopy> = {
   "/ear-well-system": EAR,
   "/head-shaping-pillow": {
     ...FLAT_HEAD,
-    heading: "Asking about the BUMI pillow?",
-    body: "Call or message the clinic to ask about availability, or to have a clinician look at your baby's head shape.",
+    heading: "Buy the BUMI pillow",
+    body: "Order online through the clinic's secure Razorpay page. To ask a question first, or to have a clinician look at your baby's head shape, call or message the clinic.",
     request: "Request a call back",
     whatsapp: "Hello, I would like to ask about the BUMI head shaping pillow.",
+    buy: { label: "Buy the BUMI pillow", href: BUMI_BUY_URL },
   },
   "/contribute": {
     heading: "Questions about contributing?",

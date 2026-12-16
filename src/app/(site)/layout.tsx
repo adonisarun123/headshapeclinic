@@ -6,7 +6,7 @@ import { NAV_LEFT, NAV_RIGHT, isGroup, type NavItem } from "@/lib/nav";
 
 /** Drop menu links to pages that are not published (NAV-02: no dead menu links). */
 function filterNav(items: NavItem[], published: Set<string>): NavItem[] {
-  const always = new Set(["/the-team", "/contact-us", "/blog", "/"]);
+  const always = new Set(["/the-team", "/contact-us", "/blog", "/costs", "/"]);
   const ok = (href: string) => always.has(href) || published.has(href);
   return items
     .map((i) => (isGroup(i) ? { ...i, children: i.children.filter((c) => ok(c.href)) } : i))

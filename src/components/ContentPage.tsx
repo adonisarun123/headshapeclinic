@@ -205,6 +205,7 @@ export async function ContentPage({ page, parentLabel }: { page: PublishedPage; 
               {showCta && (
                 <div className="rail-help no-print">
                   <p className="rail-help-title">{cta.heading}</p>
+                  {cta.buy && <a href={cta.buy.href} className="tap" rel="noopener noreferrer" target="_blank" data-event="payment_outbound" data-cta="rail">{cta.buy.label}<span className="sr-only"> (opens Razorpay in a new tab)</span></a>}
                   <Link href={requestHref} className="tap" data-event="cta_click" data-cta="rail">{cta.request}</Link>
                   <a href={`tel:${contact.phoneE164}`} className="tap" data-event="contact_click" data-channel="phone">Call {contact.phoneDisplay}</a>
                 </div>
