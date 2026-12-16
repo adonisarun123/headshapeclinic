@@ -378,26 +378,66 @@ export default async function HomePage() {
 
       {/* 01 Mission (founder) */}
       <section aria-labelledby="mission" className="on-dark bg-charcoal text-white">
-        <div className="mx-auto grid max-w-site items-center gap-10 px-4 py-12 md:grid-cols-[minmax(0,340px)_1fr] md:gap-16 md:px-5 md:py-24">
-          <Image src={FOUNDER_PORTRAIT} alt="Dr Vybhav Deraje, founder of The Head Shape Clinic" width={600} height={600} sizes="(min-width: 768px) 340px, 70vw" className="mx-auto aspect-square w-60 rounded-full object-cover md:w-full" />
-          <div className="max-w-[60ch]">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
+          <div className="max-w-3xl">
             <h2 id="mission" className="text-4xl md:text-5xl">Our mission</h2>
-            <p className="mt-3 font-display text-2xl text-mint">Why &lsquo;The Head Shape Clinic&rsquo; was born?</p>
-            <p className="mt-5 text-pretty text-lg text-white/90">
-              Our founder, <Link href="/dr-vybhav-deraje" className="underline underline-offset-4">Dr Vybhav Deraje</Link>, has been treating babies with head shape deformities for over 10 years. Over the years, he strongly felt that there is a profound lack of awareness among new parents, the community and even medical professionals regarding head shape issues in infants like positional plagiocephaly, positional brachycephaly and craniosynostosis. There were stories where concerned parents were inaccurately reassured by medical professionals that &lsquo;Things would get better by itself&rsquo;, &lsquo;Wait and watch&rsquo;, &lsquo;This does not require treatment&rsquo; or &lsquo;Oh! It is just a cosmetic issue.&rsquo;
-            </p>
-            <p className="mt-4 text-pretty text-white/90">
-              This level of prevalent apathy encouraged Dr Vybhav to start this project of spreading awareness about &lsquo;Flat head syndrome&rsquo; or &lsquo;Abnormal head shape&rsquo; in general, and deformational plagiocephaly, brachycephaly and craniosynostosis in particular.
-            </p>
-            <p className="mt-4 text-pretty text-white/90">
-              Our mission is to inform, educate and, in specific conditions, treat such head deformities in children, and to increase awareness in the community.
-            </p>
-            <p className="mt-4 text-pretty text-white/90">
-              We are known in the community for expert flat head treatment, advanced helmet therapy services and cutting-edge craniosynostosis surgery in India.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-1">
-              <Link href="/dr-vybhav-deraje" className="tap inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">Meet Dr Vybhav Deraje<UiIcon name="arrow" className="size-4" /></Link>
-              <Link href="/the-team" className="tap inline-flex items-center gap-2 font-semibold text-mint underline underline-offset-4">Meet the whole team<UiIcon name="arrow" className="size-4" /></Link>
+            <p className="mt-3 text-balance font-display text-2xl text-mint md:text-3xl">Why &lsquo;The Head Shape Clinic&rsquo; was born?</p>
+          </div>
+
+          <div className="mt-8 grid gap-10 md:mt-14 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:gap-16 lg:gap-24">
+            <aside className="md:sticky md:top-28 md:self-start">
+              <figure className="flex items-center gap-4 md:block">
+                <Image src={FOUNDER_PORTRAIT} alt="Dr Vybhav Deraje, founder of The Head Shape Clinic" width={600} height={600} sizes="(min-width: 768px) 320px, 88px" className="aspect-square w-22 shrink-0 rounded-full object-cover ring-2 ring-mint/70 md:w-full md:rounded-2xl md:ring-1 md:ring-white/15" />
+                <figcaption className="md:mt-5">
+                  <span className="block font-display text-2xl leading-tight">Dr Vybhav Deraje</span>
+                  <span className="mt-1 block text-white/70">Founder, The Head Shape Clinic</span>
+                </figcaption>
+              </figure>
+              <div className="mt-6 hidden flex-col gap-3 md:flex">
+                <Link href="/dr-vybhav-deraje" className="btn btn-primary">Meet Dr Vybhav Deraje</Link>
+                <Link href="/the-team" className="btn btn-outline">Meet the whole team</Link>
+              </div>
+            </aside>
+
+            <div className="max-w-[62ch]">
+              <p className="text-pretty text-lg text-white/90">
+                Our founder, <Link href="/dr-vybhav-deraje" className="underline underline-offset-4">Dr Vybhav Deraje</Link>, has been treating babies with head shape deformities for over 10 years. Over the years, he strongly felt that there is a profound lack of awareness among new parents, the community and even medical professionals regarding head shape issues in infants like positional plagiocephaly, positional brachycephaly and craniosynostosis.
+              </p>
+
+              <div className="mt-8 rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10 md:p-7">
+                <p className="text-pretty text-white/80">There were stories where concerned parents were inaccurately reassured by medical professionals that</p>
+                <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                  {[
+                    "Things would get better by itself",
+                    "Wait and watch",
+                    "This does not require treatment",
+                    "Oh! It is just a cosmetic issue.",
+                  ].map((q) => (
+                    <li key={q} className="rounded-xl bg-ink/60 px-4 py-3 font-display text-xl italic leading-snug text-white/90">
+                      &lsquo;{q}&rsquo;
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <p className="mt-8 text-pretty text-white/90">
+                This level of prevalent apathy encouraged Dr Vybhav to start this project of spreading awareness about &lsquo;Flat head syndrome&rsquo; or &lsquo;Abnormal head shape&rsquo; in general, and deformational plagiocephaly, brachycephaly and craniosynostosis in particular.
+              </p>
+
+              <blockquote className="my-10 border-l-4 border-mint pl-5 md:my-12 md:pl-8">
+                <p className="text-pretty font-display text-2xl leading-snug text-mint md:text-[2rem]">
+                  Our mission is to inform, educate and, in specific conditions, treat such head deformities in children, and to increase awareness in the community.
+                </p>
+              </blockquote>
+
+              <p className="text-pretty text-white/90">
+                We are known in the community for expert flat head treatment, advanced helmet therapy services and cutting-edge craniosynostosis surgery in India.
+              </p>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row md:hidden">
+                <Link href="/dr-vybhav-deraje" className="btn btn-primary">Meet Dr Vybhav Deraje</Link>
+                <Link href="/the-team" className="btn btn-outline">Meet the whole team</Link>
+              </div>
             </div>
           </div>
         </div>
