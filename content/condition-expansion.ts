@@ -147,7 +147,7 @@ const seeEarly =
   "If you notice these signs, ask for a specialist assessment early. Endoscopic surgery is only possible in the first months of life {huynh,dempsey}, so an early visit keeps every option open. [Request a consultation](/contact-us).";
 
 const endoscopicItem =
-  "Under 6 months: endoscopic strip craniectomy followed by helmet therapy. Through small cuts, the surgeon removes a strip of the fused suture. The baby's growing brain, guided by a moulding helmet, then reshapes the head {holste}.";
+  "Under 6 months: endoscopic strip craniectomy followed by helmet therapy. A strip of the fused suture is removed through small cuts. The baby's growing brain, guided by a moulding helmet, then reshapes the head {holste}.";
 const nonSagittalEvidence = p(
   "For metopic, unicoronal and lambdoid synostosis, research comparing the two approaches is limited. It suggests endoscopic surgery means less blood loss, fewer transfusions, shorter operations and shorter hospital stays, but there is not yet enough evidence to compare the final appearance {yan2}.",
 );
@@ -290,7 +290,7 @@ const bicoronal: Draft[] = [
 
 const earWell: Draft[] = [
   h2("Ear shapes that moulding can treat"),
-  p("Differences in ear shape are common in newborns, and only about 3 in 10 correct themselves {byrd,schultz}. In one surgeon's series of 831 ears, the shapes treated were {byrd}:"),
+  p("Differences in ear shape are common in newborns, and only about 3 in 10 correct themselves {byrd,schultz}. In one clinician's series of 831 ears, the shapes treated were {byrd}:"),
   ul(
     "Prominent or cup ear, where the ear sticks out: the most common, 45% of ears.",
     "Lidding or lop ear, where the top of the ear folds over: 27%.",
