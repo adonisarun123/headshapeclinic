@@ -85,8 +85,16 @@ export function headingsOf(blocks: Block[]) {
 /** Index of the main heading where a mid-page call to action fits, or -1 for short pages. */
 export function midpointHeadingIndex(blocks: Block[]) {
   const h2 = blocks.flatMap((b, i) => (b.type === "heading" && b.level === 2) || b.type === "faq" ? [i] : []);
-  return h2.length >= 3 ? h2[Math.floor(h2.length / 2)] : -1;
+  if (h2.length < 3) return -1;
+  let i = h2[Math.floor(h2.length / 2)];
+  // A photo or video just before a heading usually belongs to that next section (e.g. the springs
+  // photo above "Spring assisted Cranial Expansion"), so the call to action goes above the media,
+  // never between a picture and the text about it (Dr Vybhav, Dec 2026).
+  while (i > 0 && MEDIA.has(blocks[i - 1].type)) i--;
+  return i;
 }
+
+const MEDIA = new Set<Block["type"]>(["image", "video", "gallery", "videos"]);
 
 /** `insertBefore` renders extra content (such as a call to action) just before the block at that index. */
 export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore?: { index: number; node: React.ReactNode } }) {
