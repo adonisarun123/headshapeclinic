@@ -18,7 +18,8 @@
     "db:fix-faq-copy": "tsx --conditions=react-server scripts/fix-faq-copy.ts",
     "db:fix-clinician-wording": "tsx --conditions=react-server scripts/fix-clinician-wording.ts",
     "db:expand-conditions": "tsx --conditions=react-server scripts/expand-conditions.ts",
-    "db:website-review": "tsx --conditions=react-server scripts/website-review-content.ts"
+    "db:website-review": "tsx --conditions=react-server scripts/website-review-content.ts",
+    "db:set-reviewer": "tsx scripts/set-clinical-reviewer.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
