@@ -89,7 +89,8 @@ export function videoLibrary() {
 export const PAGE_VIDEOS: Record<string, string[]> = {
   "/": ["SdSB9QaEtzo", "Jg-2b9CBptM", "nVKLtTfg6l4"],
   "/the-team": ["FO56pD5WxdY", "Jg-2b9CBptM"],
-  "/contact-us": ["SdSB9QaEtzo", "FO56pD5WxdY"],
+  "/contact-us": ["FO56pD5WxdY", "SdSB9QaEtzo"],
+  "/international-families": ["FO56pD5WxdY"],
   "/thank-you": ["SdSB9QaEtzo", "Jg-2b9CBptM"],
   "/positional-plagiocephaly": ["vpleZNYfT_I", "Jg-2b9CBptM", "Eu6q8RmYCfA"],
   "/positional-brachycephaly-1": ["vpleZNYfT_I", "Jg-2b9CBptM"],

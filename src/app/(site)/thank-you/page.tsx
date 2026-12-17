@@ -18,6 +18,8 @@ const REF = /^HSC-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/;
 type Mode = "in_person" | "video" | "help_me_choose";
 const MODE_LABEL: Record<Mode, string> = { in_person: "In person", video: "Video consultation", help_me_choose: "Help me choose" };
 
+const REPLY_LABEL = { whatsapp: "on WhatsApp", phone: "by phone", email: "by email" } as const;
+
 const PROGRESS: { icon: UiIconName; label: string; done?: boolean }[] = [
   { icon: "form", label: "Request received", done: true },
   { icon: "phone", label: "The clinic calls you" },
@@ -29,6 +31,9 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
   const rawRef = typeof sp.ref === "string" ? sp.ref.toUpperCase() : "";
   const reference = REF.test(rawRef) ? rawRef : null;
   const mode = typeof sp.mode === "string" && sp.mode in MODE_LABEL ? (sp.mode as Mode) : null;
+  // Families outside India (website review, Dec 2026): say how and when the team replies.
+  const abroad = sp.from === "abroad";
+  const reply = typeof sp.reply === "string" && sp.reply in REPLY_LABEL ? REPLY_LABEL[sp.reply as keyof typeof REPLY_LABEL] : null;
   const settings = await getSettings();
   const wa = `https://wa.me/${settings.contact.whatsapp}?text=${encodeURIComponent(
     reference ? `Hello, my consultation request reference is ${reference}.` : settings.contact.whatsappGreeting,
@@ -43,10 +48,17 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
             <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </span>
           <h1 className="mt-6 text-balance text-[2.5rem] leading-tight md:text-[3.5rem]">Thank you. We&apos;ve received your request.</h1>
-          <p className="mt-4 max-w-[60ch] text-pretty text-xl">
-            The clinic will call you{settings.responseWindow ? ` ${settings.responseWindow}` : ""} to understand what you have noticed and agree a time.
-            Your appointment is confirmed only when you agree it together.
-          </p>
+          {abroad ? (
+            <p className="mt-4 max-w-[60ch] text-pretty text-xl">
+              The team in Bengaluru will reply {reply ?? "by your chosen method"}, at the time you suggested where possible. They reply Monday to Saturday,
+              11am to 7pm India time (IST, UTC+5:30). Please do not pay or book travel until the team has confirmed what is possible for your child.
+            </p>
+          ) : (
+            <p className="mt-4 max-w-[60ch] text-pretty text-xl">
+              The clinic will call you{settings.responseWindow ? ` ${settings.responseWindow}` : ""} to understand what you have noticed and agree a time.
+              Your appointment is confirmed only when you agree it together.
+            </p>
+          )}
 
           {reference && (
             <section aria-labelledby="ref-h" className="mt-10 rounded-lg border-2 border-forest bg-white p-6 md:p-8">
@@ -127,6 +139,7 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
                 { href: "/overview", label: "Head shape conditions explained" },
                 { href: "/helmet-therapy", label: "How helmet therapy works" },
                 { href: "/the-team", label: "Meet the team" },
+                ...(abroad ? [{ href: "/international-families", label: "Planning care from outside India" }, { href: "/costs", label: "Costs and payments" }] : []),
               ].map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="group flex items-center justify-between gap-4 py-4 text-lg font-semibold text-ink">

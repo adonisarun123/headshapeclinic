@@ -131,6 +131,26 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
               </div>
             );
           case "image":
+            if (b.sensitive) {
+              // Website review (Dec 2026): let parents choose whether to see surgical photographs.
+              return (
+                <details key={i} className="not-prose sensitive-photo">
+                  <summary>
+                    <span className="sensitive-photo-label">Surgical photograph</span>
+                    <span className="sensitive-photo-text">This photo shows an operation{b.alt ? ` (${b.alt})` : ""}. Some parents prefer not to see it.</span>
+                    <span className="sensitive-photo-btn"><span className="when-closed">Show surgical photograph</span><span className="when-open">Hide surgical photograph</span></span>
+                  </summary>
+                  <figure className="content-figure">
+                    <Image src={b.src} alt={b.alt} width={1200} height={900} sizes="(min-width: 1024px) 760px, 100vw" className="h-auto max-h-[34rem] w-auto max-w-full object-contain" />
+                    {(b.caption || b.credit) && (
+                      <figcaption>
+                        {b.caption}{b.credit && <span> Credit: {b.credit}</span>}
+                      </figcaption>
+                    )}
+                  </figure>
+                </details>
+              );
+            }
             return (
               <figure key={i} className="not-prose content-figure">
                 <Image src={b.src} alt={b.alt} width={1200} height={900} sizes="(min-width: 1024px) 760px, 100vw" className="h-auto max-h-[34rem] w-auto max-w-full object-contain" />

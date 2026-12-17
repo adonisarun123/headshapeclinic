@@ -8,6 +8,21 @@ export const VISIT_PREFERENCES = [
   { value: "help_me_choose", label: "Help me choose" },
 ] as const;
 
+/** How a family outside India would like the first reply (website review, Dec 2026). */
+export const CONTACT_METHODS = [
+  { value: "whatsapp", label: "WhatsApp" },
+  { value: "phone", label: "Phone call" },
+  { value: "email", label: "Email" },
+] as const;
+
+export type ContactPreferences = {
+  country: string;
+  contactMethod: "whatsapp" | "phone" | "email";
+  language: string;
+  callbackTime: string;
+  timeZone: string;
+};
+
 export const MESSAGES = {
   babyName: "Enter your baby's name.",
   phone: "Enter a valid mobile number, for example 98765 43210.",
@@ -15,6 +30,9 @@ export const MESSAGES = {
   email: "Enter a valid email address, for example name@example.com.",
   visitPreference: "Choose how you would like to be seen.",
   consent: "Tick the box to let the clinic contact you about this request.",
+  location: "Tell us whether your child is in India or in another country.",
+  country: "Enter the country where your child lives now.",
+  contactMethod: "Choose how you would like us to reply.",
 } as const;
 
 const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}\s'’.\-]*$/u;
@@ -58,6 +76,13 @@ export const requestSchema = z
     consent: z.literal(true, { error: MESSAGES.consent }),
     noticeVersion: z.string().trim().min(1).max(40),
     website: z.string().max(0).optional().default(""), // honeypot
+    // Families outside India (website review, Dec 2026). Optional so older clients still validate.
+    location: z.enum(["india", "abroad"], { error: MESSAGES.location }).optional().default("india"),
+    country: z.string().trim().max(80).optional().default(""),
+    contactMethod: z.union([z.enum(["whatsapp", "phone", "email"]), z.literal("")]).optional().default(""),
+    language: z.string().trim().max(60).optional().default(""),
+    callbackTime: z.string().trim().max(120).optional().default(""),
+    timeZone: z.string().trim().max(64).regex(/^[A-Za-z0-9_+\-/]*$/).optional().default(""),
   })
   .transform((v, ctx) => {
     const parsed = parsePhone(v.countryCode, v.phone);
@@ -65,16 +90,30 @@ export const requestSchema = z
       ctx.addIssue({ code: "custom", path: ["phone"], message: MESSAGES.phone });
       return z.NEVER;
     }
-    const city = v.city === "Other" ? v.cityOther : v.city;
+    const abroad = v.location === "abroad";
+    // Abroad: the city is typed freely (no Indian city list), and the country and reply method are required.
+    const city = abroad ? v.city : v.city === "Other" ? v.cityOther : v.city;
     if (!city || city.length < 2) {
-      ctx.addIssue({ code: "custom", path: [v.city === "Other" ? "cityOther" : "city"], message: MESSAGES.city });
+      ctx.addIssue({ code: "custom", path: [!abroad && v.city === "Other" ? "cityOther" : "city"], message: MESSAGES.city });
       return z.NEVER;
     }
+    if (abroad && v.country.length < 2) {
+      ctx.addIssue({ code: "custom", path: ["country"], message: MESSAGES.country });
+      return z.NEVER;
+    }
+    if (abroad && !v.contactMethod) {
+      ctx.addIssue({ code: "custom", path: ["contactMethod"], message: MESSAGES.contactMethod });
+      return z.NEVER;
+    }
+    const preferences: ContactPreferences | null = abroad
+      ? { country: v.country, contactMethod: v.contactMethod as ContactPreferences["contactMethod"], language: v.language, callbackTime: v.callbackTime, timeZone: v.timeZone }
+      : null;
     return {
       babyName: v.babyName,
       phoneE164: parsed.number as string,
-      city,
-      cityIsListed: v.city !== "Other",
+      city: abroad ? `${city}, ${v.country}` : city,
+      cityIsListed: !abroad && v.city !== "Other",
+      preferences,
       email: v.email,
       visitPreference: v.visitPreference,
       noticeVersion: v.noticeVersion,

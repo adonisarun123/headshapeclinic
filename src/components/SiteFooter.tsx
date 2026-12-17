@@ -9,7 +9,7 @@ export function SiteFooter({ settings, venue }: { settings: SiteSettings; venue:
   const wa = `https://wa.me/${settings.contact.whatsapp}?text=${encodeURIComponent(settings.contact.whatsappGreeting)}`;
   return (
     <footer className="on-dark bg-ink text-white">
-      <div className="mx-auto grid max-w-site gap-10 px-4 py-14 md:grid-cols-3 md:px-5">
+      <div className="mx-auto grid max-w-site gap-10 px-4 py-14 md:grid-cols-3 md:px-5 [&>div]:min-w-0">
         <div>
           <Image src="/brand/logo-white-480.png" alt="The Head Shape Clinic" width={480} height={427} className="h-20 w-auto" />
           <p className="mt-4 max-w-xs text-white/80">Assessment and care for babies with head shape concerns.</p>
@@ -34,8 +34,8 @@ export function SiteFooter({ settings, venue }: { settings: SiteSettings; venue:
             {FOOTER_LINKS.map((l) => <li key={l.href}><Link className="underline-offset-4 hover:underline" href={l.href}>{l.label}</Link></li>)}
           </ul>
           {settings.social.length > 0 && (
-            <ul className="mt-4 flex gap-4">
-              {settings.social.map((s) => <li key={s.url}><a className="underline" href={s.url} rel="noopener noreferrer">{s.label}</a></li>)}
+            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+              {settings.social.map((s) => <li key={s.url} className="min-w-0"><a className="underline [overflow-wrap:anywhere]" href={s.url} rel="noopener noreferrer">{s.label}</a></li>)}
             </ul>
           )}
         </div>

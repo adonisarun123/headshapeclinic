@@ -42,7 +42,7 @@ function Dropdown({ item, pathname, side }: { item: Extract<NavItem, { children:
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className={`flex min-h-11 items-center gap-1 px-2 text-[0.95rem] font-semibold tracking-wide hover:text-mint ${isActive(pathname, item) ? "text-mint" : ""}`}
+        className={`flex min-h-11 items-center gap-1 whitespace-nowrap px-1.5 text-[0.9rem] font-semibold tracking-wide hover:text-mint xl:px-2 xl:text-[0.95rem] ${isActive(pathname, item) ? "text-mint" : ""}`}
       >
         {item.label}
         <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" className={`transition-transform ${open ? "rotate-180" : ""}`}><path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.6" fill="none" /></svg>
@@ -73,7 +73,7 @@ function Dropdown({ item, pathname, side }: { item: Extract<NavItem, { children:
 
 function DesktopLinks({ items, pathname, side }: { items: NavItem[]; pathname: string; side: "left" | "right" }) {
   return (
-    <ul className="flex items-center gap-1 xl:gap-3">
+    <ul className="flex items-center gap-0.5 xl:gap-3">
       {items.map((item) => (
         <li key={item.label}>
           {isGroup(item) ? (
@@ -82,9 +82,17 @@ function DesktopLinks({ items, pathname, side }: { items: NavItem[]; pathname: s
             <Link
               href={item.href}
               aria-current={isActive(pathname, item) ? "page" : undefined}
-              className="flex min-h-11 items-center px-2 text-[0.95rem] font-semibold tracking-wide hover:text-mint aria-[current=page]:text-mint aria-[current=page]:underline"
+              className="flex min-h-11 items-center whitespace-nowrap px-1.5 text-[0.9rem] font-semibold tracking-wide hover:text-mint aria-[current=page]:text-mint aria-[current=page]:underline xl:px-2 xl:text-[0.95rem]"
             >
-              {item.label}
+              {/* A shorter label where the bar is narrow (e.g. "International" at 1024px). */}
+              {item.shortLabel ? (
+                <>
+                  <span className="xl:hidden">{item.shortLabel}</span>
+                  <span className="hidden xl:inline">{item.label}</span>
+                </>
+              ) : (
+                item.label
+              )}
             </Link>
           )}
         </li>

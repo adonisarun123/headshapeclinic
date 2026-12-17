@@ -6,7 +6,7 @@ import { PageCta } from "@/components/PageCta";
 import { BUMI_BUY_URL, DEFAULT_CTA } from "@/lib/cta";
 import { formatFee, getSettings } from "@/lib/content";
 import { breadcrumbNode, graph, webPageNode } from "@/lib/jsonld";
-import { CLINIC_NAME } from "@/lib/site";
+import { CLINIC_NAME, DEFAULT_OG_IMAGES } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/costs" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/costs" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/costs", images: DEFAULT_OG_IMAGES },
 };
 
 /**
@@ -112,6 +112,9 @@ export default async function CostsPage() {
               <>
                 <p className="cost-consult-fee">{formatFee(v.feeMinor, v.currency)}</p>
                 <p className="cost-consult-text">{v.description} A payment receipt is not an appointment confirmation.</p>
+                <p className="cost-consult-text">
+                  <strong className="font-semibold">Outside India?</strong> Please <Link href="/contact-us?from=abroad#request">send an enquiry</Link> first. The clinic confirms whether a video consultation is possible from your country, and the fee, before you pay.
+                </p>
                 <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   <a href={v.paymentUrl} className="btn btn-dark" rel="noopener noreferrer" target="_blank" data-event="payment_outbound" data-cta="costs_video">
                     Pay for a video consultation<span className="sr-only"> (opens Razorpay in a new tab)</span>
@@ -158,6 +161,23 @@ export default async function CostsPage() {
             </div>
           </section>
         ))}
+
+        <section aria-labelledby="cost-abroad" className="cost-group">
+          <div>
+            <h3 id="cost-abroad" className="text-2xl">If you live outside India</h3>
+            <p className="mt-2 text-muted">Fees are charged in Indian rupees (INR).</p>
+          </div>
+          <div>
+            <p>These prices are a guide. Before you pay or book travel, ask the clinic for a written estimate that confirms:</p>
+            <ul className="mt-3 list-disc space-y-1.5 pl-5">
+              <li>what the price includes, and the expected hospital stay for surgery</li>
+              <li>tests and medicines, which are billed separately</li>
+              <li>for helmet therapy, how many helmets are included, and the cost of adjustments and any replacement</li>
+              <li>deposits, refunds and whether your insurance can be used</li>
+            </ul>
+            <Link href="/international-families" className="tap mt-3 inline-flex items-center font-semibold text-forest underline underline-offset-4">Planning care from outside India</Link>
+          </div>
+        </section>
 
         <p className="cost-foundation">
           When a family chooses helmet therapy, part of the payment goes to{" "}
