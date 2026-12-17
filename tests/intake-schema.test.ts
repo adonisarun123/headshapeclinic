@@ -23,6 +23,29 @@ describe("requestSchema", () => {
     }
   });
 
+  it.each([
+    ["91", "9845860005"],
+    ["0091", "9845860005"],
+    [" +91 ", "98458 60005"],
+    ["+91", "098458 60005"],
+    ["+91", "+91 98458 60005"],
+    ["91", "91 98458 60005"],
+    ["+91", "+91-98458-60005"],
+  ])("accepts country code %j with number %j", (countryCode, phone) => {
+    const r = requestSchema.safeParse({ ...base, countryCode, phone });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.phoneE164).toBe("+919845860005");
+  });
+
+  it("accepts other countries", () => {
+    const r = requestSchema.safeParse({ ...base, countryCode: "44", phone: "07400 123456" });
+    expect(r.success && r.data.phoneE164).toBe("+447400123456");
+  });
+
+  it("rejects a country code with letters", () => {
+    expect(requestSchema.safeParse({ ...base, countryCode: "IN" }).success).toBe(false);
+  });
+
   it("rejects an invalid phone number", () => {
     const r = requestSchema.safeParse({ ...base, phone: "12345" });
     expect(r.success).toBe(false);

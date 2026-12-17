@@ -19,10 +19,37 @@ export const MESSAGES = {
 
 const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}\s'’.\-]*$/u;
 
+/**
+ * Parse the number the way parents actually type it: "98450 12345", "098450 12345",
+ * "+91 98450 12345" or "91 98450 12345" with the country code box also filled in.
+ */
+export function parsePhone(countryCode: string, phone: string) {
+  const raw = phone.trim();
+  const digits = raw.replace(/[^\d]/g, "");
+  const cc = countryCode.replace(/[^\d]/g, "");
+  const candidates: string[] = [];
+  if (/^(\+|00)/.test(raw)) candidates.push(`+${digits.replace(/^00/, "")}`);
+  candidates.push(`+${cc}${digits}`);
+  if (digits.startsWith("0")) candidates.push(`+${cc}${digits.replace(/^0+/, "")}`);
+  if (cc && digits.startsWith(cc)) candidates.push(`+${digits}`);
+  for (const c of candidates) {
+    const parsed = parsePhoneNumberFromString(c);
+    if (parsed?.isValid()) return parsed;
+  }
+  return undefined;
+}
+
 export const requestSchema = z
   .object({
     babyName: z.string({ error: MESSAGES.babyName }).transform((s) => s.trim().replace(/\s+/g, " ")).pipe(z.string().min(2, MESSAGES.babyName).max(100, MESSAGES.babyName).regex(NAME_RE, MESSAGES.babyName)),
-    countryCode: z.string().trim().regex(/^\+\d{1,4}$/, MESSAGES.phone).default("+91"),
+    // Browser autofill often fills "91" without the plus, so accept "+91", "91" or "0091".
+    countryCode: z
+      .string()
+      .trim()
+      .transform((s) => s.replace(/[\s()-]/g, "").replace(/^(\+|00)/, ""))
+      .pipe(z.string().regex(/^\d{1,4}$/, MESSAGES.phone))
+      .transform((d) => `+${d}`)
+      .default("+91"),
     phone: z.string({ error: MESSAGES.phone }).trim().min(4, MESSAGES.phone).max(20, MESSAGES.phone),
     city: z.string({ error: MESSAGES.city }).trim().min(2, MESSAGES.city).max(100, MESSAGES.city),
     cityOther: z.string().trim().max(100).optional().default(""),
@@ -33,7 +60,7 @@ export const requestSchema = z
     website: z.string().max(0).optional().default(""), // honeypot
   })
   .transform((v, ctx) => {
-    const parsed = parsePhoneNumberFromString(`${v.countryCode}${v.phone.replace(/[^\d]/g, "")}`);
+    const parsed = parsePhone(v.countryCode, v.phone);
     if (!parsed || !parsed.isValid()) {
       ctx.addIssue({ code: "custom", path: ["phone"], message: MESSAGES.phone });
       return z.NEVER;
