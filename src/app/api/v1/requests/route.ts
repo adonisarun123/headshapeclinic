@@ -11,7 +11,7 @@ const json = (status: number, body: unknown, headers: Record<string, string> = {
 function sameOrigin(req: NextRequest) {
   const origin = req.headers.get("origin");
   if (!origin) return false;
-  const allowed = new Set([new URL(SITE_URL).origin, req.nextUrl.origin, "https://theheadshapeclinic.com"]);
+  const allowed = new Set([SITE_URL, req.nextUrl.origin, "https://theheadshapeclinic.com"]);
   return allowed.has(origin);
 }
 

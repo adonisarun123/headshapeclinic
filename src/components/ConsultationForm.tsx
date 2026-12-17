@@ -14,6 +14,24 @@ type Status =
 type Props = { cities: string[]; noticeVersion: string; noticePath: string; phoneE164: string; phoneDisplay: string };
 
 const FIELD_ORDER = ["babyName", "phone", "email", "city", "cityOther", "visitPreference", "consent"] as const;
+const SHOWN = new Set<string>(FIELD_ORDER);
+
+/**
+ * Errors for fields without their own message slot (country code, notice version, honeypot)
+ * used to be dropped, so the button appeared to do nothing. Fold them into a form-level message.
+ */
+function visibleErrors(errors: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  const hidden: string[] = [];
+  for (const [k, v] of Object.entries(errors)) {
+    if (SHOWN.has(k) || k === "form") out[k] = v;
+    else if (k === "countryCode") out.phone = out.phone ?? v;
+    else hidden.push(k);
+  }
+  if (hidden.length && !out.form) out.form = "Something in the form could not be sent. Please refresh the page and try again.";
+  if (!Object.keys(out).length) out.form = "Please check the form.";
+  return out;
+}
 
 export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164, phoneDisplay }: Props) {
   const uid = useId();
@@ -56,7 +74,7 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
     };
     const check = requestSchema.safeParse(payload);
     if (!check.success) {
-      setErrors(fieldErrors(check.error));
+      setErrors(visibleErrors(fieldErrors(check.error)));
       return;
     }
     setErrors({});
@@ -82,7 +100,7 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
         }
         if (res.status === 422) {
           const data = (await res.json()) as { fields?: Record<string, string> };
-          setErrors(data.fields ?? { form: "Please check the form." });
+          setErrors(visibleErrors(data.fields ?? {}));
           setStatus({ kind: "idle" });
           return;
         }
@@ -99,6 +117,7 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
           await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
           continue;
         }
+        // Any other answer (for example 400 or 403) will not change on retry.
         break;
       } catch {
         // Timeout or network failure: keep the same key and retry.
