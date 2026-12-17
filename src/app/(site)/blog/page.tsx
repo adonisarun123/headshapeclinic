@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { VideoShelf } from "@/components/VideoShelf";
-import { videosForPage } from "@/lib/videos";
+import { VideoLibrary } from "@/components/VideoShelf";
+import { videoLibrary } from "@/lib/videos";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { PageCta } from "@/components/PageCta";
@@ -76,7 +76,13 @@ export default async function BlogIndex({ searchParams }: PageProps<"/blog">) {
         </nav>
       )}
 
-      <VideoShelf videos={videosForPage("/blog")} heading="Videos for parents" headingId="blog-videos" className="mt-16 border-t border-line pt-12" />
+      <VideoLibrary
+        groups={videoLibrary()}
+        heading="Videos for parents"
+        intro="Short videos from our team on every part of our care, from checking your baby's head shape to helmet therapy, the head shaping pillow, newborn ears and craniosynostosis."
+        headingId="blog-videos"
+        className="mt-16 border-t border-line pt-12"
+      />
 
       <PageCta
         variant="band"

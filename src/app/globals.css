@@ -472,3 +472,7 @@ main img:not(.logo-tile img):not(.keep-colour), main iframe[src*="google.com/map
 }
 .cost-pay-item > p { margin-bottom: 1.25rem; }
 @media (min-width: 768px) { .cost-pay-item { padding: 2rem; } }
+
+/* Header logo tile: light edge + shadow so the dark square stands out on the dark bar and on photos. */
+.brand-tile { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35), 0 10px 24px rgb(0 0 0 / 0.35); }
+.brand-tile:focus-visible { outline-offset: 4px; }

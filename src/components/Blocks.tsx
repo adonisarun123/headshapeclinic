@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { parseInline, slugifyHeading, type AnswerBlock, type Block } from "@/lib/blocks";
 import { LiteYouTube } from "./LiteYouTube";
+import { VIDEO_PLAYER_NOTE } from "@/lib/videos";
 import { CoverageList } from "./CoverageList";
 import { SiteVideo } from "./SiteVideo";
 import { UiIcon } from "./icons/UiIcon";
@@ -201,6 +202,7 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
                     <LiteYouTube key={v.youtubeId} id={v.youtubeId} start={v.start} title={v.title || "Video from The Head Shape Clinic"} />
                   ))}
                 </div>
+                <p className="mt-4 text-sm text-muted">{VIDEO_PLAYER_NOTE}</p>
               </section>
             );
           case "faq":

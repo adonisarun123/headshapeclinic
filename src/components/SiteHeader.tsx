@@ -11,7 +11,7 @@ function isActive(pathname: string, item: NavItem) {
   return item.href === pathname || (item.href !== "/" && pathname.startsWith(item.href + "/"));
 }
 
-function Dropdown({ item, pathname }: { item: Extract<NavItem, { children: unknown }>; pathname: string }) {
+function Dropdown({ item, pathname, side }: { item: Extract<NavItem, { children: unknown }>; pathname: string; side: "left" | "right" }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const btn = useRef<HTMLButtonElement>(null);
@@ -50,7 +50,8 @@ function Dropdown({ item, pathname }: { item: Extract<NavItem, { children: unkno
       <ul
         id={id}
         hidden={!open}
-        className="absolute left-1/2 top-full z-50 mt-1 w-80 -translate-x-1/2 rounded-md border border-white/10 bg-ink p-2 shadow-xl"
+        // Menus open away from the centre so they never cover the logo.
+        className={`absolute top-full z-50 mt-1 w-80 rounded-md border border-white/10 bg-ink p-2 shadow-xl ${side === "left" ? "right-0" : "left-0"}`}
       >
         {item.children.map((c) => (
           <li key={c.href}>
@@ -70,13 +71,13 @@ function Dropdown({ item, pathname }: { item: Extract<NavItem, { children: unkno
   );
 }
 
-function DesktopLinks({ items, pathname }: { items: NavItem[]; pathname: string }) {
+function DesktopLinks({ items, pathname, side }: { items: NavItem[]; pathname: string; side: "left" | "right" }) {
   return (
     <ul className="flex items-center gap-1 xl:gap-3">
       {items.map((item) => (
         <li key={item.label}>
           {isGroup(item) ? (
-            <Dropdown item={item} pathname={pathname} />
+            <Dropdown item={item} pathname={pathname} side={side} />
           ) : (
             <Link
               href={item.href}
@@ -133,23 +134,22 @@ export function SiteHeader({ left, right, phoneE164, phoneDisplay }: { left: Nav
     <header className="on-dark sticky top-0 z-40 bg-charcoal text-white shadow-[0_1px_0_rgba(255,255,255,0.08)]">
       <div className="mx-auto flex max-w-site items-center justify-between gap-4 px-4 md:px-5" style={{ minHeight: "var(--header-h)" }}>
         <nav aria-label="Main" className="hidden flex-1 justify-end lg:flex">
-          <DesktopLinks items={left} pathname={pathname} />
+          <DesktopLinks items={left} pathname={pathname} side="left" />
         </nav>
 
-        <Link href="/" className="shrink-0" aria-label="The Head Shape Clinic, home">
-          {/* White logo on a transparent background so it stands out on the dark header (was a dark square on dark). */}
-          <Image
-            src="/brand/logo-white-480.png"
-            alt=""
-            width={480}
-            height={427}
-            priority
-            className={`w-auto transition-[height] duration-200 ${big ? "h-[3.75rem] lg:h-20" : "h-14"}`}
-          />
-        </Link>
+        {/*
+          Logo tile, as on the old site (Dr Vybhav, 17 Dec 2026: "so that our logo is seen prominently").
+          The square artwork hangs below the bar onto the page, framed by a light edge and a shadow so it
+          never reads as dark on dark. It is largest at the top of the home page and shrinks on scroll.
+        */}
+        <div className={`relative z-10 shrink-0 self-stretch transition-[width] duration-200 ${big ? "w-[5.5rem] lg:w-36" : "w-[5.5rem]"}`}>
+          <Link href="/" aria-label="The Head Shape Clinic, home" className="brand-tile absolute inset-x-0 top-0 block">
+            <Image src="/brand/logo-512.jpg" alt="" width={512} height={512} sizes="144px" priority className="block h-auto w-full" />
+          </Link>
+        </div>
 
         <nav aria-label="Main, continued" className="hidden flex-1 lg:flex">
-          <DesktopLinks items={right} pathname={pathname} />
+          <DesktopLinks items={right} pathname={pathname} side="right" />
         </nav>
 
         <div className="flex items-center gap-2 lg:hidden">
@@ -171,7 +171,7 @@ export function SiteHeader({ left, right, phoneE164, phoneDisplay }: { left: Nav
         id="mobile-menu"
         ref={drawerRef}
         hidden={!drawer}
-        className="h-[calc(100dvh-var(--header-h))] overflow-y-auto overscroll-contain border-t border-white/10 bg-charcoal px-4 pb-[max(2rem,env(safe-area-inset-bottom))] lg:hidden"
+        className="h-[calc(100dvh-var(--header-h))] overflow-y-auto overscroll-contain border-t border-white/10 bg-charcoal px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] lg:hidden"
       >
         <nav aria-label="Mobile">
           <ul className="divide-y divide-white/10">

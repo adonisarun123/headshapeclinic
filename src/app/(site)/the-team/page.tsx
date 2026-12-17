@@ -118,7 +118,7 @@ export default async function TeamPage() {
         );
       })}
 
-      <VideoShelf videos={videosForPage("/the-team")} heading="Videos from the Team" headingId="team-videos" className="mt-16" />
+      <VideoShelf videos={videosForPage("/the-team")} heading="Videos from the team" headingId="team-videos" className="mt-16" />
 
       <section aria-labelledby="partners-h" className="mt-16">
         <h2 id="partners-h" className="border-b border-line pb-3 text-3xl">Our Partners</h2>

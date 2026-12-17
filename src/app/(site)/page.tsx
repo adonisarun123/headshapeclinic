@@ -176,13 +176,13 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      {/* Videos from the clinic's and Dr Vybhav's YouTube channels */}
+      {/* Short videos from the clinic team (no channel links: Dr Vybhav, 17 Dec 2026) */}
       <section aria-labelledby="home-videos" className="border-t border-line bg-white">
         <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
           <VideoShelf
             videos={videosForPage("/")}
-            heading="Watch and learn"
-            intro="Short videos from our YouTube channel and Dr Vybhav Deraje's channel, answering the questions parents ask most."
+            heading="Questions parents often ask us"
+            intro="Short videos from our team on what parents most often want to know. Watch at your own pace, and talk to us whenever you are ready."
             headingId="home-videos"
           />
         </div>
