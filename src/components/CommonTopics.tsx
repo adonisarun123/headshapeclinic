@@ -6,15 +6,15 @@ type Card = { title: string; href: string; fallback: string; image: string; alt:
 
 /** The cards from the previous homepage, with the clinic's own photos, plus Ear Well (clinic team, Dec 2026). Photos are stored in black and white. */
 const CARDS: Card[] = [
-  { title: "Flat Head", href: "/positional-brachycephaly-1", fallback: "/positional-plagiocephaly", image: "/images/topics/flat-head.webp", alt: "Side view of a baby's head" },
+  { title: "Flat head", href: "/positional-brachycephaly-1", fallback: "/positional-plagiocephaly", image: "/images/topics/flat-head.webp", alt: "Side view of a baby's head" },
   { title: "Positional plagiocephaly", href: "/positional-plagiocephaly", fallback: "/overview", image: "/images/topics/positional-plagiocephaly.webp", alt: "Baby's head seen from above, flatter on one side" },
   { title: "Metopic synostosis", href: "/metopic-synostosis", fallback: "/overview", image: "/images/topics/metopic-synostosis.webp", alt: "Baby's forehead seen from above" },
   { title: "Unicoronal synostosis", href: "/unicoronal-synostosis", fallback: "/overview", image: "/images/topics/unicoronal-synostosis.webp", alt: "Baby's forehead seen from above, one side flatter" },
   { title: "Sagittal synostosis", href: "/sagittal-synostosis", fallback: "/overview", image: "/images/topics/sagittal-synostosis.webp", alt: "Long, narrow baby's head seen from above" },
-  { title: "Helmet Therapy", href: "/helmet-therapy", fallback: "/overview", image: "/images/topics/helmet-therapy.webp", alt: "Baby wearing a cranial helmet, eyes covered for privacy" },
+  { title: "Helmet therapy", href: "/helmet-therapy", fallback: "/overview", image: "/images/topics/helmet-therapy.webp", alt: "Baby wearing a cranial helmet, eyes covered for privacy" },
   { title: "Endoscopic surgery", href: "/surgeries", fallback: "/overview", image: "/images/topics/endoscopic-surgery.webp", alt: "Surgeons operating" },
+  { title: "Baby head shaping pillow", href: "/head-shaping-pillow", fallback: "/positional-plagiocephaly", image: "/images/topics/head-shaping-pillow.webp", alt: "Baby lying on a head shaping pillow" },
   { title: "Ear Well System", href: "/ear-well-system", fallback: "/overview", image: "/images/topics/ear-well-system.jpg", alt: "A newborn's ear in the Ear Well moulding device" },
-  { title: "Baby Head Shaping Pillow", href: "/head-shaping-pillow", fallback: "/positional-plagiocephaly", image: "/images/topics/head-shaping-pillow.webp", alt: "Baby lying on a head shaping pillow" },
 ];
 
 /** `published` lets a card fall back to a live page while its own page is unpublished, so no card leads to a 404. */

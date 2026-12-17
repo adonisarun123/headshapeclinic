@@ -34,7 +34,6 @@ export function LiteYouTube({ id, title, start }: { id: string; title: string; s
         )}
       </div>
       <figcaption className="mt-2 font-semibold">{title}</figcaption>
-      <p className="text-sm text-muted">Opens a YouTube player when you press play. Captions are available in the player where provided.</p>
     </figure>
   );
 }
