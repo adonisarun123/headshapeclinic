@@ -60,6 +60,7 @@ export async function ProfilePage({ person }: { person: Person }) {
     ...(physician ? { practicesAt: { "@id": CLINIC_ID } } : {}),
   };
 
+  const vids = videosForProfile(person.slug, person.roleType);
   const canSee = ["surgeon", "doctor", "orthotist"].includes(person.roleType);
   const bio = bioWithoutRepeats(person.bio, person.qualifications);
   // When the bio already lists education with dates, the sidebar would repeat it.
@@ -87,7 +88,7 @@ export async function ProfilePage({ person }: { person: Person }) {
           <Breadcrumbs items={crumbs} />
           <div className="grid items-center gap-8 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:gap-14">
             {person.portraitUrl ? (
-              <Image src={person.portraitUrl} alt={person.portraitAlt ?? `Portrait of ${person.name}`} width={640} height={800} sizes="(min-width: 768px) 320px, 60vw" className="aspect-[4/5] w-3/5 max-w-80 rounded-2xl bg-paper object-cover object-top ring-1 ring-line md:w-full md:max-w-none" priority />
+              <Image src={person.portraitUrl} alt={person.portraitAlt ?? `Portrait of ${person.name}`} width={960} height={1200} sizes="(min-width: 768px) 320px, 70vw" className="aspect-[4/5] w-2/3 max-w-80 rounded-2xl bg-white object-cover ring-1 ring-line md:w-full md:max-w-none" priority />
             ) : null}
             <div>
               <h1 className="text-balance text-[2.5rem] leading-[1.05] md:text-[3.5rem]">{person.name}</h1>
@@ -165,7 +166,7 @@ export async function ProfilePage({ person }: { person: Person }) {
 
       <div className="bg-white">
         <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-16">
-          <VideoShelf videos={videosForProfile(person.slug)} headingId="profile-videos" />
+          <VideoShelf videos={vids.videos} heading={vids.own ? `Videos with ${person.name}` : "Videos from the clinic"} headingId="profile-videos" />
         </div>
       </div>
 

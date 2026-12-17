@@ -68,20 +68,25 @@ export default async function TeamPage() {
 
       {leads.length > 0 && (
         <section aria-labelledby="g-leads" className="mt-14">
-          <h2 id="g-leads" className="border-b border-line pb-3 text-3xl">Leading the Clinic</h2>
-          <ul className="mt-6 grid gap-8 md:grid-cols-2">
+          <h2 id="g-leads" className="text-3xl md:text-4xl">Leading the clinic</h2>
+          {/* The two people who lead the clinic get the largest portraits on the page (Dr Vybhav, 17 Dec 2026). */}
+          <ul className="mt-8 grid gap-6 lg:grid-cols-2 lg:gap-8">
             {leads.map((p) => (
-              <li key={p.slug} className="grid grid-cols-[7.5rem_1fr] items-start gap-x-5 sm:grid-cols-[11rem_1fr] md:gap-x-6">
-                {p.portraitUrl ? (
-                  <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={365} height={456} sizes="(min-width: 640px) 176px, 120px" className="row-span-4 aspect-[4/5] w-full rounded-xl bg-paper object-cover object-top" priority />
-                ) : (
-                  <span aria-hidden="true" className="row-span-4 aspect-[4/5] w-full rounded-xl bg-line" />
-                )}
-                <h3 className="text-2xl md:text-[1.75rem]">{p.name}</h3>
-                <p className="font-semibold leading-snug">{p.designation}</p>
-                {p.organisation && <p className="text-muted leading-snug">{p.organisation}</p>}
-                <Link href={`/${p.slug}`} className="tap mt-1 self-start font-semibold text-forest underline">
-                  Read {p.name}&apos;s profile
+              <li key={p.slug}>
+                <Link href={`/${p.slug}`} className="team-lead group grid h-full overflow-hidden rounded-2xl border border-line bg-white sm:grid-cols-[minmax(0,15rem)_1fr] xl:grid-cols-[minmax(0,20rem)_1fr]">
+                  {p.portraitUrl ? (
+                    <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={960} height={1200} sizes="(min-width: 1280px) 320px, (min-width: 640px) 240px, 100vw" className="aspect-[4/5] w-full object-cover" priority />
+                  ) : (
+                    <span aria-hidden="true" className="aspect-[4/5] w-full bg-line" />
+                  )}
+                  <span className="flex flex-col justify-end gap-1 p-6 md:p-8">
+                    <span className="font-display text-[1.75rem] font-semibold leading-tight text-ink md:text-[2rem]">{p.name}</span>
+                    <span className="font-semibold leading-snug">{p.designation}</span>
+                    {p.organisation && <span className="text-pretty leading-snug text-muted">{p.organisation}</span>}
+                    <span className="mt-4 inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4 group-hover:no-underline">
+                      Read profile<span className="sr-only">: {p.name}</span>
+                    </span>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -93,23 +98,21 @@ export default async function TeamPage() {
         const members = people.filter((p) => p.roleType === g.role && !LEADS.includes(p.slug));
         if (!members.length) return null;
         return (
-          <section key={g.role} aria-labelledby={`g-${g.role}`} className="mt-14">
-            <h2 id={`g-${g.role}`} className="border-b border-line pb-3 text-3xl">{g.label}</h2>
-            {/* Phones: a compact row per person (small portrait beside the name) so the list is not one long column of photos. */}
-            <ul className="mt-6 grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
+          <section key={g.role} aria-labelledby={`g-${g.role}`} className="mt-16">
+            <h2 id={`g-${g.role}`} className="border-b border-line pb-3 text-2xl md:text-3xl">{g.label}</h2>
+            {/* Every portrait in a group is the same size and crop, and smaller than the two leads above: two per row on phones, five on wide screens. */}
+            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6 lg:grid-cols-5">
               {members.map((p) => (
-                <li key={p.slug} className="grid grid-cols-[6.5rem_1fr] items-start gap-x-4 sm:flex sm:flex-col">
-                  {p.portraitUrl ? (
-                    <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={365} height={456} sizes="(min-width: 1024px) 365px, (min-width: 640px) 45vw, 104px" className="row-span-4 aspect-[4/5] w-full rounded-xl bg-paper object-cover object-top" />
-                  ) : (
-                    <span aria-hidden="true" className="row-span-4 aspect-[4/5] w-full rounded-xl bg-line sm:hidden" />
-                  )}
-                  <h3 className="text-xl sm:mt-4 sm:text-2xl">{p.name}</h3>
-                  <p className="font-semibold leading-snug">{p.designation}</p>
-                  {p.organisation && <p className="text-muted leading-snug">{p.organisation}</p>}
-                  <Link href={`/${p.slug}`} className="tap mt-1 self-start font-semibold text-forest underline sm:mt-2">
-                    <span className="sm:hidden">View profile<span className="sr-only">: {p.name}</span></span>
-                    <span className="hidden sm:inline">Read {p.name}&apos;s profile</span>
+                <li key={p.slug}>
+                  <Link href={`/${p.slug}`} className="team-card group block">
+                    {p.portraitUrl ? (
+                      <Image src={p.portraitUrl} alt={p.portraitAlt ?? `Portrait of ${p.name}`} width={960} height={1200} sizes="(min-width: 1024px) 220px, (min-width: 768px) 23vw, 45vw" className="aspect-[4/5] w-full rounded-xl border border-line object-cover" />
+                    ) : (
+                      <span aria-hidden="true" className="block aspect-[4/5] w-full rounded-xl bg-line" />
+                    )}
+                    <span className="mt-3 block font-display text-xl font-semibold leading-tight text-ink group-hover:underline">{p.name}</span>
+                    <span className="mt-1 block text-[0.95rem] font-semibold leading-snug">{p.designation}</span>
+                    {p.organisation && <span className="mt-0.5 block text-[0.95rem] leading-snug text-muted">{p.organisation}</span>}
                   </Link>
                 </li>
               ))}
@@ -118,10 +121,10 @@ export default async function TeamPage() {
         );
       })}
 
-      <VideoShelf videos={videosForPage("/the-team")} heading="Videos from the team" headingId="team-videos" className="mt-16" />
+      <VideoShelf videos={videosForPage("/the-team")} heading="Videos from the team" headingId="team-videos" className="mt-20" />
 
       <section aria-labelledby="partners-h" className="mt-16">
-        <h2 id="partners-h" className="border-b border-line pb-3 text-3xl">Our Partners</h2>
+        <h2 id="partners-h" className="border-b border-line pb-3 text-2xl md:text-3xl">Our partners</h2>
         <ul className="logo-strip mt-6">
           {PARTNERS.map((p) => (
             <li key={p.name}>

@@ -58,6 +58,15 @@ export const VIDEOS: Record<string, ChannelVideo> = {
   ARa3ola9HOI: { id: "ARa3ola9HOI", title: "Is helmet therapy needed after craniosynostosis surgery?", channel: "clinic" },
   aXQAFB4vM98: { id: "aXQAFB4vM98", title: "Frontosphenoidal craniosynostosis: diagnosis and treatment", channel: "clinic" },
   "V4gXg-gtb_8": { id: "V4gXg-gtb_8", title: "From fear to hope: one family's story", channel: "clinic" },
+  // Profiles: videos presented by the person (17 Dec 2026, oEmbed and language checked).
+  UQjiNezkW1Q: { id: "UQjiNezkW1Q", title: "Craniosynostosis: signs every parent should know (Marathi)", channel: "clinic" },
+  j81NvhIiD90: { id: "j81NvhIiD90", title: "Does your baby have craniosynostosis? (Marathi)", channel: "clinic" },
+  f1MOweciQCI: { id: "f1MOweciQCI", title: "Craniosynostosis treatment: surgery or helmet therapy? (Marathi)", channel: "clinic" },
+  "-cI5Rzqu-wc": { id: "-cI5Rzqu-wc", title: "Craniosynostosis: when is an operation needed? (Marathi)", channel: "clinic" },
+  Cecj8jp6fFk: { id: "Cecj8jp6fFk", title: "Baby helmet types explained (Tamil)", channel: "clinic" },
+  hC6UB5wc_N4: { id: "hC6UB5wc_N4", title: "Infant head shape assessment chart (Tamil)", channel: "clinic" },
+  "1jyNhBxCDC0": { id: "1jyNhBxCDC0", title: "Flat head in babies: causes, prevention and treatment (Tamil)", channel: "clinic" },
+  // Kochi clinic tour: Dr Vybhav (17 Dec) said it was on too many pages; only the Parent resources library uses it.
   svoURqRyOhc: { id: "svoURqRyOhc", title: "Inside the Kochi clinic and the team", channel: "clinic" },
 };
 
@@ -79,7 +88,7 @@ export function videoLibrary() {
 /** Videos per page. Pages whose content already embeds a video skip it here, so nothing shows twice. */
 export const PAGE_VIDEOS: Record<string, string[]> = {
   "/": ["SdSB9QaEtzo", "Jg-2b9CBptM", "nVKLtTfg6l4"],
-  "/the-team": ["svoURqRyOhc", "FO56pD5WxdY"],
+  "/the-team": ["FO56pD5WxdY", "Jg-2b9CBptM"],
   "/contact-us": ["SdSB9QaEtzo", "FO56pD5WxdY"],
   "/thank-you": ["SdSB9QaEtzo", "Jg-2b9CBptM"],
   "/positional-plagiocephaly": ["vpleZNYfT_I", "Jg-2b9CBptM", "Eu6q8RmYCfA"],
@@ -102,15 +111,26 @@ export const PAGE_VIDEOS: Record<string, string[]> = {
   "/f/understanding-craniosynostosis-in-infants": ["ZLyT5Beiv1Y", "wlmNfJnAsF0"],
   "/f/understanding-ear-deformities-and-the-earwell-system": ["fkNjDXnABec", "dWjvYqIC4K8"],
   "/f/understanding-pediatric-head-shape-concerns": ["SdSB9QaEtzo", "nVKLtTfg6l4"],
-  "/f/understanding-the-head-shape-clinic": ["FO56pD5WxdY", "svoURqRyOhc"],
+  "/f/understanding-the-head-shape-clinic": ["FO56pD5WxdY", "SdSB9QaEtzo"],
 };
 
 /** Profile pages: videos the person presents. Everyone else gets the clinic's introduction. */
 export const PROFILE_VIDEOS: Record<string, string[]> = {
-  "dr-vybhav-deraje": ["ZLyT5Beiv1Y", "nVKLtTfg6l4"],
+  // Clinic-channel videos he presents (his personal channel is not used for his profile).
+  "dr-vybhav-deraje": ["Jg-2b9CBptM", "fkNjDXnABec", "NTgIbaV4noM"],
   "pradeep-kumar": ["MNIIZ1jjnKE", "rNREU63CZ9I"],
+  // Dr Vybhav, 17 Dec 2026: Dr Sonal's own videos, not the Kochi clinic tour.
+  "dr-sonal-jain-atluri": ["UQjiNezkW1Q", "j81NvhIiD90", "f1MOweciQCI", "-cI5Rzqu-wc"],
+  "wilson-s": ["Cecj8jp6fFk", "hC6UB5wc_N4", "1jyNhBxCDC0"],
 };
-const PROFILE_DEFAULT = ["svoURqRyOhc"];
+/** For people without videos of their own: one clinic video on their area of care. */
+const PROFILE_DEFAULT_BY_ROLE: Record<string, string[]> = {
+  surgeon: ["wlmNfJnAsF0"],
+  doctor: ["wlmNfJnAsF0"],
+  orthotist: ["Jg-2b9CBptM"],
+  technical: ["JjrjReCaTf8"],
+  operations: ["FO56pD5WxdY"],
+};
 
 function resolve(ids: string[], skip: Iterable<string> = []): ChannelVideo[] {
   const seen = new Set(skip);
@@ -121,6 +141,8 @@ export function videosForPage(path: string, alreadyShown: Iterable<string> = [])
   return resolve(PAGE_VIDEOS[path] ?? [], alreadyShown);
 }
 
-export function videosForProfile(slug: string): ChannelVideo[] {
-  return resolve(PROFILE_VIDEOS[slug] ?? PROFILE_DEFAULT);
+/** `own` is true when the videos feature the person; otherwise they are general clinic videos. */
+export function videosForProfile(slug: string, role: string): { videos: ChannelVideo[]; own: boolean } {
+  const own = PROFILE_VIDEOS[slug];
+  return { videos: resolve(own ?? PROFILE_DEFAULT_BY_ROLE[role] ?? []), own: !!own };
 }

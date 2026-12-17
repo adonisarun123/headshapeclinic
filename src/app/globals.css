@@ -136,6 +136,14 @@ a.logo-tile:hover { border-color: var(--color-forest); }
 .rise-text { animation: rise-slide 0.9s var(--ease-out-quint) both; animation-delay: var(--d, 0ms); }
 @keyframes hero-settle { from { transform: scale(1.06); } }
 .hero-photo { animation: hero-settle 2.4s var(--ease-out-quint) both; }
+/* Phone hero: fade starts early and reaches solid ink before the photo ends, so no hard edge shows. */
+@media (max-width: 47.99rem) {
+  .hero-fade {
+    background: linear-gradient(to bottom,
+      rgb(23 23 23 / 0.15) 0%, rgb(23 23 23 / 0.1) 30%,
+      rgb(23 23 23 / 0.55) 60%, rgb(23 23 23 / 0.9) 80%, var(--color-ink) 92%);
+  }
+}
 
 .quick-chip {
   display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px;
