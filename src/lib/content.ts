@@ -173,20 +173,39 @@ export async function getArticleTopics(pageId: string): Promise<string[]> {
 
 export type Person = typeof people.$inferSelect;
 
+/**
+ * Team portraits re-cropped in Dec 2026 (Dr Vybhav: "black margins", "zoom to fit", uneven sizes).
+ * Each file in public/images/team is the person's old-site photo on white, cropped 4:5 with the
+ * head at the same size and height, so every portrait lines up. A portrait still pointing at the
+ * old site's image host is swapped for its processed copy; one uploaded in the admin is kept.
+ */
+const PROCESSED_PORTRAITS = new Set([
+  "chanchal-arun", "chanchal-bharti", "dr-dheeraj-masapu", "dr-dipesh-rao", "dr-sonal-jain-atluri",
+  "dr-swaroop-gopal", "dr-vybhav-deraje", "hardik-sharma", "kuldeep-singh", "mini-krishnan",
+  "pradeep-kumar", "sanjeev-kashyap", "vinita-lokhande", "wilson-s",
+]);
+
+export function portraitFor(p: Pick<Person, "slug" | "portraitUrl">): string | null {
+  const legacy = !p.portraitUrl || p.portraitUrl.includes("img1.wsimg.com") || p.portraitUrl === `/images/team/${p.slug}.jpg`;
+  return PROCESSED_PORTRAITS.has(p.slug) && legacy ? `/images/team/${p.slug}.jpg` : p.portraitUrl;
+}
+
+const withPortrait = (p: Person): Person => ({ ...p, portraitUrl: portraitFor(p) });
+
 export const listPeople = cache(async () =>
-  db.select().from(people).where(eq(people.status, "published")).orderBy(asc(people.sortOrder), asc(people.name)),
+  (await db.select().from(people).where(eq(people.status, "published")).orderBy(asc(people.sortOrder), asc(people.name))).map(withPortrait),
 );
 
 export const getPerson = cache(async (slug: string) => {
   const rows = await db.select().from(people).where(and(eq(people.slug, slug), eq(people.status, "published"))).limit(1);
-  return rows[0] ?? null;
+  return rows[0] ? withPortrait(rows[0]) : null;
 });
 
 export const ROLE_GROUPS: { role: Person["roleType"]; label: string }[] = [
   { role: "surgeon", label: "Surgeons" },
-  { role: "doctor", label: "Other Doctors" },
+  { role: "doctor", label: "Doctors" },
   { role: "orthotist", label: "Orthotists and Prosthetists" },
-  { role: "technical", label: "Technical Staff" },
+  { role: "technical", label: "Technical staff" },
   { role: "operations", label: "Operations" },
 ];
 

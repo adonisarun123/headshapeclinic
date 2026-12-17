@@ -20,7 +20,7 @@ export const BIO_EDITS: { slug: string; bio: Block[] }[] = [
       p("Dr Vybhav Deraje is a National Board certified Plastic surgeon with a special interest in Craniofacial Surgery. He is currently in practice as a Consultant Craniofacial & Plastic surgeon in Bangalore since his return from Adelaide, Australia in 2019."),
       cards(
         ["Team lead", "The driving force behind the Craniosynostosis multi-disciplinary team at Aster Hospital, Whitefield, Bangalore."],
-        ["Founder", "Founder of ‘Aesthetica Veda’, providing consultations at all its branches in Bangalore."],
+        ["Founder", "Founder and Managing Director of The Head Shape Clinic."],
         ["Since 2019", "In practice in Bangalore after his craniofacial fellowship in Adelaide, Australia."],
       ),
       h("Special interest"),

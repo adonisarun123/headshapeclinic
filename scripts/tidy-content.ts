@@ -12,6 +12,7 @@
  *
  *   npm run db:tidy-content -- --dry-run   # show what would change
  *   npm run db:tidy-content                # apply
+ *   npm run db:tidy-content -- --people-only   # bios only
  */
 import "dotenv/config";
 import { and, desc, eq } from "drizzle-orm";
@@ -86,7 +87,8 @@ async function pages() {
 async function main() {
   console.log(DRY ? `${NOTE} (dry run, nothing is written)` : NOTE);
   await people();
-  await pages();
+  // --people-only: bios alone (page tidy edits were applied on 16 Dec and those pages have changed since).
+  if (!process.argv.includes("--people-only")) await pages();
   console.log(DRY ? "Dry run complete." : "Done. The live site refreshes within 5 minutes.");
 }
 

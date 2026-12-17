@@ -142,7 +142,8 @@ export function SiteHeader({ left, right, phoneE164, phoneDisplay }: { left: Nav
           The square artwork hangs below the bar onto the page, framed by a light edge and a shadow so it
           never reads as dark on dark. It is largest at the top of the home page and shrinks on scroll.
         */}
-        <div className={`relative z-10 shrink-0 self-stretch transition-[width] duration-200 ${big ? "w-[5.5rem] lg:w-36" : "w-[5.5rem]"}`}>
+        {/* Phones: the tile fits inside the bar (it overhung the hero photo and looked odd, 17 Dec 2026). */}
+        <div className={`relative z-10 shrink-0 self-stretch transition-[width] duration-200 ${big ? "w-[4.5rem] lg:w-36" : "w-[4.5rem] lg:w-[5.5rem]"}`}>
           <Link href="/" aria-label="The Head Shape Clinic, home" className="brand-tile absolute inset-x-0 top-0 block">
             <Image src="/brand/logo-512.jpg" alt="" width={512} height={512} sizes="144px" priority className="block h-auto w-full" />
           </Link>

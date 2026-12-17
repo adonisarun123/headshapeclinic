@@ -98,7 +98,7 @@ export default async function HomePage() {
       {/* Hero */}
       <section className="on-dark relative isolate overflow-hidden bg-ink text-white">
         {/* Phone: the photo sits above the text so the baby's face stays clear of type (PRD media rule). */}
-        <div className="absolute inset-x-0 top-0 -z-10 h-[36svh] min-h-56 md:inset-0 md:h-auto">
+        <div className="absolute inset-x-0 top-0 -z-10 h-[44svh] min-h-72 md:inset-0 md:h-auto">
           <Image
             src={HERO_IMAGE}
             alt=""
@@ -107,9 +107,10 @@ export default async function HomePage() {
             sizes="100vw"
             className="hero-photo object-cover object-[38%_42%] opacity-75 grayscale"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/25 to-ink md:bg-gradient-to-r md:from-ink/90 md:via-ink/50 md:to-transparent" />
+          {/* Phone: a long, soft fade so the photo melts into the dark panel with no visible seam under the heading (Dr Vybhav: "looks weird on phone"). */}
+          <div className="hero-fade absolute inset-0 md:bg-gradient-to-r md:from-ink/90 md:via-ink/50 md:to-transparent" />
         </div>
-        <div className="mx-auto flex max-w-site flex-col px-4 pb-10 pt-[max(13rem,30svh)] md:min-h-[min(84svh,700px)] md:justify-center md:px-5 md:py-24">
+        <div className="mx-auto flex max-w-site flex-col px-4 pb-10 pt-[max(15rem,36svh)] md:min-h-[min(84svh,700px)] md:justify-center md:px-5 md:py-24">
           <h1 className="rise-text max-w-xl text-balance text-[2.5rem] leading-[1.04] md:text-[4rem]" style={{ "--d": "60ms" } as React.CSSProperties}>
             Caring for little heads!
           </h1>
