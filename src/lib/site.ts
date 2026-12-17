@@ -1,4 +1,19 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://theheadshapeclinic.com").replace(/\/$/, "");
+/**
+ * Accepts the env value with or without a scheme ("theheadshapeclinic.com" or "https://…").
+ * A bare host used to make `new URL(SITE_URL)` throw, which broke the contact form API.
+ */
+export function normalizeSiteUrl(raw: string | undefined, fallback = "https://theheadshapeclinic.com") {
+  const value = (raw ?? "").trim().replace(/\/+$/, "");
+  if (!value) return fallback;
+  const withScheme = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    return new URL(withScheme).origin;
+  } catch {
+    return fallback;
+  }
+}
+
+export const SITE_URL = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 /** Search engines may index only a production deployment that has explicitly been opened at cutover. */
 export const SITE_INDEXABLE =
   process.env.SITE_INDEXABLE === "true" && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production");
