@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
-import { MESSAGES, requestSchema, VISIT_PREFERENCES, fieldErrors } from "@/lib/intake-schema";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { CONTACT_METHODS, MESSAGES, requestSchema, VISIT_PREFERENCES, fieldErrors } from "@/lib/intake-schema";
 
 type Status =
   | { kind: "idle" }
@@ -11,9 +11,14 @@ type Status =
   | { kind: "success"; reference: string }
   | { kind: "error"; message: string; retryable: boolean };
 
+const noSubscribe = () => () => {};
+function deviceTimeZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""; } catch { return ""; }
+}
+
 type Props = { cities: string[]; noticeVersion: string; noticePath: string; phoneE164: string; phoneDisplay: string };
 
-const FIELD_ORDER = ["babyName", "phone", "email", "city", "cityOther", "visitPreference", "consent"] as const;
+const FIELD_ORDER = ["location", "babyName", "phone", "email", "country", "city", "cityOther", "contactMethod", "visitPreference", "consent"] as const;
 const SHOWN = new Set<string>(FIELD_ORDER);
 
 /**
@@ -39,6 +44,13 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [city, setCity] = useState("");
+  // Website review (Dec 2026): ask where the child is first; families abroad get a free-text city and reply preferences.
+  // Links from the international page add ?from=abroad; the device time zone is sent so the team can reply at a sensible hour.
+  const fromAbroad = useSyncExternalStore(noSubscribe, () => new URLSearchParams(window.location.search).get("from") === "abroad", () => false);
+  const timeZone = useSyncExternalStore(noSubscribe, deviceTimeZone, () => "");
+  const [chosen, setLocation] = useState<"india" | "abroad" | null>(null);
+  const location = chosen ?? (fromAbroad ? "abroad" : "india");
+  const abroad = location === "abroad";
   // One idempotency key per filled-in request: a retry after a timeout reuses it (REQ-03).
   const keyRef = useRef<string>("");
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -71,6 +83,12 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
       consent: fd.get("consent") === "on",
       noticeVersion,
       website: String(fd.get("website") ?? ""),
+      location,
+      country: String(fd.get("country") ?? ""),
+      contactMethod: String(fd.get("contactMethod") ?? ""),
+      language: String(fd.get("language") ?? ""),
+      callbackTime: String(fd.get("callbackTime") ?? ""),
+      timeZone: abroad ? timeZone : "",
     };
     const check = requestSchema.safeParse(payload);
     if (!check.success) {
@@ -95,7 +113,9 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
           keyRef.current = "";
           formRef.current?.reset();
           // Every successful request lands on the thank-you page with its reference.
-          router.push(`/thank-you?${new URLSearchParams({ ref: data.reference, mode: payload.visitPreference })}`);
+          const next = new URLSearchParams({ ref: data.reference, mode: payload.visitPreference });
+          if (abroad) { next.set("from", "abroad"); next.set("reply", payload.contactMethod); }
+          router.push(`/thank-you?${next}`);
           return;
         }
         if (res.status === 422) {
@@ -159,6 +179,26 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
         </div>
       )}
 
+      <fieldset aria-describedby={describedBy("location")}>
+        <legend id={`${uid}-location`} className="field-label" tabIndex={-1}>Where is your child now? <span className="font-normal text-muted">(required)</span></legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {([["india", "In India"], ["abroad", "In another country"]] as const).map(([value, label]) => (
+            <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-line bg-white px-4">
+              <input type="radio" name="location" value={value} checked={location === value} onChange={() => setLocation(value)} className="h-5 w-5 accent-[#1f1f1f]" />
+              {label}
+            </label>
+          ))}
+        </div>
+        {err("location") && <p id={`${uid}-location-err`} className="field-error">{err("location")}</p>}
+      </fieldset>
+
+      {abroad && (
+        <div className="rounded-md border border-line bg-white p-4 text-[0.95rem]">
+          <p><strong className="font-semibold">Please do not pay or book travel yet.</strong> Send this enquiry first. The team will tell you which services are available for your child, where your child would be seen, the fees and how follow-up could work when you return home.</p>
+          <p className="mt-2 text-muted">Our team in Bengaluru replies Monday to Saturday, 11am to 7pm India time (IST, UTC+5:30).{timeZone ? ` Your device is set to ${timeZone.replace(/_/g, " ")}.` : ""}</p>
+        </div>
+      )}
+
       <div>
         <label htmlFor={`${uid}-babyName`} className="field-label">Baby&apos;s name <span className="font-normal text-muted">(required)</span></label>
         <input id={`${uid}-babyName`} name="babyName" autoComplete="off" required maxLength={100} className="field-input" aria-invalid={!!err("babyName")} aria-describedby={describedBy("babyName")} />
@@ -172,7 +212,7 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
           <input id={`${uid}-countryCode`} name="countryCode" defaultValue="+91" inputMode="tel" autoComplete="tel-country-code" className="field-input !w-24" aria-describedby={`${uid}-phone-hint`} />
           <input id={`${uid}-phone`} name="phone" type="tel" inputMode="tel" autoComplete="tel-national" required className="field-input" aria-labelledby={`${uid}-phone-label`} aria-invalid={!!err("phone")} aria-describedby={describedBy("phone", `${uid}-phone-hint`)} />
         </div>
-        <p id={`${uid}-phone-hint`} className="mt-1 text-sm text-muted">For example 98765 43210. Change the country code if needed.</p>
+        <p id={`${uid}-phone-hint`} className="mt-1 text-sm text-muted">{abroad ? "Include your country code, for example +44 or +971, so we can reach you." : "For example 98765 43210. Change the country code if needed."}</p>
         {err("phone") && <p id={`${uid}-phone-err`} className="field-error">{err("phone")}</p>}
       </div>
 
@@ -182,6 +222,20 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
         {err("email") && <p id={`${uid}-email-err`} className="field-error">{err("email")}</p>}
       </div>
 
+      {abroad ? (
+        <>
+          <div>
+            <label htmlFor={`${uid}-country`} className="field-label">Country <span className="font-normal text-muted">(required)</span></label>
+            <input id={`${uid}-country`} name="country" autoComplete="country-name" required maxLength={80} className="field-input" aria-invalid={!!err("country")} aria-describedby={describedBy("country")} />
+            {err("country") && <p id={`${uid}-country-err`} className="field-error">{err("country")}</p>}
+          </div>
+          <div>
+            <label htmlFor={`${uid}-city`} className="field-label">City <span className="font-normal text-muted">(required)</span></label>
+            <input id={`${uid}-city`} name="city" autoComplete="address-level2" required maxLength={100} className="field-input" aria-invalid={!!err("city")} aria-describedby={describedBy("city")} />
+            {err("city") && <p id={`${uid}-city-err`} className="field-error">{err("city")}</p>}
+          </div>
+        </>
+      ) : (
       <div>
         <label htmlFor={`${uid}-city`} className="field-label">City <span className="font-normal text-muted">(required)</span></label>
         <select id={`${uid}-city`} name="city" required value={city} onChange={(e) => setCity(e.target.value)} className="field-input" aria-invalid={!!err("city")} aria-describedby={describedBy("city", `${uid}-city-hint`)}>
@@ -192,13 +246,40 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
         <p id={`${uid}-city-hint`} className="mt-1 text-sm text-muted">Choosing a city does not confirm that an appointment is available there. The clinic will check with you.</p>
         {err("city") && <p id={`${uid}-city-err`} className="field-error">{err("city")}</p>}
       </div>
+      )}
 
-      {city === "Other" && (
+      {!abroad && city === "Other" && (
         <div>
           <label htmlFor={`${uid}-cityOther`} className="field-label">Your city <span className="font-normal text-muted">(required)</span></label>
           <input id={`${uid}-cityOther`} name="cityOther" autoComplete="address-level2" maxLength={100} className="field-input" aria-invalid={!!err("cityOther")} aria-describedby={describedBy("cityOther")} />
           {err("cityOther") && <p id={`${uid}-cityOther-err`} className="field-error">{err("cityOther")}</p>}
         </div>
+      )}
+
+      {abroad && (
+        <>
+          <fieldset aria-describedby={describedBy("contactMethod")}>
+            <legend id={`${uid}-contactMethod`} className="field-label" tabIndex={-1}>How should we reply first? <span className="font-normal text-muted">(required)</span></legend>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {CONTACT_METHODS.map((m) => (
+                <label key={m.value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-line bg-white px-4">
+                  <input type="radio" name="contactMethod" value={m.value} className="h-5 w-5 accent-[#1f1f1f]" />
+                  {m.label}
+                </label>
+              ))}
+            </div>
+            {err("contactMethod") && <p id={`${uid}-contactMethod-err`} className="field-error">{err("contactMethod")}</p>}
+          </fieldset>
+          <div>
+            <label htmlFor={`${uid}-callbackTime`} className="field-label">Best time to reach you, in your local time <span className="font-normal text-muted">(optional)</span></label>
+            <input id={`${uid}-callbackTime`} name="callbackTime" maxLength={120} className="field-input" aria-describedby={`${uid}-callbackTime-hint`} />
+            <p id={`${uid}-callbackTime-hint`} className="mt-1 text-sm text-muted">For example &ldquo;weekdays after 6pm&rdquo;. We will work out the time difference.</p>
+          </div>
+          <div>
+            <label htmlFor={`${uid}-language`} className="field-label">Preferred language <span className="font-normal text-muted">(optional)</span></label>
+            <input id={`${uid}-language`} name="language" maxLength={60} className="field-input" />
+          </div>
+        </>
       )}
 
       <fieldset aria-describedby={describedBy("visitPreference")}>

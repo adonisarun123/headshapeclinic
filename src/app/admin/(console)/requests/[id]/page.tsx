@@ -4,6 +4,7 @@ import { asc, eq, inArray } from "drizzle-orm";
 import { db, intakeDb, schema } from "@/db";
 import { audit, requireStaff } from "@/lib/auth";
 import { decrypt } from "@/lib/crypto";
+import type { ContactPreferences } from "@/lib/intake-schema";
 import { assignToMe, closeRequest, markContacted, setPaymentState } from "../../../actions";
 import { ConfirmForm } from "./ConfirmForm";
 
@@ -28,6 +29,10 @@ export default async function RequestDetail({ params }: PageProps<"/admin/reques
   const who = (x: string | null) => actors.find((a) => a.id === x)?.name ?? (x ? "Staff" : "System");
   const phone = safeDecrypt(req.phoneEnc);
   const closed = req.state === "closed";
+  // Families outside India: reply preferences are stored encrypted on a "contact_preferences" event (intake.ts).
+  const prefsEvent = events.find((e) => e.type === "contact_preferences" && e.outcome);
+  let prefs: Partial<ContactPreferences> | null = null;
+  if (prefsEvent) { try { prefs = JSON.parse(decrypt(prefsEvent.outcome!)); } catch { prefs = null; } }
 
   return (
     <div className="space-y-6">
@@ -40,6 +45,17 @@ export default async function RequestDetail({ params }: PageProps<"/admin/reques
         <dt className="font-semibold">Phone</dt><dd><a className="underline" href={`tel:${phone}`}>{phone}</a> · <a className="underline" href={`https://wa.me/${phone.replace(/\D/g, "")}`} rel="noopener noreferrer" target="_blank">WhatsApp</a></dd>
         <dt className="font-semibold">Email</dt><dd>{safeDecrypt(req.emailEnc) || "Not given"}</dd>
         <dt className="font-semibold">City</dt><dd>{req.city}{req.cityIsListed ? "" : " (not on the approved list)"}</dd>
+        {prefs && (
+          <>
+            <dt className="font-semibold">Outside India</dt>
+            <dd>
+              Country: {prefs.country || "not given"} · Reply by: {prefs.contactMethod ?? "not given"}
+              {prefs.language ? ` · Language: ${prefs.language}` : ""}
+              {prefs.callbackTime ? ` · Best time (their local time): ${prefs.callbackTime}` : ""}
+              {prefs.timeZone ? ` · Time zone: ${prefs.timeZone}` : ""}
+            </dd>
+          </>
+        )}
         <dt className="font-semibold">Preference</dt><dd>{req.visitPreference.replace(/_/g, " ")}</dd>
         <dt className="font-semibold">Received</dt><dd>{fmt(req.createdAt)}</dd>
         <dt className="font-semibold">Assigned to</dt><dd>{req.assigneeId ? who(req.assigneeId) : "Nobody"}</dd>
@@ -106,7 +122,7 @@ export default async function RequestDetail({ params }: PageProps<"/admin/reques
       <section className="rounded-lg bg-white p-5 shadow-sm" aria-labelledby="hist-h">
         <h2 id="hist-h" className="text-xl">History</h2>
         <ol className="mt-3 space-y-1 text-sm">
-          {events.map((e) => <li key={e.id}>{fmt(e.createdAt)} · {e.type.replace(/_/g, " ")}{e.outcome ? ` (${e.outcome.replace(/_/g, " ")})` : ""} · {who(e.actorId)}</li>)}
+          {events.map((e) => <li key={e.id}>{fmt(e.createdAt)} · {e.type.replace(/_/g, " ")}{e.outcome && e.type !== "contact_preferences" ? ` (${e.outcome.replace(/_/g, " ")})` : ""} · {who(e.actorId)}</li>)}
         </ol>
       </section>
     </div>

@@ -9,7 +9,7 @@ import { PageCta } from "@/components/PageCta";
 import { DEFAULT_CTA } from "@/lib/cta";
 import { getSettings, listPeople, ROLE_GROUPS } from "@/lib/content";
 import { breadcrumbNode, graph, personId, webPageNode } from "@/lib/jsonld";
-import { absoluteUrl, CLINIC_NAME } from "@/lib/site";
+import { absoluteUrl, CLINIC_NAME, DEFAULT_OG_IMAGES } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/the-team" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/the-team" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/the-team", images: DEFAULT_OG_IMAGES },
 };
 
 /** The partner logos shown on the previous team page. */

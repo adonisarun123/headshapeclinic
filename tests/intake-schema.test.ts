@@ -82,4 +82,37 @@ describe("requestSchema", () => {
   it("rejects a filled honeypot", () => {
     expect(requestSchema.safeParse({ ...base, website: "http://spam" }).success).toBe(false);
   });
+
+  describe("families outside India", () => {
+    const abroad = { ...base, location: "abroad", countryCode: "+44", phone: "7911 123456", city: "London", country: "United Kingdom", contactMethod: "whatsapp", timeZone: "Europe/London", callbackTime: "Weekdays after 6pm", language: "English" };
+
+    it("stores the city with the country, marks it unlisted and keeps the reply preferences", () => {
+      const r = requestSchema.safeParse(abroad);
+      expect(r.success).toBe(true);
+      if (r.success) {
+        expect(r.data.city).toBe("London, United Kingdom");
+        expect(r.data.cityIsListed).toBe(false);
+        expect(r.data.preferences).toEqual({ country: "United Kingdom", contactMethod: "whatsapp", language: "English", callbackTime: "Weekdays after 6pm", timeZone: "Europe/London" });
+      }
+    });
+
+    it("needs a country and a reply method", () => {
+      const noCountry = requestSchema.safeParse({ ...abroad, country: "" });
+      expect(noCountry.success).toBe(false);
+      if (!noCountry.success) expect(noCountry.error.issues[0].path[0]).toBe("country");
+      const noMethod = requestSchema.safeParse({ ...abroad, contactMethod: "" });
+      expect(noMethod.success).toBe(false);
+      if (!noMethod.success) expect(noMethod.error.issues[0].path[0]).toBe("contactMethod");
+    });
+
+    it("leaves requests from India unchanged, with no preferences", () => {
+      const r = requestSchema.safeParse(base);
+      expect(r.success).toBe(true);
+      if (r.success) expect(r.data.preferences).toBeNull();
+    });
+
+    it("rejects an odd time zone value", () => {
+      expect(requestSchema.safeParse({ ...abroad, timeZone: "<script>" }).success).toBe(false);
+    });
+  });
 });

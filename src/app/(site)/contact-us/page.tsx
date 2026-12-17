@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Reviews } from "@/components/Reviews";
 import { getApprovedCities, getClinicVenue, getSettings, getVenues } from "@/lib/content";
 import { breadcrumbNode, clinicNode, graph, webPageNode } from "@/lib/jsonld";
-import { CLINIC_ID, CLINIC_NAME } from "@/lib/site";
+import { CLINIC_ID, CLINIC_NAME, DEFAULT_OG_IMAGES } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/contact-us" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/contact-us" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/contact-us", images: DEFAULT_OG_IMAGES },
 };
 
 export default async function ContactPage() {
@@ -52,6 +52,10 @@ export default async function ContactPage() {
       <Breadcrumbs items={crumbs} />
       <h1 className="text-[2.25rem] md:text-[3.25rem]">Request a consultation</h1>
       <p className="mt-4 max-w-[60ch] text-xl">Send a request, call or message us. The clinic confirms every appointment with you directly.</p>
+      <p className="mt-3 max-w-[60ch] text-pretty">
+        <strong className="font-semibold">Outside India?</strong> Choose &ldquo;In another country&rdquo; in the form, and please do not pay or book travel until the team replies.{" "}
+        <Link href="/international-families" className="text-forest underline">How it works for families abroad</Link>
+      </p>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section id="request" aria-labelledby="request-h" className="scroll-mt-28">
@@ -119,6 +123,16 @@ export default async function ContactPage() {
         </section>
       )}
 
+      {/* Website review (Dec 2026): the travel video comes before payment, with a short text summary. */}
+      <section aria-labelledby="contact-videos-intro" className="mt-16 border-t border-line pt-16">
+        <h2 id="contact-videos-intro" className="sr-only">Videos</h2>
+        <p className="max-w-[60ch] text-pretty text-muted">
+          Travelling from another city or country? The first video explains how the team supports families who travel for treatment, from a video consultation to the journey home.{" "}
+          <Link href="/international-families" className="text-forest underline">Read the guide for families outside India</Link>.
+        </p>
+        <VideoShelf videos={videosForPage("/contact-us")} headingId="contact-videos" className="mt-6" />
+      </section>
+
       <section aria-labelledby="options-h" className="mt-16">
         <h2 id="options-h" className="text-3xl">In person or by video</h2>
         <ConsultationOptions settings={settings} />
@@ -129,7 +143,6 @@ export default async function ContactPage() {
           </p>
         )}
       </section>
-      <VideoShelf videos={videosForPage("/contact-us")} headingId="contact-videos" className="mt-20 border-t border-line pt-16" />
       <section aria-labelledby="reviews-h" className="mt-20 border-t border-line pt-16">
         <Reviews headingId="reviews-h" heading="What families say" />
       </section>

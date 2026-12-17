@@ -9,9 +9,9 @@ import { VideoShelf } from "@/components/VideoShelf";
 import { videosForPage } from "@/lib/videos";
 import { HeadShapeIcon, type HeadShape } from "@/components/icons/HeadShapeIcon";
 import { UiIcon, type UiIconName } from "@/components/icons/UiIcon";
-import { getClinicVenue, getCoverage, getSettings, listArticles, listPublishedPages } from "@/lib/content";
+import { getClinicVenue, getCoverage, getPerson, getSettings, listArticles, listPublishedPages } from "@/lib/content";
 import { clinicNode, graph, webPageNode, websiteNode } from "@/lib/jsonld";
-import { CLINIC_NAME, FOUNDER_PORTRAIT, HERO_IMAGE } from "@/lib/site";
+import { CLINIC_NAME, FOUNDER_PORTRAIT, HERO_IMAGE, DEFAULT_OG_IMAGES } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/", images: DEFAULT_OG_IMAGES },
 };
 
 type Topic = { shape: HeadShape; noticed: string; term: string; href: string };
@@ -60,10 +60,26 @@ const GROUPS: { id: string; title: string; intro: string; guide?: { href: string
   },
 ];
 
-const QUICK: { shape: HeadShape; label: string; href: string }[] = [
-  { shape: "plagiocephaly", label: "A flat spot", href: "#flat-head" },
-  { shape: "metopic", label: "An unusual shape from birth", href: "#from-birth" },
-  { shape: "ear", label: "Ear shape", href: "#ears" },
+/** "Start here" in the hero: plain words, no diagnosis needed (website review, Dec 2026). */
+const START_HERE: { shape?: HeadShape; label: string; hint: string; href: string }[] = [
+  { shape: "plagiocephaly", label: "A flat spot", hint: "On the back or one side of the head", href: "#flat-head" },
+  { shape: "metopic", label: "A different shape from birth", hint: "A ridge, a narrow or a pointed head", href: "#from-birth" },
+  { shape: "ear", label: "An ear concern", hint: "A folded, pointed or prominent ear", href: "#ears" },
+  { label: "I’m not sure", hint: "Tell us what you have noticed", href: "/contact-us#request" },
+];
+
+/** Links under the treatments: what a family needs to plan a visit. */
+const PLANNING: { href: string; label: string }[] = [
+  { href: "/costs", label: "Costs and payments" },
+  { href: "/international-families", label: "Coming from outside India" },
+  { href: "/contact-us#visit", label: "Clinic and partner hospitals" },
+];
+
+/** Named people a family meets first (website review, Dec 2026). Order: founder, clinical director, team manager. */
+const FIRST_PEOPLE: { slug: string; role: string; line: string }[] = [
+  { slug: "dr-vybhav-deraje", role: "Founder, The Head Shape Clinic", line: "Leads the clinic's care for babies with head shape differences, from first assessment to treatment." },
+  { slug: "pradeep-kumar", role: "Chief Orthotist and Clinical Director", line: "Certified in cranial remoulding, with more than 10 years of helmet therapy for infants." },
+  { slug: "chanchal-arun", role: "Team Manager", line: "Your first point of contact for appointments, travel and accommodation in Bengaluru." },
 ];
 
 const TREATMENTS: { shape: HeadShape; title: string; body: string; href: string; link: string }[] = [
@@ -80,13 +96,15 @@ const STEPS: { icon: UiIconName; title: string; body: string }[] = [
 ];
 
 export default async function HomePage() {
-  const [settings, venue, articles, helmetCoverage, publishedPages] = await Promise.all([
+  const [settings, venue, articles, helmetCoverage, publishedPages, people] = await Promise.all([
     getSettings(),
     getClinicVenue(),
     listArticles({ perPage: 3 }),
     getCoverage("helmet-therapy"),
     listPublishedPages(),
+    Promise.all(FIRST_PEOPLE.map(async (f) => ({ ...f, person: await getPerson(f.slug).catch(() => null) }))),
   ]);
+  const team = people.filter((f) => f.person);
   const published = new Set(publishedPages.map((p) => p.path));
   const helmetCities = helmetCoverage.filter((c) => c.mode === "in_person").map((c) => c.city);
   const wa = `https://wa.me/${settings.contact.whatsapp}?text=${encodeURIComponent(settings.contact.whatsappGreeting)}`;
@@ -95,10 +113,11 @@ export default async function HomePage() {
     <>
       <JsonLd data={graph(websiteNode(), webPageNode("/", TITLE, DESCRIPTION, "WebPage", { about: { "@id": "https://theheadshapeclinic.com/#clinic" } }), clinicNode(settings, venue))} />
 
-      {/* Hero */}
-      <section className="on-dark relative isolate overflow-hidden bg-ink text-white">
+      {/* Hero. Website review (Dec 2026): lead with what the clinic does, where it is and two routes into care;
+          "Caring for little heads!" stays as the supporting line. The phone call bar waits until this section has scrolled away. */}
+      <section data-hide-mobile-bar="" className="on-dark relative isolate overflow-hidden bg-ink text-white">
         {/* Phone: the photo sits above the text so the baby's face stays clear of type (PRD media rule). */}
-        <div className="absolute inset-x-0 top-0 -z-10 h-[44svh] min-h-72 md:inset-0 md:h-auto">
+        <div className="absolute inset-x-0 top-0 -z-10 h-[38svh] min-h-64 md:inset-0 md:h-auto">
           <Image
             src={HERO_IMAGE}
             alt=""
@@ -108,31 +127,49 @@ export default async function HomePage() {
             className="hero-photo object-cover object-[38%_42%] opacity-75 grayscale"
           />
           {/* Phone: a long, soft fade so the photo melts into the dark panel with no visible seam under the heading (Dr Vybhav: "looks weird on phone"). */}
-          <div className="hero-fade absolute inset-0 md:bg-gradient-to-r md:from-ink/90 md:via-ink/50 md:to-transparent" />
+          <div className="hero-fade absolute inset-0 md:bg-gradient-to-r md:from-ink/95 md:via-ink/70 md:to-ink/30" />
         </div>
-        <div className="mx-auto flex max-w-site flex-col px-4 pb-10 pt-[max(15rem,36svh)] md:min-h-[min(84svh,700px)] md:justify-center md:px-5 md:py-24">
-          <h1 className="rise-text max-w-xl text-balance text-[2.5rem] leading-[1.04] md:text-[4rem]" style={{ "--d": "60ms" } as React.CSSProperties}>
-            Caring for little heads!
-          </h1>
-          <p className="rise-text mt-4 max-w-md text-lg text-white/90 md:text-xl" style={{ "--d": "160ms" } as React.CSSProperties}>
-            Assessment and care for babies with head shape concerns.
-          </p>
-          <div className="rise mt-6 flex flex-col gap-3 sm:flex-row md:mt-8" style={{ "--d": "260ms" } as React.CSSProperties}>
-            <Link href="/contact-us#request" className="btn btn-primary">Request a consultation</Link>
-            <a href={`tel:${settings.contact.phoneE164}`} className="btn btn-outline">
-              <UiIcon name="phone" className="size-5" />
-              Call {settings.contact.phoneDisplay}
-            </a>
+        <div className="mx-auto grid max-w-site gap-10 px-4 pb-10 pt-[max(12rem,30svh)] md:min-h-[min(84svh,700px)] md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-center md:gap-12 md:px-5 md:py-20 lg:gap-20">
+          <div>
+            <p className="rise-text font-sans text-sm font-semibold uppercase tracking-[0.14em] text-white/80" style={{ "--d": "20ms" } as React.CSSProperties}>
+              Bengaluru, India
+            </p>
+            <h1 className="rise-text mt-3 max-w-2xl text-balance text-[2.375rem] leading-[1.06] md:text-[4rem]" style={{ "--d": "60ms" } as React.CSSProperties}>
+              Specialist care for your baby&rsquo;s head shape
+            </h1>
+            <p className="rise-text mt-3 font-display text-2xl italic text-white/90 md:text-[1.75rem]" style={{ "--d": "120ms" } as React.CSSProperties}>
+              Caring for little heads!
+            </p>
+            <p className="rise-text mt-4 max-w-xl text-pretty text-lg text-white/90 md:text-xl" style={{ "--d": "160ms" } as React.CSSProperties}>
+              Our team assesses flat spots, unusual head shapes and newborn ear differences. We&rsquo;ll explain what your baby may need next.
+            </p>
+            <div className="rise mt-6 flex flex-col gap-3 sm:flex-row md:mt-8" style={{ "--d": "260ms" } as React.CSSProperties}>
+              <Link href="/contact-us#request" className="btn btn-primary">Request a consultation</Link>
+              <Link href="/international-families" className="btn btn-outline">Enquire from outside India</Link>
+            </div>
+            <p className="rise mt-4 text-white/85" style={{ "--d": "300ms" } as React.CSSProperties}>
+              Or call{" "}
+              <a href={`tel:${settings.contact.phoneE164}`} className="whitespace-nowrap font-semibold text-white underline underline-offset-4">{settings.contact.phoneDisplay}</a>
+            </p>
           </div>
 
-          <nav aria-label="Start with what you have noticed" className="rise mt-8 md:mt-14" style={{ "--d": "380ms" } as React.CSSProperties}>
-            <p className="text-sm font-semibold text-white/80">Not sure where to start? I have noticed…</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {QUICK.map((q) => (
+          <nav aria-labelledby="start-here" className="rise md:rounded-2xl md:bg-ink/70 md:p-6 md:ring-1 md:ring-white/15 md:backdrop-blur-sm" style={{ "--d": "380ms" } as React.CSSProperties}>
+            <h2 id="start-here" className="text-2xl md:text-[1.75rem]">Start here</h2>
+            <p className="mt-1 text-sm text-white/75">What have you noticed? You do not need to know the medical name.</p>
+            <ul className="mt-3 divide-y divide-white/15 border-y border-white/15 md:border-b-0">
+              {START_HERE.map((q) => (
                 <li key={q.href}>
-                  <a href={q.href} className="quick-chip">
-                    <HeadShapeIcon shape={q.shape} className="size-7" />
-                    {q.label}
+                  <a href={q.href} className="group flex min-h-14 items-center gap-3 py-2.5">
+                    {q.shape ? (
+                      <HeadShapeIcon shape={q.shape} className="size-9 shrink-0" />
+                    ) : (
+                      <UiIcon name="phone" className="size-6 shrink-0 mx-1.5" />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold leading-snug">{q.label}</span>
+                      <span className="block text-sm text-white/70">{q.hint}</span>
+                    </span>
+                    <UiIcon name="arrow" className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
                   </a>
                 </li>
               ))}
@@ -140,8 +177,7 @@ export default async function HomePage() {
           </nav>
         </div>
       </section>
-
-      {/* Cities where helmet therapy is available, scrolling (Dr Vybhav, Dec 2026) */}
+      {/* Cities where helmet therapy is available (Dr Vybhav, Dec 2026); static since the website review */}
       <CityTicker cities={helmetCities} />
 
       {/* Reassurance strip: facts read from verified records */}
@@ -164,30 +200,6 @@ export default async function HomePage() {
         </ul>
       </section>
 
-
-      {/* Most common topics: the photo cards from the previous homepage, Ear Well included */}
-      <section aria-labelledby="common" className="bg-white">
-        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
-          <div className="max-w-2xl">
-            <h2 id="common" className="text-balance text-4xl md:text-5xl">Most common topics</h2>
-            <p className="mt-4 text-pretty text-muted">The questions parents ask us most, with photos from the clinic.</p>
-          </div>
-          <div className="mt-10">
-            <CommonTopics published={published} />
-          </div>
-        </div>
-      </section>
-      {/* Short videos from the clinic team (no channel links: Dr Vybhav, 17 Dec 2026) */}
-      <section aria-labelledby="home-videos" className="border-t border-line bg-white">
-        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
-          <VideoShelf
-            videos={videosForPage("/")}
-            heading="Questions parents often ask us"
-            intro="Short videos from our team on what parents most often want to know. Watch at your own pace, and talk to us whenever you are ready."
-            headingId="home-videos"
-          />
-        </div>
-      </section>
 
       {/* 02 What have you noticed: head shape guide */}
       <section aria-labelledby="noticed" className="bg-paper">
@@ -241,6 +253,36 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* People you will meet (website review, Dec 2026: introduce the named team early, not 6,900px down) */}
+      {team.length > 0 && (
+        <section aria-labelledby="people" className="border-t border-line bg-white">
+          <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-20">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div className="max-w-2xl">
+                <h2 id="people" className="text-balance text-4xl md:text-5xl">The people you will meet</h2>
+                <p className="mt-4 text-pretty text-muted">A small, named team looks after every family, from the first call to follow-up.</p>
+              </div>
+              <Link href="/the-team" className="tap inline-flex items-center gap-2 font-semibold text-forest underline underline-offset-4">Meet the whole team<UiIcon name="arrow" className="size-4" /></Link>
+            </div>
+            <ul className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {team.map(({ slug, role, line, person }) => (
+                <li key={slug}>
+                  <Link href={`/${slug}`} className="group flex items-center gap-5 lg:block">
+                    {person!.portraitUrl && (
+                      <Image src={person!.portraitUrl} alt={person!.portraitAlt ?? person!.name} width={480} height={600} sizes="(min-width: 1024px) 380px, 112px" className="aspect-[4/5] w-28 shrink-0 rounded-xl object-cover lg:w-full" />
+                    )}
+                    <span className="min-w-0 lg:mt-5 lg:block">
+                      <span className="block font-display text-2xl leading-tight text-ink group-hover:underline group-hover:underline-offset-4">{person!.name}</span>
+                      <span className="mt-1 block font-semibold text-ink">{role}</span>
+                      <span className="mt-2 block text-pretty text-muted">{line}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
       {/* 03 Treatment options */}
       <section aria-labelledby="treatments" className="on-dark bg-ink text-white">
         <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
@@ -261,13 +303,19 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      {/* Reviews */}
-      <section aria-labelledby="reviews" className="bg-white">
-        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
-          <Reviews headingId="reviews" />
+          <div className="mt-12 border-t border-white/15 pt-8 md:mt-16">
+            <h3 className="font-sans text-base font-bold uppercase tracking-wider text-mint">Planning a visit</h3>
+            <ul className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-8">
+              {PLANNING.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="tap inline-flex items-center gap-2 font-semibold text-white underline underline-offset-4">
+                    {l.label}
+                    <UiIcon name="arrow" className="size-4" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -297,6 +345,37 @@ export default async function HomePage() {
             <a href={`tel:${settings.contact.phoneE164}`} className="btn btn-outline"><UiIcon name="phone" className="size-5" />Call the clinic</a>
             <a href={wa} className="btn btn-outline" rel="noopener noreferrer" target="_blank"><UiIcon name="whatsapp" className="size-5" />WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>
           </div>
+        </div>
+      </section>
+
+      {/* Most common topics: the photo cards from the previous homepage, Ear Well included */}
+      <section aria-labelledby="common" className="bg-white">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
+          <div className="max-w-2xl">
+            <h2 id="common" className="text-balance text-4xl md:text-5xl">Most common topics</h2>
+            <p className="mt-4 text-pretty text-muted">The questions parents ask us most, with photos from the clinic.</p>
+          </div>
+          <div className="mt-10">
+            <CommonTopics published={published} />
+          </div>
+        </div>
+      </section>
+      {/* Reviews */}
+      <section aria-labelledby="reviews" className="bg-white">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
+          <Reviews headingId="reviews" />
+        </div>
+      </section>
+
+      {/* Short videos from the clinic team (no channel links: Dr Vybhav, 17 Dec 2026) */}
+      <section aria-labelledby="home-videos" className="border-t border-line bg-white">
+        <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-24">
+          <VideoShelf
+            videos={videosForPage("/")}
+            heading="Questions parents often ask us"
+            intro="Short videos from our team on what parents most often want to know. Watch at your own pace, and talk to us whenever you are ready."
+            headingId="home-videos"
+          />
         </div>
       </section>
 

@@ -1,4 +1,4 @@
-export type NavLink = { href: string; label: string; description?: string };
+export type NavLink = { href: string; label: string; description?: string; /** Desktop label below 1280px, where the bar is tight. */ shortLabel?: string };
 export type NavGroup = { label: string; href?: string; children: NavLink[] };
 export type NavItem = NavLink | NavGroup;
 
@@ -41,6 +41,7 @@ export const NAV_RIGHT: NavItem[] = [
     ],
   },
   { href: "/blog", label: "Parent resources" },
+  { href: "/international-families", label: "International families", shortLabel: "International" },
   { href: "/contact-us", label: "Contact" },
 ];
 
@@ -52,6 +53,7 @@ export const FOOTER_LINKS: NavLink[] = [
   { href: "/ear-well-system", label: "Ear Well System" },
   { href: "/blog", label: "Parent resources" },
   { href: "/contact-us", label: "Request a consultation" },
+  { href: "/international-families", label: "Families outside India" },
   { href: "/costs", label: "Costs and payments" },
   { href: "/contribute", label: "Contribute" },
   { href: "/policies", label: "Policies" },

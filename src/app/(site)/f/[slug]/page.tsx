@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContentPage } from "@/components/ContentPage";
 import { getPublishedPage, listPublishedPages } from "@/lib/content";
-import { CLINIC_NAME } from "@/lib/site";
+import { CLINIC_NAME, DEFAULT_OG_IMAGES } from "@/lib/site";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/f/[slug]">): Prom
   const description = r.seoDescription ?? r.summary;
   return {
     title, description, alternates: { canonical: page.path },
-    openGraph: { title, description, url: page.path, type: "article", publishedTime: page.originalPublishedAt?.toISOString(), modifiedTime: page.updatedAt.toISOString() },
+    openGraph: { title, description, url: page.path, type: "article", publishedTime: page.originalPublishedAt?.toISOString(), modifiedTime: page.updatedAt.toISOString(), images: DEFAULT_OG_IMAGES },
   };
 }
 

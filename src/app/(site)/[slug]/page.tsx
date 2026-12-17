@@ -4,7 +4,7 @@ import { ContentPage } from "@/components/ContentPage";
 import { ProfilePage } from "@/components/ProfilePage";
 import { getPerson, getPublishedPage, listPeople, listPublishedPages } from "@/lib/content";
 import { RESERVED_SEGMENTS } from "@/lib/legacy-routes";
-import { CLINIC_NAME } from "@/lib/site";
+import { CLINIC_NAME, DEFAULT_OG_IMAGES } from "@/lib/site";
 
 /** Root-level slug resolver that preserves legacy paths (PRD routing boundary). */
 export const revalidate = 300;
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
     const description = p.seoDescription ?? `${p.name} is ${/^[aeiou]/i.test(role) ? "an" : "a"} ${designation} with The Head Shape Clinic. Read about their qualifications and request a consultation.`;
     return {
       title, description, alternates: { canonical: `/${slug}` },
-      openGraph: { title, description, url: `/${slug}`, type: "profile", images: p.portraitUrl ? [{ url: p.portraitUrl, alt: p.portraitAlt ?? p.name }] : undefined },
+      openGraph: { title, description, url: `/${slug}`, type: "profile", images: p.portraitUrl ? [{ url: p.portraitUrl, alt: p.portraitAlt ?? p.name }] : DEFAULT_OG_IMAGES },
     };
   }
   const rev = r.page.revision;
@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
     description,
     alternates: { canonical: r.page.path },
     robots: r.page.status === "held" ? { index: false, follow: true } : undefined,
-    openGraph: { title, description, url: r.page.path, type: r.page.template === "article" ? "article" : "website" },
+    openGraph: { title, description, url: r.page.path, type: r.page.template === "article" ? "article" : "website", images: DEFAULT_OG_IMAGES },
   };
 }
 

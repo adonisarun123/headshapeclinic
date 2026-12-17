@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { PageCta } from "@/components/PageCta";
 import { ARTICLE_TOPICS, getSettings, listArticles } from "@/lib/content";
 import { breadcrumbNode, graph, webPageNode } from "@/lib/jsonld";
-import { CLINIC_NAME } from "@/lib/site";
+import { CLINIC_NAME, DEFAULT_OG_IMAGES } from "@/lib/site";
 
 const TITLE = `Parent Resources on Baby Head Shape | ${CLINIC_NAME}`;
 const DESCRIPTION = "Plain-language articles for parents about flat head syndrome, craniosynostosis, helmet therapy and newborn ear shape.";
@@ -21,7 +21,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/blog">): Pr
     alternates: { canonical: "/blog" },
     // Thin filter and pagination views stay out of the index (PRD legacy URL behaviours).
     robots: filtered ? { index: false, follow: true } : undefined,
-    openGraph: { title: TITLE, description: DESCRIPTION, url: "/blog" },
+    openGraph: { title: TITLE, description: DESCRIPTION, url: "/blog", images: DEFAULT_OG_IMAGES },
   };
 }
 

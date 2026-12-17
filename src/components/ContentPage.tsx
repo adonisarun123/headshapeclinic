@@ -26,7 +26,8 @@ import { videosForPage } from "@/lib/videos";
 export function splitLeadImage(blocks: Block[]): { lead: Extract<Block, { type: "image" }> | null; rest: Block[] } {
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
-    if (b.type === "image") return { lead: b, rest: [...blocks.slice(0, i), ...blocks.slice(i + 1)] };
+    // A sensitive (surgical) photo never leads the page: it stays folded in the text (website review, Dec 2026).
+    if (b.type === "image" && !b.sensitive) return { lead: b, rest: [...blocks.slice(0, i), ...blocks.slice(i + 1)] };
     if ((b.type === "heading" && b.level === 2) || b.type === "faq" || b.type === "videos") break;
   }
   return { lead: null, rest: blocks };

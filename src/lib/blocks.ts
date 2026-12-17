@@ -10,7 +10,8 @@ export type Block =
   | { type: "heading"; level: 2 | 3; text: string }
   | { type: "paragraph"; text: Inline }
   | { type: "list"; items: Inline[]; ordered?: boolean }
-  | { type: "image"; src: string; alt: string; caption?: string; credit?: string }
+  /** `sensitive`: an operating-room or other graphic photo, shown only after the parent chooses to see it. */
+  | { type: "image"; src: string; alt: string; caption?: string; credit?: string; sensitive?: boolean }
   | { type: "videos"; title: string | null; items: { youtubeId: string; start: number | null; title: string }[] }
   /** `intro` is only set at render time (see normalize-blocks.ts), never stored. */
   | { type: "faq"; title: string | null; intro?: Inline[]; items: FaqItem[] }
@@ -89,7 +90,7 @@ export function validateBlocks(input: unknown): { blocks: Block[]; errors: strin
       case "image":
         if (!str(blk.src, 1000) || !MEDIA_SRC.test(String(blk.src))) errors.push(`Block ${n}: image must come from approved media storage.`);
         else if (!str(blk.alt, 300)) errors.push(`Block ${n}: image needs alternative text.`);
-        else blocks.push({ type: "image", src: String(blk.src), alt: String(blk.alt), caption: blk.caption ? String(blk.caption) : undefined, credit: blk.credit ? String(blk.credit) : undefined });
+        else blocks.push({ type: "image", src: String(blk.src), alt: String(blk.alt), caption: blk.caption ? String(blk.caption) : undefined, credit: blk.credit ? String(blk.credit) : undefined, ...(blk.sensitive === true ? { sensitive: true } : {}) });
         break;
       case "videos": {
         const items = Array.isArray(blk.items) ? blk.items : [];
