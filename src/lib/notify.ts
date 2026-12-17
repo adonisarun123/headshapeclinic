@@ -8,11 +8,48 @@ const RETRY_MINUTES = [1, 5, 30];
 
 type Job = { id: string; request_id: string; attempts: number; reference: string };
 
-async function deliver(job: Job): Promise<void> {
+/** Where staff emails go: NOTIFY_EMAIL_TO (comma-separated), else ADMIN_EMAIL. */
+export function emailConfig(env: Record<string, string | undefined> = process.env) {
+  const host = env.SMTP_HOST?.trim();
+  const to = (env.NOTIFY_EMAIL_TO || env.ADMIN_EMAIL || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!host || !to.length) return null;
+  const port = Number(env.SMTP_PORT || 587);
+  const user = env.SMTP_USER?.trim();
+  return {
+    host,
+    port,
+    secure: port === 465,
+    auth: user ? { user, pass: env.SMTP_PASS ?? "" } : undefined,
+    from: env.FROM_EMAIL?.trim() || user || "",
+    to,
+  };
+}
+
+async function sendEmail(job: Job, text: string) {
+  const cfg = emailConfig();
+  if (!cfg) return false;
+  const nodemailer = await import("nodemailer");
+  const transport = nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: cfg.secure,
+    auth: cfg.auth,
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
+  });
+  await transport.sendMail({
+    from: cfg.from,
+    to: cfg.to,
+    subject: `New consultation request ${job.reference}`,
+    text: `${text}\n\nFor privacy, the family's details are only shown after you sign in.`,
+  });
+  return true;
+}
+
+async function postWebhook(job: Job, text: string) {
   const url = process.env.NOTIFY_WEBHOOK_URL;
-  if (!url) throw new Error("No notification channel configured (NOTIFY_WEBHOOK_URL)");
-  // Opaque reference and sign-in link only: never personal or medical details.
-  const text = `New consultation request ${job.reference}. Review it in the staff queue: ${SITE_URL}/admin/requests/${job.request_id}`;
+  if (!url) return false;
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", "idempotency-key": `new-request:${job.request_id}` },
@@ -20,6 +57,17 @@ async function deliver(job: Job): Promise<void> {
     signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) throw new Error(`Notification endpoint returned ${res.status}`);
+  return true;
+}
+
+async function deliver(job: Job): Promise<void> {
+  // Opaque reference and sign-in link only: never personal or medical details.
+  const text = `New consultation request ${job.reference}. Review it in the staff queue: ${SITE_URL}/admin/requests/${job.request_id}`;
+  const sentEmail = await sendEmail(job, text);
+  const sentWebhook = await postWebhook(job, text);
+  if (!sentEmail && !sentWebhook) {
+    throw new Error("No notification channel configured (SMTP_HOST + NOTIFY_EMAIL_TO/ADMIN_EMAIL, or NOTIFY_WEBHOOK_URL)");
+  }
 }
 
 /**
