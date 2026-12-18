@@ -1,12 +1,87 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { intakeDb } from "@/db";
-import { SITE_URL } from "./site";
+import { decrypt } from "./crypto";
+import { CONTACT_METHODS, VISIT_PREFERENCES, type ContactPreferences } from "./intake-schema";
+import { SITE_URL, TIMEZONE } from "./site";
 
 /** OPS-02 retry schedule: 1, 5 and 30 minutes, then flag for manual action. */
 const RETRY_MINUTES = [1, 5, 30];
 
-type Job = { id: string; request_id: string; attempts: number; reference: string };
+type Job = {
+  id: string;
+  request_id: string;
+  attempts: number;
+  reference: string;
+  guardian_name_enc: string;
+  phone_enc: string;
+  email_enc: string | null;
+  city: string;
+  city_is_listed: boolean;
+  visit_preference: string;
+  created_at: string | Date;
+  prefs_enc: string | null;
+};
+
+export type RequestDetails = {
+  reference: string;
+  babyName: string;
+  phone: string;
+  email: string;
+  city: string;
+  cityIsListed: boolean;
+  visitPreference: string;
+  createdAt: Date;
+  adminUrl: string;
+  preferences?: ContactPreferences | null;
+};
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/**
+ * Dr Vybhav (Dec 18): the staff email shows the full request like an enquiry, with the
+ * sign-in link underneath, instead of only a link.
+ */
+export function formatRequestEmail(d: RequestDetails) {
+  const mode = VISIT_PREFERENCES.find((v) => v.value === d.visitPreference)?.label ?? d.visitPreference;
+  const when = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: TIMEZONE }).format(d.createdAt);
+  const rows: [string, string][] = [
+    ["Reference", d.reference],
+    ["Baby's name", d.babyName],
+    ["Mobile", d.phone],
+    ["Email", d.email || "Not given"],
+    ["City", d.cityIsListed ? d.city : `${d.city} (other city)`],
+    ["How they'd like to be seen", mode],
+    ["Received", `${when} IST`],
+  ];
+  const p = d.preferences;
+  if (p) {
+    rows.splice(5, 0,
+      ["Country", p.country],
+      ["Reply by", CONTACT_METHODS.find((m) => m.value === p.contactMethod)?.label ?? p.contactMethod],
+      ...(p.language ? [["Language", p.language] as [string, string]] : []),
+      ...(p.callbackTime ? [["Best time to call", p.callbackTime] as [string, string]] : []),
+      ...(p.timeZone ? [["Their time zone", p.timeZone] as [string, string]] : []),
+    );
+  }
+  const subject = `New consultation request: ${d.babyName}, ${d.city} (${d.reference})`;
+  const text = [
+    "New consultation request from the website",
+    "",
+    ...rows.map(([k, v]) => `${k}: ${v}`),
+    "",
+    `Open it in the staff queue: ${d.adminUrl}`,
+  ].join("\n");
+  const cell = "padding:6px 12px;border-bottom:1px solid #e5e5e5;vertical-align:top";
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1f1f1f">
+<p style="font-size:17px;font-weight:bold;margin:0 0 12px">New consultation request from the website</p>
+<table style="border-collapse:collapse">${rows
+    .map(([k, v]) => `<tr><td style="${cell};color:#555">${esc(k)}</td><td style="${cell};font-weight:bold">${k === "Mobile" ? `<a href="tel:${esc(v)}">${esc(v)}</a>` : k === "Email" && d.email ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v)}</td></tr>`)
+    .join("")}</table>
+<p style="margin:16px 0 0"><a href="${esc(d.adminUrl)}">Open it in the staff queue</a></p>
+</div>`;
+  return { subject, text, html };
+}
 
 /** Where staff emails go: NOTIFY_EMAIL_TO (comma-separated), else ADMIN_EMAIL. */
 export function emailConfig(env: Record<string, string | undefined> = process.env) {
@@ -25,9 +100,21 @@ export function emailConfig(env: Record<string, string | undefined> = process.en
   };
 }
 
-async function sendEmail(job: Job, text: string) {
+async function sendEmail(job: Job, adminUrl: string) {
   const cfg = emailConfig();
   if (!cfg) return false;
+  const mail = formatRequestEmail({
+    reference: job.reference,
+    babyName: decrypt(job.guardian_name_enc),
+    phone: decrypt(job.phone_enc),
+    email: job.email_enc ? decrypt(job.email_enc) : "",
+    city: job.city,
+    cityIsListed: job.city_is_listed,
+    visitPreference: job.visit_preference,
+    createdAt: new Date(job.created_at),
+    adminUrl,
+    preferences: job.prefs_enc ? (JSON.parse(decrypt(job.prefs_enc)) as ContactPreferences) : null,
+  });
   const nodemailer = await import("nodemailer");
   const transport = nodemailer.createTransport({
     host: cfg.host,
@@ -38,12 +125,7 @@ async function sendEmail(job: Job, text: string) {
     greetingTimeout: 8000,
     socketTimeout: 10000,
   });
-  await transport.sendMail({
-    from: cfg.from,
-    to: cfg.to,
-    subject: `New consultation request ${job.reference}`,
-    text: `${text}\n\nFor privacy, the family's details are only shown after you sign in.`,
-  });
+  await transport.sendMail({ from: cfg.from, to: cfg.to, subject: mail.subject, text: mail.text, html: mail.html });
   return true;
 }
 
@@ -61,9 +143,10 @@ async function postWebhook(job: Job, text: string) {
 }
 
 async function deliver(job: Job): Promise<void> {
-  // Opaque reference and sign-in link only: never personal or medical details.
-  const text = `New consultation request ${job.reference}. Review it in the staff queue: ${SITE_URL}/admin/requests/${job.request_id}`;
-  const sentEmail = await sendEmail(job, text);
+  const adminUrl = `${SITE_URL}/admin/requests/${job.request_id}`;
+  // The webhook stays opaque (reference + link); the staff email carries the full request.
+  const text = `New consultation request ${job.reference}. Review it in the staff queue: ${adminUrl}`;
+  const sentEmail = await sendEmail(job, adminUrl);
   const sentWebhook = await postWebhook(job, text);
   if (!sentEmail && !sentWebhook) {
     throw new Error("No notification channel configured (SMTP_HOST + NOTIFY_EMAIL_TO/ADMIN_EMAIL, or NOTIFY_WEBHOOK_URL)");
@@ -85,7 +168,9 @@ export async function processDueNotifications(limit = 10) {
       limit ${limit}
       for update skip locked
     ) and r.id = j.request_id
-    returning j.id, j.request_id, j.attempts, r.reference
+    returning j.id, j.request_id, j.attempts, r.reference, r.guardian_name_enc, r.phone_enc, r.email_enc,
+      r.city, r.city_is_listed, r.visit_preference, r.created_at,
+      (select e.outcome from request_events e where e.request_id = r.id and e.type = 'contact_preferences' limit 1) as prefs_enc
   `);
   const results: { id: string; ok: boolean }[] = [];
   for (const job of claimed.rows as Job[]) {
