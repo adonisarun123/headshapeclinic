@@ -435,6 +435,9 @@ main img:not(.logo-tile img):not(.keep-colour), main iframe[src*="google.com/map
 /* Costs page (/costs). Prices are set in the display serif so the figures carry the page. */
 .cost-consult { display: grid; gap: 1.25rem; }
 @media (min-width: 768px) { .cost-consult { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Three consultation cards from 1280px; the video card spans both columns below that so the row has no gap. */
+@media (min-width: 768px) and (max-width: 1279px) { #cost-video { grid-column: 1 / -1; } }
+@media (min-width: 1280px) { .cost-consult { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .cost-consult-item {
   display: flex; flex-direction: column; gap: 0.5rem;
   background: #fff; border: 1px solid var(--color-line); border-radius: 0.375rem; padding: 1.5rem;
@@ -461,8 +464,11 @@ main img:not(.logo-tile img):not(.keep-colour), main iframe[src*="google.com/map
 @media (min-width: 640px) {
   .cost-row { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
   .cost-row .cost-price { text-align: right; }
-  .cost-row .cost-note { grid-column: 1 / -1; }
+  .cost-row .cost-note, .cost-row .cost-extra { grid-column: 1 / -1; }
 }
+.cost-unit { font-family: var(--font-sans); font-size: 0.9375rem; font-weight: 600; color: var(--color-muted); white-space: nowrap; }
+.cost-extra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin: 0.5rem 0 0; padding-top: 0.5rem; border-top: 1px dashed var(--color-line); }
+.cost-extra-price { font-weight: 700; }
 .cost-name { font-weight: 600; color: inherit; text-decoration: underline; text-decoration-color: var(--color-line); text-decoration-thickness: 1px; }
 .cost-name:hover { text-decoration-color: currentColor; }
 .cost-price {

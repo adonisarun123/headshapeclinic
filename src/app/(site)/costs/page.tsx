@@ -27,8 +27,11 @@ export const metadata: Metadata = {
  */
 /** In-clinic consultation fee, from the same page ("Consultations"); Arun asked for it on Dec 16. */
 const IN_CLINIC_FEE = "₹1,200";
+/** Second opinion with review of reports (Dr Vybhav, 18 Dec 2026). */
+const SECOND_OPINION_FEE = "₹2,500";
 
-type Cost = { name: string; href: string; price: string; note?: string };
+/** unit: shown after the price, e.g. "per helmet". extra: a second charge shown under the main one, e.g. follow-up visits. */
+type Cost = { name: string; href: string; price: string; unit?: string; extra?: { label: string; price: string; unit?: string }; note?: string };
 type CostGroup = { id: string; title: string; intro: string; footnote?: string; items: Cost[] };
 
 /** Same items and prices as Dr Vybhav's page, grouped so non-surgical care comes first (the site leads with it). */
@@ -38,7 +41,7 @@ const COST_GROUPS: CostGroup[] = [
     title: "Without surgery",
     intro: "Helmet therapy for flat head syndrome, and Ear Well for a newborn's ear shape.",
     items: [
-      { name: "Helmet therapy for flat head syndrome", href: "/helmet-therapy", price: "₹1,36,500 – ₹1,47,000", note: "Follow-up visits and helmet adjustments are charged at ₹2,500 per visit." },
+      { name: "Helmet therapy for flat head syndrome", href: "/helmet-therapy", price: "₹1,36,500 – ₹1,47,000", extra: { label: "Follow-up visit, including helmet adjustments", price: "₹2,500", unit: "per visit" } },
       { name: "Ear Well infant ear correction", href: "/ear-well-system", price: "From ₹60,000" },
     ],
   },
@@ -49,7 +52,7 @@ const COST_GROUPS: CostGroup[] = [
     footnote: "Pre-operative tests and medicines after discharge are billed separately.",
     items: [
       { name: "Endoscope-assisted (keyhole) surgery", href: "/surgeries", price: "₹4,50,000 – ₹7,00,000" },
-      { name: "Orthotic helmet therapy after keyhole surgery", href: "/helmet-therapy", price: "From ₹1,47,000" },
+      { name: "Orthotic helmet therapy after keyhole surgery", href: "/helmet-therapy", price: "From ₹1,47,000", unit: "per helmet" },
       { name: "Open surgery: cranial vault remodelling", href: "/surgeries", price: "₹6,00,000 – ₹12,00,000" },
       { name: "Open surgery: fronto-orbital advancement and remodelling", href: "/surgeries", price: "₹6,00,000 – ₹12,00,000" },
       { name: "Syndromic or multisuture craniosynostosis, per stage", href: "/syndromes", price: "₹6,00,000 – ₹12,00,000", note: "Treatment is usually staged through childhood. This is the cost of one stage." },
@@ -58,7 +61,7 @@ const COST_GROUPS: CostGroup[] = [
 ];
 
 /** Keeps each figure of "₹a – ₹b" whole when a range wraps, and reads it as "a to b". */
-function Price({ value }: { value: string }) {
+function Price({ value, unit }: { value: string; unit?: string }) {
   const parts = value.split(" – ");
   return (
     <span className="cost-price">
@@ -69,6 +72,7 @@ function Price({ value }: { value: string }) {
           {part}
         </span>
       ))}
+      {unit && <span className="cost-unit"> {unit}</span>}
     </span>
   );
 }
@@ -105,6 +109,12 @@ export default async function CostsPage() {
             <p className="cost-consult-fee">{IN_CLINIC_FEE}</p>
             <p className="cost-consult-text">Request a time and the clinic contacts you to confirm it.</p>
             <Link href="/contact-us#request" className="btn btn-outline mt-auto self-start">Request a consultation</Link>
+          </div>
+          <div className="cost-consult-item" id="cost-second-opinion">
+            <h3 className="cost-consult-name">Second opinion with review of reports</h3>
+            <p className="cost-consult-fee">{SECOND_OPINION_FEE}</p>
+            <p className="cost-consult-text">A clinician reviews your child&apos;s existing reports and scans and gives a second opinion.</p>
+            <Link href="/contact-us#request" className="btn btn-outline mt-auto self-start">Request a second opinion</Link>
           </div>
           <div className="cost-consult-item" id="cost-video">
             <h3 className="cost-consult-name">Video consultation</h3>
@@ -152,7 +162,13 @@ export default async function CostsPage() {
                 {g.items.map((t) => (
                   <li key={t.name} className="cost-row">
                     <Link href={t.href} className="cost-name">{t.name}</Link>
-                    <Price value={t.price} />
+                    <Price value={t.price} unit={t.unit} />
+                    {t.extra && (
+                      <p className="cost-extra">
+                        <span>{t.extra.label}</span>
+                        <span className="cost-extra-price"><span className="whitespace-nowrap">{t.extra.price}</span>{t.extra.unit && <> {t.extra.unit}</>}</span>
+                      </p>
+                    )}
                     {t.note && <p className="cost-note">{t.note}</p>}
                   </li>
                 ))}
