@@ -41,7 +41,7 @@ const COST_GROUPS: CostGroup[] = [
     title: "Without surgery",
     intro: "Helmet therapy for flat head syndrome, and Ear Well for a newborn's ear shape.",
     items: [
-      { name: "Helmet therapy for flat head syndrome", href: "/helmet-therapy", price: "₹1,36,500 – ₹1,47,000", extra: { label: "Follow-up visit, including helmet adjustments", price: "₹2,500", unit: "per visit" } },
+      { name: "Helmet therapy for flat head syndrome", href: "/helmet-therapy", price: "₹1,36,500 – ₹1,47,000", unit: "per helmet", extra: { label: "Follow-up visit, including helmet adjustments", price: "₹2,500", unit: "per visit" } },
       { name: "Ear Well infant ear correction", href: "/ear-well-system", price: "From ₹60,000" },
     ],
   },
@@ -52,7 +52,7 @@ const COST_GROUPS: CostGroup[] = [
     footnote: "Pre-operative tests and medicines after discharge are billed separately.",
     items: [
       { name: "Endoscope-assisted (keyhole) surgery", href: "/surgeries", price: "₹4,50,000 – ₹7,00,000" },
-      { name: "Orthotic helmet therapy after keyhole surgery", href: "/helmet-therapy", price: "From ₹1,47,000", unit: "per helmet" },
+      { name: "Orthotic helmet therapy after keyhole surgery", href: "/helmet-therapy", price: "From ₹1,47,000", unit: "per helmet", extra: { label: "Follow-up visit, including helmet adjustments", price: "₹2,500", unit: "per visit" } },
       { name: "Open surgery: cranial vault remodelling", href: "/surgeries", price: "₹6,00,000 – ₹12,00,000" },
       { name: "Open surgery: fronto-orbital advancement and remodelling", href: "/surgeries", price: "₹6,00,000 – ₹12,00,000" },
       { name: "Syndromic or multisuture craniosynostosis, per stage", href: "/syndromes", price: "₹6,00,000 – ₹12,00,000", note: "Treatment is usually staged through childhood. This is the cost of one stage." },
