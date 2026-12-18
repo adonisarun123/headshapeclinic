@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Crimson_Text, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
-import { CANONICAL_ORIGIN, CLINIC_NAME } from "@/lib/site";
+import { CANONICAL_ORIGIN, CLINIC_NAME, GTM_ID } from "@/lib/site";
 import { Analytics } from "@/components/Analytics";
+import { TagManager, TagManagerNoScript } from "@/components/TagManager";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID?.trim() || undefined;
 /** Google Search Console HTML-tag verification token (the content="..." value only). */
@@ -35,8 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${crimson.variable} ${source.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        <TagManagerNoScript id={GTM_ID} />
         {children}
         <Analytics id={GA_ID} />
+        <TagManager id={GTM_ID} />
       </body>
     </html>
   );

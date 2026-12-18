@@ -36,3 +36,10 @@ export const DEFAULT_OG_IMAGES = [{ url: "/brand/logo.jpg", width: 1080, height:
 
 export const HERO_IMAGE = "https://img1.wsimg.com/isteam/stock/QzNG8WQ/:/rs=w:1600,m";
 export const FOUNDER_PORTRAIT = "https://img1.wsimg.com/isteam/ip/810d5675-8575-48ce-87c6-ab2bbe60a0c5/blob-91effb5.png/:/cr=t:26.14%25,l:43.43%25,w:44.25%25,h:35.4%25/rs=w:600,h:600,cg:true,m";
+
+/**
+ * Google Tag Manager container (Arun, 18 Dec 2026). NEXT_PUBLIC_GTM_ID overrides it; on Vercel it
+ * loads only in production, so preview deployments and local runs send no data.
+ */
+export const GTM_ID: string | undefined =
+  process.env.NEXT_PUBLIC_GTM_ID?.trim() || (process.env.VERCEL_ENV === "production" ? "GTM-ND5RT952" : undefined);
