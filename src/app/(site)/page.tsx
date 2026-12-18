@@ -131,10 +131,8 @@ export default async function HomePage() {
         </div>
         <div className="mx-auto grid max-w-site gap-10 px-4 pb-10 pt-[max(12rem,30svh)] md:min-h-[min(84svh,700px)] md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-center md:gap-12 md:px-5 md:py-20 lg:gap-20">
           <div>
-            <p className="rise-text font-sans text-sm font-semibold uppercase tracking-[0.14em] text-white/80" style={{ "--d": "20ms" } as React.CSSProperties}>
-              Bengaluru, India
-            </p>
-            <h1 className="rise-text mt-3 max-w-2xl text-balance text-[2.375rem] leading-[1.06] md:text-[4rem]" style={{ "--d": "60ms" } as React.CSSProperties}>
+            {/* Arun, 18 Dec 2026: no "Bengaluru, India" label above the heading. */}
+            <h1 className="rise-text max-w-2xl text-balance text-[2.375rem] leading-[1.06] md:text-[4rem]" style={{ "--d": "60ms" } as React.CSSProperties}>
               Specialist care for your baby&rsquo;s head shape
             </h1>
             <p className="rise-text mt-3 font-display text-2xl italic text-white/90 md:text-[1.75rem]" style={{ "--d": "120ms" } as React.CSSProperties}>
