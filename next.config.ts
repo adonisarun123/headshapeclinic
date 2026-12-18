@@ -6,8 +6,10 @@ import { legacyRedirects } from "./src/lib/legacy-routes";
  * (`revalidate` + on-demand `revalidatePath`) so an unknown or unpublished path
  * returns a real 404 status instead of a streamed fallback (PRD: GET /{path}).
  */
-// GA4 needs these hosts, and only when an ID is configured.
-const ga = Boolean(process.env.NEXT_PUBLIC_GA_ID?.trim());
+// GA4 and Google Tag Manager need these hosts, and only when an ID is configured (GTM: see GTM_ID in src/lib/site.ts).
+const gtm = Boolean(process.env.NEXT_PUBLIC_GTM_ID?.trim()) || process.env.VERCEL_ENV === "production";
+const ga = Boolean(process.env.NEXT_PUBLIC_GA_ID?.trim()) || gtm;
+const GTM_FRAME = gtm ? " https://www.googletagmanager.com" : "";
 const GA_SCRIPT = ga ? " https://*.googletagmanager.com" : "";
 const GA_IMG = ga ? " https://*.google-analytics.com https://*.googletagmanager.com" : "";
 const GA_CONNECT = ga ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" : "";
@@ -25,7 +27,7 @@ const securityHeaders = [
       "script-src 'self' 'unsafe-inline'" + GA_SCRIPT + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self'",
-      "frame-src https://www.youtube-nocookie.com https://www.google.com",
+      "frame-src https://www.youtube-nocookie.com https://www.google.com" + GTM_FRAME,
       "connect-src 'self'" + GA_CONNECT,
       "form-action 'self'",
       "base-uri 'self'",
