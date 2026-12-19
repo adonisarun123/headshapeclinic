@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useEffect } from "react";
+import { gaEvent } from "@/lib/ga-event";
 
 /**
  * Google Tag Manager (Arun, 18 Dec 2026: container GTM-ND5RT952). Renders nothing without an id,
@@ -16,7 +17,12 @@ export function TagManager({ id }: { id?: string }) {
       const el = (e.target as Element | null)?.closest<HTMLElement>("[data-event]");
       if (!el) return;
       const { event, ...rest } = el.dataset;
-      if (event) (window.dataLayer = window.dataLayer || []).push({ event, ...rest, link_url: el.getAttribute("href") ?? undefined });
+      if (!event) return;
+      const link_url = el.getAttribute("href") ?? undefined;
+      (window.dataLayer = window.dataLayer || []).push({ event, ...rest, link_url });
+      // Also straight to GA4 (Arun, 19 Dec 2026), so no GTM trigger is needed: cta_click,
+      // contact_click (phone/WhatsApp) and payment_outbound, with their data-* details.
+      gaEvent(event, { ...rest, link_url });
     };
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });
