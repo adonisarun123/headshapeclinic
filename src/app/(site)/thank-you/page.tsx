@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { VideoShelf } from "@/components/VideoShelf";
 import { videosForPage } from "@/lib/videos";
 import { CopyReference } from "@/components/CopyReference";
+import { LeadEvent } from "@/components/LeadEvent";
 import { UiIcon, type UiIconName } from "@/components/icons/UiIcon";
 import { getSettings } from "@/lib/content";
 import { CLINIC_NAME } from "@/lib/site";
@@ -42,6 +43,7 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
 
   return (
     <div className="bg-paper">
+      <LeadEvent reference={reference} mode={mode} from={abroad ? "abroad" : "india"} />
       <div className="mx-auto max-w-site px-4 py-12 md:px-5 md:py-20">
         <div className="mx-auto max-w-3xl">
           <span className="inline-grid size-14 place-items-center rounded-full bg-mint text-forest" aria-hidden="true">
