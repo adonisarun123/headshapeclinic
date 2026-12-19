@@ -18,7 +18,8 @@ export type Block =
   | { type: "callout"; text: Inline }
   | { type: "cta"; text: string; href: string }
   | { type: "coverage"; service: string }
-  | { type: "citations"; items: { label: string; url: string }[] }
+  /** clinic: the clinic's own guides, added at render time (src/lib/clinic-articles.ts); never stored. */
+  | { type: "citations"; items: { label: string; url: string }[]; clinic?: { title: string; url: string }[] }
   /** A clinic-hosted video file (not YouTube), played with native controls. */
   | { type: "video"; src: string; poster?: string; title: string; caption?: string }
   /** A grid of photos, such as campaign posters or treatment photos. */

@@ -260,6 +260,12 @@ export function Blocks({ blocks, insertBefore }: { blocks: Block[]; insertBefore
               <section key={i} className="mt-10 border-t border-line pt-6">
                 <h2 className="!mt-0 !text-xl">Sources</h2>
                 <ol>{b.items.map((c, j) => <li key={j}><a href={c.url} rel="noopener noreferrer">{c.label}</a></li>)}</ol>
+                {b.clinic && b.clinic.length > 0 && (
+                  <>
+                    <h3 className="!mt-6 !text-lg">Further reading from our founder, Dr Vybhav Deraje</h3>
+                    <ul>{b.clinic.map((a) => <li key={a.url}><a href={a.url} rel="noopener">{a.title}</a></li>)}</ul>
+                  </>
+                )}
               </section>
             );
         }

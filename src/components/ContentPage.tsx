@@ -16,6 +16,7 @@ import { absoluteUrl, CLINIC_ID, CLINIC_NAME } from "@/lib/site";
 import { RELATED } from "../../content/pages.config";
 import type { Block, FaqItem } from "@/lib/blocks";
 import { normalizeBlocks } from "@/lib/normalize-blocks";
+import { withClinicArticles } from "@/lib/clinic-articles";
 import { VideoShelf } from "@/components/VideoShelf";
 import { videosForPage } from "@/lib/videos";
 
@@ -125,7 +126,8 @@ function ShapePlate({ art }: { art: PageArt }) {
 
 export async function ContentPage({ page, parentLabel }: { page: PublishedPage; parentLabel?: string }) {
   // Give text from the old site its intended structure (FAQ sections, numbered lists, line breaks).
-  const r = { ...page.revision, blocks: normalizeBlocks(page.revision.blocks, { numberedLists: page.template !== "policies" }) };
+  // The clinic's own guides join the Sources list on pages that have one.
+  const r = { ...page.revision, blocks: withClinicArticles(normalizeBlocks(page.revision.blocks, { numberedLists: page.template !== "policies" }), page.path) };
   const crumbs = crumbsFor(page, parentLabel);
   const reviewer = r.reviewerPersonSlug && r.reviewedAt ? await getPerson(r.reviewerPersonSlug) : null;
   const author = r.authorPersonSlug ? await getPerson(r.authorPersonSlug) : null;
