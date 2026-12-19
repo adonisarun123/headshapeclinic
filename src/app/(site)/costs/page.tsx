@@ -11,7 +11,7 @@ import { CLINIC_NAME, DEFAULT_OG_IMAGES } from "@/lib/site";
 export const revalidate = 300;
 
 const TITLE = `Costs and Payments | ${CLINIC_NAME}`;
-const DESCRIPTION = "Consultation fees and typical costs of helmet therapy, craniosynostosis surgery and Ear Well treatment, buying the BUMI pillow and paying online.";
+const DESCRIPTION = "Consultation fees and typical costs of a SmartSoc head scan, helmet therapy, craniosynostosis surgery and Ear Well treatment, buying the BUMI pillow and paying online.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -34,8 +34,17 @@ const SECOND_OPINION_FEE = "₹2,500";
 type Cost = { name: string; href: string; price: string; unit?: string; extra?: { label: string; price: string; unit?: string }; note?: string };
 type CostGroup = { id: string; title: string; intro: string; footnote?: string; items: Cost[] };
 
-/** Same items and prices as Dr Vybhav's page, grouped so non-surgical care comes first (the site leads with it). */
+/** Same items and prices as Dr Vybhav's page (plus the SmartSoc scan he added on 19 Dec 2026), grouped so non-surgical care comes first (the site leads with it). */
 const COST_GROUPS: CostGroup[] = [
+  {
+    // Dr Vybhav, 19 Dec 2026: "SmartSoc Anthropometric Scan - Rs 6000/-".
+    id: "cost-scan",
+    title: "Head shape scan",
+    intro: "A scan that measures the shape of your baby's head, taken with the SmartSoc scanner.",
+    items: [
+      { name: "SmartSoc Anthropometric Scan", href: "/helmet-therapy", price: "₹6,000" },
+    ],
+  },
   {
     id: "cost-nonsurgical",
     title: "Without surgery",
