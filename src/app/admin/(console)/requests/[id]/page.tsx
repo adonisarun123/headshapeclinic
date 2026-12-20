@@ -30,6 +30,7 @@ export default async function RequestDetail({ params }: PageProps<"/admin/reques
   const phone = safeDecrypt(req.phoneEnc);
   const closed = req.state === "closed";
   // Families outside India: reply preferences are stored encrypted on a "contact_preferences" event (intake.ts).
+  const concernEvent = events.find((e) => e.type === "concern" && e.outcome);
   const prefsEvent = events.find((e) => e.type === "contact_preferences" && e.outcome);
   let prefs: Partial<ContactPreferences> | null = null;
   if (prefsEvent) { try { prefs = JSON.parse(decrypt(prefsEvent.outcome!)); } catch { prefs = null; } }
@@ -56,6 +57,7 @@ export default async function RequestDetail({ params }: PageProps<"/admin/reques
             </dd>
           </>
         )}
+        <dt className="font-semibold">Concern</dt><dd className="whitespace-pre-wrap">{concernEvent ? safeDecrypt(concernEvent.outcome) : "Not given (sent before this field existed)"}</dd>
         <dt className="font-semibold">Preference</dt><dd>{req.visitPreference.replace(/_/g, " ")}</dd>
         <dt className="font-semibold">Received</dt><dd>{fmt(req.createdAt)}</dd>
         <dt className="font-semibold">Assigned to</dt><dd>{req.assigneeId ? who(req.assigneeId) : "Nobody"}</dd>
@@ -122,7 +124,7 @@ export default async function RequestDetail({ params }: PageProps<"/admin/reques
       <section className="rounded-lg bg-white p-5 shadow-sm" aria-labelledby="hist-h">
         <h2 id="hist-h" className="text-xl">History</h2>
         <ol className="mt-3 space-y-1 text-sm">
-          {events.map((e) => <li key={e.id}>{fmt(e.createdAt)} · {e.type.replace(/_/g, " ")}{e.outcome && e.type !== "contact_preferences" ? ` (${e.outcome.replace(/_/g, " ")})` : ""} · {who(e.actorId)}</li>)}
+          {events.map((e) => <li key={e.id}>{fmt(e.createdAt)} · {e.type.replace(/_/g, " ")}{e.outcome && e.type !== "contact_preferences" && e.type !== "concern" ? ` (${e.outcome.replace(/_/g, " ")})` : ""} · {who(e.actorId)}</li>)}
         </ol>
       </section>
     </div>
