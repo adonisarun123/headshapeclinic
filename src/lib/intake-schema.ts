@@ -29,6 +29,7 @@ export const MESSAGES = {
   city: "Enter your city.",
   email: "Enter a valid email address, for example name@example.com.",
   visitPreference: "Choose how you would like to be seen.",
+  concern: "Describe your baby's head shape concern in a few words (at least 10 characters).",
   consent: "Tick the box to let the clinic contact you about this request.",
   location: "Tell us whether your child is in India or in another country.",
   country: "Enter the country where your child lives now.",
@@ -73,6 +74,8 @@ export const requestSchema = z
     cityOther: z.string().trim().max(100).optional().default(""),
     email: z.string({ error: MESSAGES.email }).trim().max(254, MESSAGES.email).refine((v) => z.email().safeParse(v).success, MESSAGES.email),
     visitPreference: z.enum(["in_person", "video", "help_me_choose"], { error: MESSAGES.visitPreference }),
+    // Required since Dec 20 2026 (Dr Vybhav): parents describe the concern in their own words.
+    concern: z.string({ error: MESSAGES.concern }).trim().min(10, MESSAGES.concern).max(1500, "Please keep the description under 1,500 characters."),
     consent: z.literal(true, { error: MESSAGES.consent }),
     noticeVersion: z.string().trim().min(1).max(40),
     website: z.string().max(0).optional().default(""), // honeypot
@@ -116,6 +119,7 @@ export const requestSchema = z
       preferences,
       email: v.email,
       visitPreference: v.visitPreference,
+      concern: v.concern,
       noticeVersion: v.noticeVersion,
       honeypot: v.website,
     };

@@ -14,7 +14,7 @@ export type CreateResult =
 
 /** Stable hash of the submitted values so a retry with the same key can be recognised. */
 export function payloadHash(v: ValidRequest) {
-  return sha256(JSON.stringify([v.babyName, v.phoneE164, v.city, v.email, v.visitPreference, v.noticeVersion, v.preferences]));
+  return sha256(JSON.stringify([v.babyName, v.phoneE164, v.city, v.email, v.visitPreference, v.noticeVersion, v.preferences, v.concern]));
 }
 
 /**
@@ -30,6 +30,8 @@ export async function createRequest(v: ValidRequest, idempotencyKey: string): Pr
   const deletionDue = new Date(now.getTime() + RETENTION_DAYS * 86400_000);
   // Reply preferences of families outside India, kept encrypted on a request event (no schema change needed).
   const prefsEnc = v.preferences ? encrypt(JSON.stringify(v.preferences)) : "";
+  // The parent's description of the concern, also kept encrypted on a request event.
+  const concernEnc = encrypt(v.concern);
 
   const inserted = await intakeDb.execute(sql`
     with r as (
@@ -48,6 +50,9 @@ export async function createRequest(v: ValidRequest, idempotencyKey: string): Pr
     ), p as (
       insert into request_events (request_id, type, outcome)
       select id, 'contact_preferences', ${prefsEnc}::text from r where ${prefsEnc}::text <> ''
+    ), c as (
+      insert into request_events (request_id, type, outcome)
+      select id, 'concern', ${concernEnc}::text from r
     ), j as (
       insert into notification_jobs (request_id, delivery_key)
       select id, 'new-request:' || id from r

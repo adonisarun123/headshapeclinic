@@ -31,11 +31,12 @@ describe("formatRequestEmail", () => {
     visitPreference: "video",
     createdAt: new Date("2026-12-18T09:03:00Z"),
     adminUrl: "https://theheadshapeclinic.com/admin/requests/abc",
+    concern: "Flat spot at the back.\nAge 3 months.",
   };
   it("shows every detail and the staff link", () => {
     const m = formatRequestEmail(base);
     expect(m.subject).toBe("New consultation request: Aarav <b>, Bengaluru (HSC-KVNZ-PS9J)");
-    for (const s of ["Baby's name: Aarav <b>", "Mobile: +919845012345", "Email: priya@example.com", "City: Bengaluru", "Video consultation", "18 Dec 2026", "2:33", base.adminUrl]) {
+    for (const s of ["Baby's name: Aarav <b>", "Mobile: +919845012345", "Email: priya@example.com", "City: Bengaluru", "Video consultation", "Concern: Flat spot at the back.", "18 Dec 2026", "2:33", base.adminUrl]) {
       expect(m.text).toContain(s);
     }
     expect(m.html).toContain("Aarav &lt;b&gt;");

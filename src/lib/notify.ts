@@ -21,6 +21,7 @@ type Job = {
   visit_preference: string;
   created_at: string | Date;
   prefs_enc: string | null;
+  concern_enc: string | null;
 };
 
 export type RequestDetails = {
@@ -34,6 +35,7 @@ export type RequestDetails = {
   createdAt: Date;
   adminUrl: string;
   preferences?: ContactPreferences | null;
+  concern?: string;
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -52,6 +54,7 @@ export function formatRequestEmail(d: RequestDetails) {
     ["Email", d.email || "Not given"],
     ["City", d.cityIsListed ? d.city : `${d.city} (other city)`],
     ["How they'd like to be seen", mode],
+    ["Concern", d.concern || "Not given"],
     ["Received", `${when} IST`],
   ];
   const p = d.preferences;
@@ -76,7 +79,7 @@ export function formatRequestEmail(d: RequestDetails) {
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1f1f1f">
 <p style="font-size:17px;font-weight:bold;margin:0 0 12px">New consultation request from the website</p>
 <table style="border-collapse:collapse">${rows
-    .map(([k, v]) => `<tr><td style="${cell};color:#555">${esc(k)}</td><td style="${cell};font-weight:bold">${k === "Mobile" ? `<a href="tel:${esc(v)}">${esc(v)}</a>` : k === "Email" && d.email ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v)}</td></tr>`)
+    .map(([k, v]) => `<tr><td style="${cell};color:#555">${esc(k)}</td><td style="${cell};font-weight:bold;white-space:pre-wrap">${k === "Mobile" ? `<a href="tel:${esc(v)}">${esc(v)}</a>` : k === "Email" && d.email ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v)}</td></tr>`)
     .join("")}</table>
 <p style="margin:16px 0 0"><a href="${esc(d.adminUrl)}">Open it in the staff queue</a></p>
 </div>`;
@@ -113,6 +116,7 @@ async function sendEmail(job: Job, adminUrl: string) {
     visitPreference: job.visit_preference,
     createdAt: new Date(job.created_at),
     adminUrl,
+    concern: job.concern_enc ? decrypt(job.concern_enc) : "",
     preferences: job.prefs_enc ? (JSON.parse(decrypt(job.prefs_enc)) as ContactPreferences) : null,
   });
   const nodemailer = await import("nodemailer");
@@ -170,7 +174,8 @@ export async function processDueNotifications(limit = 10) {
     ) and r.id = j.request_id
     returning j.id, j.request_id, j.attempts, r.reference, r.guardian_name_enc, r.phone_enc, r.email_enc,
       r.city, r.city_is_listed, r.visit_preference, r.created_at,
-      (select e.outcome from request_events e where e.request_id = r.id and e.type = 'contact_preferences' limit 1) as prefs_enc
+      (select e.outcome from request_events e where e.request_id = r.id and e.type = 'contact_preferences' limit 1) as prefs_enc,
+      (select e.outcome from request_events e where e.request_id = r.id and e.type = 'concern' limit 1) as concern_enc
   `);
   const results: { id: string; ok: boolean }[] = [];
   for (const job of claimed.rows as Job[]) {

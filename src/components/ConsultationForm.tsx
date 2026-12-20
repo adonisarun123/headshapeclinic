@@ -18,7 +18,7 @@ function deviceTimeZone() {
 
 type Props = { cities: string[]; noticeVersion: string; noticePath: string; phoneE164: string; phoneDisplay: string };
 
-const FIELD_ORDER = ["location", "babyName", "phone", "email", "country", "city", "cityOther", "contactMethod", "visitPreference", "consent"] as const;
+const FIELD_ORDER = ["location", "babyName", "phone", "email", "country", "city", "cityOther", "contactMethod", "visitPreference", "concern", "consent"] as const;
 const SHOWN = new Set<string>(FIELD_ORDER);
 
 /**
@@ -80,6 +80,7 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
       cityOther: String(fd.get("cityOther") ?? ""),
       email: String(fd.get("email") ?? ""),
       visitPreference: String(fd.get("visitPreference") ?? ""),
+      concern: String(fd.get("concern") ?? ""),
       consent: fd.get("consent") === "on",
       noticeVersion,
       website: String(fd.get("website") ?? ""),
@@ -166,7 +167,7 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="space-y-6" aria-describedby={`${uid}-intro`}>
       <p id={`${uid}-intro`} className="text-sm text-muted">
-        This form is not for emergencies. Please do not include your child&apos;s medical history here. Fields marked “required” must be filled in.
+        This form is not for emergencies. Please do not attach or paste medical reports here; the clinic will ask for them if needed. Fields marked “required” must be filled in.
       </p>
 
       {(errorList.length > 0 || errors.form) && (
@@ -294,6 +295,13 @@ export function ConsultationForm({ cities, noticeVersion, noticePath, phoneE164,
         </div>
         {err("visitPreference") && <p id={`${uid}-visitPreference-err`} className="field-error">{err("visitPreference")}</p>}
       </fieldset>
+
+      <div>
+        <label htmlFor={`${uid}-concern`} className="field-label">Describe the concern <span className="font-normal text-muted">(required)</span></label>
+        <textarea id={`${uid}-concern`} name="concern" required minLength={10} maxLength={1500} rows={4} className="field-input" aria-invalid={!!err("concern")} aria-describedby={describedBy("concern", `${uid}-concern-hint`)} />
+        <p id={`${uid}-concern-hint`} className="mt-1 text-sm text-muted">For example: what you have noticed about your baby&apos;s head shape, your baby&apos;s age, and anything a doctor has already said.</p>
+        {err("concern") && <p id={`${uid}-concern-err`} className="field-error">{err("concern")}</p>}
+      </div>
 
       <div>
         <label className="flex cursor-pointer items-start gap-3">

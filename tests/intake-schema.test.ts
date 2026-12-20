@@ -10,6 +10,7 @@ const base = {
   visitPreference: "in_person",
   consent: true,
   noticeVersion: "2026-12-08",
+  concern: "Flat spot on the back of his head since 2 months.",
 };
 
 describe("requestSchema", () => {
@@ -49,6 +50,13 @@ describe("requestSchema", () => {
   it("rejects an invalid phone number", () => {
     const r = requestSchema.safeParse({ ...base, phone: "12345" });
     expect(r.success).toBe(false);
+  });
+
+  it("requires a description of the concern", () => {
+    expect(requestSchema.safeParse({ ...base, concern: undefined }).success).toBe(false);
+    expect(requestSchema.safeParse({ ...base, concern: "  flat   " }).success).toBe(false);
+    const r = requestSchema.safeParse({ ...base, concern: "  Flat back of head, 3 months old  " });
+    expect(r.success && r.data.concern).toBe("Flat back of head, 3 months old");
   });
 
   it("requires consent", () => {
